@@ -24,7 +24,7 @@ rules, continuous integration and pairing on selected work items.
   two adopters, and keep a traceable history of every decision.
 - **Operating context:** a few staff members handle applications manually (paper forms and spreadsheets);
   decisions are made by authorized staff only.
-- **Client role-player:** a person outside the team, to be confirmed in week 1. Feedback sessions are planned weekly and recorded in
+- **Client role-player:** a student from another department plays the shelter coordinator. Feedback sessions are planned weekly and recorded in
   `docs/meetings/` with date, participants, findings and decisions.
 - **Independent requirement review:** another course team (mutual review, arranged in week 1).
 

@@ -4,11 +4,10 @@
 
 | Member | GitHub | Responsibility (in addition to coding, testing and reviewing) |
 |--------|--------|------|
-| Sıla Ataşli | @Silaatasli | _TBD_ |
-| Yonca Yürükçü | @yyonca | _TBD_ |
-| Beyza Uçar | @beyzaucarr | _TBD_ |
+| Sıla Ataşli | @Silaatasli | CI, testing and delivery: pipeline, Docker, TDD evidence, releases |
+| Yonca Yürükçü | @yyonca | Client and requirements: client sessions, meeting notes, requirements and change log |
+| Beyza Uçar | @beyzaucarr | Flow and process: Kanban board, WIP limits, flow measures, improvement meetings |
 
-Suggested responsibilities: client and requirements liaison; flow and metrics (WIP, cycle time); CI and delivery.
 Every member contributes requirements work, automated tests, implementation and reviews.
 
 **Method: Kanban.** With three members, Kanban is the method the course allows for our team size (3–5).

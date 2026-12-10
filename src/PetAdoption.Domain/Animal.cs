@@ -20,6 +20,7 @@ public class Animal
         Gender = gender;
         HealthStatus = healthStatus;
         PhotoUrl = photoUrl;
+        Status = AnimalStatus.Available;
     }
 
     public static Animal Create(

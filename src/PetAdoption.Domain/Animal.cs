@@ -24,6 +24,9 @@ public class Animal
     public static Animal Create(
         string name, string species, int age, string gender, string healthStatus, string? photoUrl = null)
     {
+        if (string.IsNullOrWhiteSpace(name))
+            throw new ArgumentException("Name is required.", nameof(name)); 
+            
         return new Animal(name, species, age, gender, healthStatus, photoUrl);
     }
 }

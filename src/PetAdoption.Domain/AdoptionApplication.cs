@@ -42,8 +42,20 @@ public class AdoptionApplication
         return new AdoptionApplication(animalId, applicant);
     }
 
+    // Allowed status changes (SR-12). Only the steps the client stated directly are here;
+    // On Hold and Closed are added after the client confirms them (PA-16, assumption A-3).
+    private static readonly Dictionary<ApplicationStatus, ApplicationStatus[]> AllowedTransitions = new()
+    {
+        [ApplicationStatus.Submitted] = [ApplicationStatus.UnderReview, ApplicationStatus.Withdrawn],
+        [ApplicationStatus.UnderReview] =
+            [ApplicationStatus.Approved, ApplicationStatus.Rejected, ApplicationStatus.Withdrawn],
+    };
+
     public void MoveTo(ApplicationStatus target)
     {
+        if (!AllowedTransitions.TryGetValue(Status, out var allowed) || !allowed.Contains(target))
+            throw new InvalidOperationException($"An application cannot move from {Status} to {target}.");
+
         Status = target;
     }
 

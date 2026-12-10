@@ -11,6 +11,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 |---|---|---|---|---|---|---|
 | 1 | PA-6 | An animal cannot be created without a name | Sıla | `0067e79` | `a91fc43` | `1fda1e4` |
 | 2 | PA-6 | A new animal starts as Available | Sıla | `7ef362b` | `c17faad` | not needed (see cycle 2) |
+| 3 | PA-6 | Species, gender and health status are required; age cannot be negative | Sıla | `8c211fe` | `c58455f` | `5ea481a` |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -81,3 +82,39 @@ Total tests: 2, Passed: 2
 ### Refactor
 - Not needed. The Green change was one assignment in the constructor, with no duplication or unclear naming to
   clean up. All tests pass.
+
+## Cycle 3: Species, gender and health status are required; age cannot be negative
+
+- Card: PA-6 (requirements SR-1, SR-2; photo is optional after CH-1)
+- Author: Sıla
+- Date: 2026-12-10
+- Tests: `tests/PetAdoption.Domain.Tests/AnimalTests.cs`, `Animal_cannot_be_created_without_a_species`,
+  `..._without_a_gender`, `..._without_a_health_status`, `..._with_a_negative_age`
+
+### Red
+- Commit: [`8c211fe`](https://github.com/Silaatasli/online-pet-adoption-site/commit/8c211fe05cdc0730882941e7e12b6eb37a004cb1), tag `tdd-3-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48547825699
+- `Animal.Create` only checked the name, so the four new tests failed.
+
+```
+Failed  Animal_cannot_be_created_without_a_species
+Failed  Animal_cannot_be_created_without_a_gender
+Failed  Animal_cannot_be_created_without_a_health_status
+Failed  Animal_cannot_be_created_with_a_negative_age
+  Assert.Throws() Failure: No exception was thrown
+Total tests: 6, Passed: 2, Failed: 4
+```
+
+### Green
+- Commit: [`c58455f`](https://github.com/Silaatasli/online-pet-adoption-site/commit/c58455f9806dcd15599a4c0cf8b79227e1f6573b), tag `tdd-3-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48548064150
+- Added a check for each required text field and for a negative age, copying the pattern of the name check.
+
+```
+Total tests: 6, Passed: 6
+```
+
+### Refactor
+- Commit: [`5ea481a`](https://github.com/Silaatasli/online-pet-adoption-site/commit/5ea481a7a9dbd06440bfc1ba511f365220df6f93), tag `tdd-3-refactor`
+- The four text checks repeated the same pattern. Extracted a `Require(value, fieldName)` helper, so each required
+  field is one line. The age rule stays separate because it is a different kind of check. All 6 tests still pass.

@@ -1,0 +1,41 @@
+namespace PetAdoption.Domain.Tests;
+
+public class ApplicationStatusTransitionTests
+{
+    private static readonly ApplicantDetails Applicant = new(
+        "Test Applicant", "555-0100", "applicant@example.com", "1 Test Street",
+        "Apartment", "None", "Had a cat before", "Calm and friendly");
+
+    private static AdoptionApplication NewApplication() =>
+        AdoptionApplication.Submit(Guid.NewGuid(), AnimalStatus.Available, Applicant);
+
+    [Fact]
+    public void Rejected_application_cannot_be_approved()
+    {
+        var application = NewApplication();
+        application.MoveTo(ApplicationStatus.UnderReview);
+        application.MoveTo(ApplicationStatus.Rejected);
+
+        Assert.Throws<InvalidOperationException>(() => application.MoveTo(ApplicationStatus.Approved));
+        Assert.Equal(ApplicationStatus.Rejected, application.Status);
+    }
+
+    [Fact]
+    public void Submitted_application_cannot_be_approved_without_review()
+    {
+        var application = NewApplication();
+
+        Assert.Throws<InvalidOperationException>(() => application.MoveTo(ApplicationStatus.Approved));
+        Assert.Equal(ApplicationStatus.Submitted, application.Status);
+    }
+
+    [Fact]
+    public void Submitted_application_can_move_to_under_review()
+    {
+        var application = NewApplication();
+
+        application.MoveTo(ApplicationStatus.UnderReview);
+
+        Assert.Equal(ApplicationStatus.UnderReview, application.Status);
+    }
+}

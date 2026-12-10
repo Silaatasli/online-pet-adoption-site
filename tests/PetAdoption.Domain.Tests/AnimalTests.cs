@@ -8,4 +8,11 @@ public class AnimalTests
         Assert.Throws<ArgumentException>(() =>
             Animal.Create("", "Cat", 2, "Female", "Healthy"));
     }
+        [Fact]
+    public void New_animal_starts_as_available()
+    {
+        var animal = Animal.Create("Luna", "Cat", 2, "Female", "Healthy");
+
+        Assert.Equal(AnimalStatus.Available, animal.Status);
+    }
 }

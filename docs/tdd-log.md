@@ -10,6 +10,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | # | Card | Rule under test | Author | Red | Green | Refactor |
 |---|---|---|---|---|---|---|
 | 1 | PA-6 | An animal cannot be created without a name | Sıla | `0067e79` | `a91fc43` | `1fda1e4` |
+| 2 | PA-6 | A new animal starts as Available | Sıla | `7ef362b` | `c17faad` | not needed (see cycle 2) |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -43,3 +44,40 @@ Total tests: 1, Passed: 1
 ### Refactor
 - Commit: [`1fda1e4`](https://github.com/Silaatasli/online-pet-adoption-site/commit/1fda1e4fec48f216dc2d9871f8587f00eacca24c), tag `tdd-1-refactor`
 - Removed trailing whitespace left in the Green step. No behaviour change; all tests still pass.
+
+## Cycle 2: A new animal starts as Available
+
+- Card: PA-6 (requirement SR-1, acceptance criterion "the animal is saved with status Available")
+- Author: Sıla
+- Date: 2026-12-10
+- Test: `tests/PetAdoption.Domain.Tests/AnimalTests.cs`, `New_animal_starts_as_available`
+- Before this cycle, `AnimalStatus` and the `Status` property were added without setting a value
+  (commit `179990b`), so the test could compile and fail on the assertion.
+
+### Red
+- Commit: [`7ef362b`](https://github.com/Silaatasli/online-pet-adoption-site/commit/7ef362b100992f38bdb75d8b8c65c6780c64482b), tag `tdd-2-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48546769358
+- A new animal had the default status `NotAvailable`.
+
+```
+Failed PetAdoption.Domain.Tests.AnimalTests.New_animal_starts_as_available
+  Assert.Equal() Failure
+  Expected: Available
+  Actual:   NotAvailable
+Total tests: 2, Passed: 1, Failed: 1
+```
+
+### Green
+- Commit: [`c17faad`](https://github.com/Silaatasli/online-pet-adoption-site/commit/c17faad36ae7d90073f3d710e5c7d2c01d0e52e2), tag `tdd-2-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48547240941
+- The constructor sets `Status = AnimalStatus.Available`.
+
+```
+Passed PetAdoption.Domain.Tests.AnimalTests.New_animal_starts_as_available
+Passed PetAdoption.Domain.Tests.AnimalTests.Animal_cannot_be_created_without_a_name
+Total tests: 2, Passed: 2
+```
+
+### Refactor
+- Not needed. The Green change was one assignment in the constructor, with no duplication or unclear naming to
+  clean up. All tests pass.

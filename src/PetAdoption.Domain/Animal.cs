@@ -9,6 +9,10 @@ public class Animal
     public string Gender { get; private set; }
     public string HealthStatus { get; private set; }
     public string? PhotoUrl { get; private set; }
+    public string? Breed { get; private set; }
+    public string? Size { get; private set; }
+    public string? VaccinationInfo { get; private set; }
+    public string? Description { get; private set; }
     public AnimalStatus Status { get; private set; }
 
     private Animal(string name, string species, int age, string gender, string healthStatus, string? photoUrl)
@@ -24,7 +28,8 @@ public class Animal
     }
 
     public static Animal Create(
-        string name, string species, int age, string gender, string healthStatus, string? photoUrl = null)
+        string name, string species, int age, string gender, string healthStatus, string? photoUrl = null,
+        string? breed = null, string? size = null, string? vaccinationInfo = null, string? description = null)
     {
         Require(name, nameof(name));
         Require(species, nameof(species));
@@ -34,7 +39,13 @@ public class Animal
         if (age < 0)
             throw new ArgumentException("Age cannot be negative.", nameof(age));
 
-        return new Animal(name, species, age, gender, healthStatus, photoUrl);
+        return new Animal(name, species, age, gender, healthStatus, photoUrl)
+        {
+            Breed = breed,
+            Size = size,
+            VaccinationInfo = vaccinationInfo,
+            Description = description
+        };
     }
 
     private static void Require(string value, string fieldName)

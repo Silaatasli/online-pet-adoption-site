@@ -14,6 +14,8 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 3 | PA-6 | Species, gender and health status are required; age cannot be negative | Sıla | `8c211fe` | `c58455f` | `5ea481a` |
 | 4 | PA-7 | An application cannot be submitted for an animal that is not Available | Beyza | `2a8976c` | `28e5e64` | not needed (see cycle 4) |
 | 5 | PA-7 | All eight applicant fields are required | Beyza | `0ff97b2` | `5385505` | not needed (see cycle 5) |
+| 6 | PA-11 | A rejected application cannot be approved | Beyza | `e110c57` | `d94993e` | not needed (see cycle 6) |
+| 7 | PA-11 | An application cannot be withdrawn after a decision | Beyza | `baf22bf` | `be0410c` | part of Green (see cycle 7) |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -204,3 +206,81 @@ Passed!  - Failed: 0, Passed: 13, Skipped: 0, Total: 13 - PetAdoption.Api.Tests.
 - Not needed. Each required field is one line and the helper is small. `Require` is similar to the private helper
   in `Animal`; moving both into a shared helper would change PA-6 code for a very small gain, so we kept them
   separate. All tests pass.
+
+## Cycle 6: A rejected application cannot be approved
+
+- Card: PA-11 (requirement SR-12)
+- Author: Beyza
+- Date: 2026-12-11
+- Tests: `tests/PetAdoption.Domain.Tests/ApplicationStatusTransitionTests.cs`, `Rejected_application_cannot_be_approved`,
+  `Submitted_application_cannot_be_approved_without_review`
+- Before this cycle, `MoveTo` and `Withdraw` were added without any rule
+  (commit [`d88c322`](https://github.com/Silaatasli/online-pet-adoption-site/commit/d88c322ae5ce52a743dfced5420213ea02a3ec6b)).
+- The Red commit also added `Submitted_application_can_move_to_under_review`, which passed from the start because the
+  skeleton allowed every change; it is not part of this cycle's evidence.
+- Only the transitions the client stated directly are covered. On Hold and Closed wait for PA-16 (assumption A-3).
+
+### Red
+- Commit: [`e110c57`](https://github.com/Silaatasli/online-pet-adoption-site/commit/e110c5774a58233ac1b45ba545506bbaaa8c87f7), tag `tdd-6-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48658938988
+- `MoveTo` changed the status without any check.
+
+```
+Failed ...ApplicationStatusTransitionTests.Rejected_application_cannot_be_approved
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.InvalidOperationException)
+Failed ...ApplicationStatusTransitionTests.Submitted_application_cannot_be_approved_without_review
+  Assert.Throws() Failure: No exception was thrown
+Failed!  - Failed: 2, Passed: 20, Skipped: 0, Total: 22
+```
+
+### Green
+- Commit: [`d94993e`](https://github.com/Silaatasli/online-pet-adoption-site/commit/d94993eeb60063248e5afed1417f051bacdc4f3e), tag `tdd-6-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48659692319
+- `MoveTo` checks an allowed-transitions table: Submitted → UnderReview / Withdrawn, UnderReview → Approved /
+  Rejected / Withdrawn. Any other change throws `InvalidOperationException` and the status stays the same.
+
+```
+Passed!  - Failed: 0, Passed: 22, Skipped: 0, Total: 22 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 25, Skipped: 0, Total: 25 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Not needed. The rule is one table and one check; adding On Hold and Closed later only adds table rows.
+
+## Cycle 7: An application cannot be withdrawn after a decision
+
+- Card: PA-11 (requirement SR-10)
+- Author: Beyza
+- Date: 2026-12-11
+- Tests: `tests/PetAdoption.Domain.Tests/ApplicationStatusTransitionTests.cs`,
+  `Application_cannot_be_withdrawn_after_a_decision` (one case each for Approved and Rejected)
+- The Red commit also added `Withdrawn_application_cannot_change_status`, which already passed because of the table
+  from cycle 6; it is not part of this cycle's evidence.
+
+### Red
+- Commit: [`baf22bf`](https://github.com/Silaatasli/online-pet-adoption-site/commit/baf22bf17967a1e9b62e553ab2c366e4ba089baf), tag `tdd-7-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48660272466
+- `Withdraw` set the status to Withdrawn without any check.
+
+```
+Failed ...ApplicationStatusTransitionTests.Application_cannot_be_withdrawn_after_a_decision(decision: Approved)
+  Assert.Throws() Failure: No exception was thrown
+Failed ...ApplicationStatusTransitionTests.Application_cannot_be_withdrawn_after_a_decision(decision: Rejected)
+  Assert.Throws() Failure: No exception was thrown
+Failed!  - Failed: 2, Passed: 23, Skipped: 0, Total: 25
+```
+
+### Green
+- Commit: [`be0410c`](https://github.com/Silaatasli/online-pet-adoption-site/commit/be0410ca5d290a1938b907a5193fe0213ed3113e), tag `tdd-7-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48660624012
+- `Withdraw` now calls `MoveTo(Withdrawn)`, so the same table decides when withdrawal is allowed.
+
+```
+Passed!  - Failed: 0, Passed: 25, Skipped: 0, Total: 25 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 25, Skipped: 0, Total: 25 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Done as part of Green: the smallest change that passed was to reuse `MoveTo`, which also removed the second place
+  that set the status. No separate refactor commit was needed. All tests pass.

@@ -42,6 +42,16 @@ public class AdoptionApplication
         return new AdoptionApplication(animalId, applicant);
     }
 
+    public void MoveTo(ApplicationStatus target)
+    {
+        Status = target;
+    }
+
+    public void Withdraw()
+    {
+        Status = ApplicationStatus.Withdrawn;
+    }
+
     private static void Require(string value, string fieldName)
     {
         if (string.IsNullOrWhiteSpace(value))

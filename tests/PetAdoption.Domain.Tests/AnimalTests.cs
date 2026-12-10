@@ -44,4 +44,11 @@ public class AnimalTests
         Assert.Throws<ArgumentException>(() =>
             Animal.Create("Luna", "Cat", -1, "Female", "Healthy"));
     }
+
+    [Fact]
+    public void Animal_name_longer_than_100_characters_is_rejected()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            Animal.Create(new string('a', 101), "Cat", 2, "Female", "Healthy"));
+    }
 }

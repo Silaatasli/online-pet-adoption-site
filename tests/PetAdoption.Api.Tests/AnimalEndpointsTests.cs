@@ -114,4 +114,47 @@ public class AnimalEndpointsTests : IClassFixture<PetAdoptionApiFactory>
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
+
+    [Fact]
+    public async Task Animal_without_an_age_is_rejected_and_not_saved()
+    {
+        var staff = ClientAs("Staff");
+        var before = await staff.GetFromJsonAsync<List<AnimalResponse>>("/animals", Json);
+
+        var response = await staff.PostAsJsonAsync("/animals",
+            new { name = "Luna-no-age", species = "Cat", gender = "Female", healthStatus = "Healthy" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var after = await staff.GetFromJsonAsync<List<AnimalResponse>>("/animals", Json);
+        Assert.Equal(before!.Count, after!.Count);
+    }
+
+    [Fact]
+    public async Task Too_long_name_gives_bad_request()
+    {
+        var response = await ClientAs("Staff").PostAsJsonAsync("/animals", Luna(new string('a', 101)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    [Fact]
+    public async Task Unknown_role_is_treated_as_an_applicant()
+    {
+        var adopted = Animal.Create("Boncuk-adopted", "Cat", 4, "Male", "Healthy");
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PetAdoptionDbContext>();
+            db.Animals.Add(adopted);
+            db.Entry(adopted).Property(a => a.Status).CurrentValue = AnimalStatus.Adopted;
+            await db.SaveChangesAsync();
+        }
+
+        var admin = ClientAs("Admin");
+
+        var list = await admin.GetFromJsonAsync<List<AnimalResponse>>("/animals", Json);
+        Assert.DoesNotContain(list!, a => a.Id == adopted.Id);
+
+        var add = await admin.PostAsJsonAsync("/animals", Luna("Luna-admin"));
+        Assert.Equal(HttpStatusCode.Forbidden, add.StatusCode);
+    }
 }

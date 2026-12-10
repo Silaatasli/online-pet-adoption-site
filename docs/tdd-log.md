@@ -13,6 +13,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 2 | PA-6 | A new animal starts as Available | Sıla | `7ef362b` | `c17faad` | not needed (see cycle 2) |
 | 3 | PA-6 | Species, gender and health status are required; age cannot be negative | Sıla | `8c211fe` | `c58455f` | `5ea481a` |
 | 4 | PA-7 | An application cannot be submitted for an animal that is not Available | Beyza | `2a8976c` | `28e5e64` | not needed (see cycle 4) |
+| 5 | PA-7 | All eight applicant fields are required | Beyza | `0ff97b2` | `5385505` | not needed (see cycle 5) |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -163,3 +164,43 @@ Passed!  - Failed: 0, Passed: 13, Skipped: 0, Total: 13 - PetAdoption.Api.Tests.
 ### Refactor
 - Not needed. The Green change is a single status check with a clear message; there is no duplication to remove.
   All tests pass.
+
+## Cycle 5: All eight applicant fields are required
+
+- Card: PA-7 (requirement SR-6, acceptance criterion "missing required field → rejected")
+- Author: Beyza
+- Date: 2026-12-11
+- Test: `tests/PetAdoption.Domain.Tests/AdoptionApplicationTests.cs`,
+  `Application_cannot_be_submitted_with_a_missing_required_field` (one case per field: name, phone, email,
+  address, home type, other pets, experience, reason)
+- The Red commit also added `New_application_for_an_available_animal_starts_as_submitted`. That test passed from
+  the start because the skeleton (`866e3a0`) already set the status to Submitted; it documents the behaviour and is
+  not part of this cycle's evidence.
+
+### Red
+- Commit: [`0ff97b2`](https://github.com/Silaatasli/online-pet-adoption-site/commit/0ff97b2d2db5bec1aa760e1c002b2905d2a8b607), tag `tdd-5-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48657085049
+- `Submit` did not check the applicant fields, so all eight cases failed.
+
+```
+Failed ...Application_cannot_be_submitted_with_a_missing_required_field(applicant: ApplicantDetails { Name = , ... })
+  Assert.Throws() Failure: No exception was thrown
+(same failure for Phone, Email, Address, HomeType, OtherPets, Experience and Reason)
+Failed!  - Failed: 8, Passed: 11, Skipped: 0, Total: 19
+```
+
+### Green
+- Commit: [`5385505`](https://github.com/Silaatasli/online-pet-adoption-site/commit/53855053fc71818bee6895d7e5023874fff8eccb), tag `tdd-5-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48657337411
+- Added a `Require(value, fieldName)` check for each field, following the pattern of `Animal.Create`. An empty or
+  whitespace-only value throws `ArgumentException`.
+
+```
+Passed!  - Failed: 0, Passed: 19, Skipped: 0, Total: 19 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 13, Skipped: 0, Total: 13 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Not needed. Each required field is one line and the helper is small. `Require` is similar to the private helper
+  in `Animal`; moving both into a shared helper would change PA-6 code for a very small gain, so we kept them
+  separate. All tests pass.

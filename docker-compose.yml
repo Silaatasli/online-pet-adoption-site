@@ -1,0 +1,15 @@
+# Local development database. The API service is added in PA-13.
+services:
+  db:
+    image: postgres:17
+    environment:
+      POSTGRES_DB: petadoption
+      POSTGRES_USER: petadoption
+      POSTGRES_PASSWORD: petadoption
+    ports:
+      - "15432:5432"
+    volumes:
+      - db-data:/var/lib/postgresql/data
+
+volumes:
+  db-data:

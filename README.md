@@ -5,18 +5,23 @@ adoption applications, staff review, placement status and application history.
 
 ## Tech stack
 - C# / ASP.NET Core (.NET 10)
+- Entity Framework Core, PostgreSQL (tests use in-memory SQLite)
 - xUnit, coverlet
 - GitHub Actions (CI)
 
 ## Getting started
-Requirements: .NET 10 SDK.
+Requirements: .NET 10 SDK, Docker (for the database).
 
 ```bash
 dotnet restore
 dotnet build
-dotnet test
+dotnet test                              # no database needed
+docker compose up -d db                  # start PostgreSQL
 dotnet run --project src/PetAdoption.Api
 ```
+
+The local connection string is in `src/PetAdoption.Api/appsettings.Development.json`.
+Database choice: see [docs/decisions/0001-database.md](docs/decisions/0001-database.md).
 
 Health check: `GET /health` returns `Healthy`.
 

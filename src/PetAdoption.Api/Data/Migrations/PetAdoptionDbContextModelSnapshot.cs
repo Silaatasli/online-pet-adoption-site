@@ -22,6 +22,27 @@ namespace PetAdoption.Api.Data.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("PetAdoption.Domain.AdoptionApplication", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AnimalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnimalId");
+
+                    b.ToTable("Applications", (string)null);
+                });
+
             modelBuilder.Entity("PetAdoption.Domain.Animal", b =>
                 {
                     b.Property<Guid>("Id")
@@ -79,6 +100,71 @@ namespace PetAdoption.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("Animals");
+                });
+
+            modelBuilder.Entity("PetAdoption.Domain.AdoptionApplication", b =>
+                {
+                    b.HasOne("PetAdoption.Domain.Animal", null)
+                        .WithMany()
+                        .HasForeignKey("AnimalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.OwnsOne("PetAdoption.Domain.ApplicantDetails", "Applicant", b1 =>
+                        {
+                            b1.Property<Guid>("AdoptionApplicationId")
+                                .HasColumnType("uuid");
+
+                            b1.Property<string>("Address")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("ApplicantAddress");
+
+                            b1.Property<string>("Email")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("ApplicantEmail");
+
+                            b1.Property<string>("Experience")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("Experience");
+
+                            b1.Property<string>("HomeType")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("HomeType");
+
+                            b1.Property<string>("Name")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("ApplicantName");
+
+                            b1.Property<string>("OtherPets")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("OtherPets");
+
+                            b1.Property<string>("Phone")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("ApplicantPhone");
+
+                            b1.Property<string>("Reason")
+                                .IsRequired()
+                                .HasColumnType("text")
+                                .HasColumnName("Reason");
+
+                            b1.HasKey("AdoptionApplicationId");
+
+                            b1.ToTable("Applications");
+
+                            b1.WithOwner()
+                                .HasForeignKey("AdoptionApplicationId");
+                        });
+
+                    b.Navigation("Applicant")
+                        .IsRequired();
                 });
 #pragma warning restore 612, 618
         }

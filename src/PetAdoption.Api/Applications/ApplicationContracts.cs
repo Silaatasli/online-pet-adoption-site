@@ -1,0 +1,24 @@
+using PetAdoption.Domain;
+
+namespace PetAdoption.Api.Applications;
+
+public record SubmitApplicationRequest(
+    Guid AnimalId,
+    string Name,
+    string Phone,
+    string Email,
+    string Address,
+    string HomeType,
+    string OtherPets,
+    string Experience,
+    string Reason)
+{
+    public ApplicantDetails ToApplicant() =>
+        new(Name, Phone, Email, Address, HomeType, OtherPets, Experience, Reason);
+}
+
+// Applicant contact data is not returned here (NFR-2).
+public record ApplicationResponse(Guid Id, Guid AnimalId, ApplicationStatus Status)
+{
+    public static ApplicationResponse From(AdoptionApplication a) => new(a.Id, a.AnimalId, a.Status);
+}

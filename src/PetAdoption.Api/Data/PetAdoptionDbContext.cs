@@ -11,6 +11,7 @@ public class PetAdoptionDbContext : DbContext
     }
 
     public DbSet<Animal> Animals => Set<Animal>();
+    public DbSet<AdoptionApplication> Applications => Set<AdoptionApplication>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,6 +28,27 @@ public class PetAdoptionDbContext : DbContext
             animal.Property(a => a.VaccinationInfo).HasMaxLength(Animal.VaccinationInfoMaxLength);
             animal.Property(a => a.Description).HasMaxLength(Animal.DescriptionMaxLength);
             animal.Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
+        });
+
+        modelBuilder.Entity<AdoptionApplication>(application =>
+        {
+            application.ToTable("Applications");
+            application.HasKey(a => a.Id);
+            application.HasOne<Animal>().WithMany().HasForeignKey(a => a.AnimalId).OnDelete(DeleteBehavior.Restrict);
+            application.Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
+            application.OwnsOne(a => a.Applicant, applicant =>
+            {
+                applicant.Property(p => p.Name).HasColumnName("ApplicantName").IsRequired();
+                applicant.Property(p => p.Phone).HasColumnName("ApplicantPhone").IsRequired();
+                applicant.Property(p => p.Email).HasColumnName("ApplicantEmail").IsRequired();
+                applicant.Property(p => p.Address).HasColumnName("ApplicantAddress").IsRequired();
+                applicant.Property(p => p.HomeType).HasColumnName("HomeType").IsRequired();
+                applicant.Property(p => p.OtherPets).HasColumnName("OtherPets").IsRequired();
+                applicant.Property(p => p.Experience).HasColumnName("Experience").IsRequired();
+                applicant.Property(p => p.Reason).HasColumnName("Reason").IsRequired();
+            });
+            application.Navigation(a => a.Applicant).IsRequired();
+            application.HasIndex(a => a.AnimalId);
         });
     }
 }

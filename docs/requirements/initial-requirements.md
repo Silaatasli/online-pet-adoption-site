@@ -1,7 +1,7 @@
 # Initial requirements
 
 - Card: PA-5
-- Version: 0.1 (draft for review)
+- Version: 0.2
 - Date: 2026-12-10
 - Author: Yonca
 - Sources:
@@ -43,7 +43,7 @@ The vet and the applicant's family are affected but do not use the system. Staff
 
 | ID | Requirement | Priority | Source | Traces to |
 |---|---|---|---|---|
-| SR-1 | The system shall let staff and the manager add an animal with name, species, age, gender, health status and one photo (required), and breed, size, vaccination info and description (optional). | Must | INT-1 Animals | UR-1 |
+| SR-1 | The system shall let staff and the manager add an animal with name, species, age, gender and health status (required), and photo, breed, size, vaccination info and description (optional). | Must | INT-1 Animals; CH-1 | UR-1 |
 | SR-2 | The system shall reject saving an animal if a required field is missing. | Must | INT-1 Animals | UR-1 |
 | SR-3 | The system shall let staff and the manager change an animal's status between Available and Not Available. | Should | INT-1 Animals | UR-1 |
 | SR-4 | The system shall set an animal to Pending when an application for it is approved, and to Adopted when its placement is finalized. Users shall not set Pending or Adopted by hand. | Must | INT-1 Animals | UR-1, UR-6 |
@@ -120,7 +120,7 @@ whether to update their cards; this PR does not change any card.
 
 | Card | Requirements | Differences from the interview |
 |---|---|---|
-| PA-6 Animal records | SR-1, SR-2, SR-3, SR-5 | Required fields are name, species, age, gender, health status and one photo (card: name and species). Card says any user lists all animals; see A-5. |
+| PA-6 Animal records | SR-1, SR-2, SR-3, SR-5 | Required fields are name, species, age, gender and health status (card: name and species). Photo is optional (CH-1). Card says any user lists all animals; see A-5. |
 | PA-7 Submit application | SR-6, SR-7, SR-8 | Animal status is Pending, not Reserved. One open application per applicant per animal is confirmed. |
 | PA-9 One finalized placement | SR-16, SR-17, SR-18 | Approval first creates a Pending placement; the manager then finalizes or cancels it. |
 | PA-10 Manager-only decisions | SR-13, SR-14 | Rejection reason is required and shown to the applicant (confirmed). |
@@ -153,8 +153,15 @@ In code, status names can be written without spaces (UnderReview, OnHold, NotAva
 5. Can an applicant see the status of their application at every step, or only the final result?
 6. Who can see the staff recommendation: only the manager, or also the applicant?
 
+## Requirement changes
+
+| ID | Date | Change | Source | Affected |
+|---|---|---|---|---|
+| CH-1 | 2026-12-10 | Animal photo changed from required to optional. Reason: keep the first version simple and in line with the PA-6 card; the client agreed. | Yonca's follow-up talk with Asude (simulated client), face to face, 2026-12-10 | SR-1, PA-6 |
+
 ## History
 
 | Date | Change |
 |---|---|
 | 2026-12-10 | First draft from INT-1 and the proposal |
+| 2026-12-10 | v0.2: photo optional in SR-1 (CH-1) |

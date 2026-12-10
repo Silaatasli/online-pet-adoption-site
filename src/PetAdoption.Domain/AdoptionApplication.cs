@@ -7,6 +7,12 @@ public class AdoptionApplication
     public ApplicantDetails Applicant { get; private set; }
     public ApplicationStatus Status { get; private set; }
 
+    // Used by EF Core when loading from the database.
+    private AdoptionApplication()
+    {
+        Applicant = null!;
+    }
+
     private AdoptionApplication(Guid animalId, ApplicantDetails applicant)
     {
         Id = Guid.NewGuid();

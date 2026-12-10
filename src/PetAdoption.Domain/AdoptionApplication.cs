@@ -59,10 +59,8 @@ public class AdoptionApplication
         Status = target;
     }
 
-    public void Withdraw()
-    {
-        Status = ApplicationStatus.Withdrawn;
-    }
+    // The applicant may withdraw only before a decision (SR-10); the table decides when that is.
+    public void Withdraw() => MoveTo(ApplicationStatus.Withdrawn);
 
     private static void Require(string value, string fieldName)
     {

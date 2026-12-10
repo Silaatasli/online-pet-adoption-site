@@ -1,7 +1,7 @@
 namespace PetAdoption.Api;
 
 // Simulated authentication: the caller's role comes from the X-Role header.
-// A request without the header is treated as an applicant (public visitor).
+// A request without the header, or with an unknown role, is treated as an applicant (least access).
 public static class Roles
 {
     public const string Header = "X-Role";
@@ -11,16 +11,15 @@ public static class Roles
     public const string Staff = "Staff";
     public const string Manager = "Manager";
 
+    private static readonly string[] Known = [Applicant, Volunteer, Staff, Manager];
+
     public static string Of(HttpRequest request)
     {
-        var role = request.Headers[Header].ToString();
-        return string.IsNullOrWhiteSpace(role) ? Applicant : role;
+        var header = request.Headers[Header].ToString().Trim();
+        return Known.FirstOrDefault(r => r.Equals(header, StringComparison.OrdinalIgnoreCase)) ?? Applicant;
     }
 
-    public static bool IsStaffOrManager(string role) =>
-        role.Equals(Staff, StringComparison.OrdinalIgnoreCase) ||
-        role.Equals(Manager, StringComparison.OrdinalIgnoreCase);
+    public static bool IsStaffOrManager(string role) => role is Staff or Manager;
 
-    public static bool IsApplicant(string role) =>
-        role.Equals(Applicant, StringComparison.OrdinalIgnoreCase);
+    public static bool IsApplicant(string role) => role == Applicant;
 }

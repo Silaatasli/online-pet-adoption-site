@@ -2,6 +2,16 @@ namespace PetAdoption.Domain;
 
 public class Animal
 {
+    public const int NameMaxLength = 100;
+    public const int SpeciesMaxLength = 50;
+    public const int GenderMaxLength = 20;
+    public const int HealthStatusMaxLength = 200;
+    public const int PhotoUrlMaxLength = 500;
+    public const int BreedMaxLength = 100;
+    public const int SizeMaxLength = 20;
+    public const int VaccinationInfoMaxLength = 500;
+    public const int DescriptionMaxLength = 2000;
+
     public Guid Id { get; private set; }
     public string Name { get; private set; }
     public string Species { get; private set; }
@@ -31,13 +41,19 @@ public class Animal
         string name, string species, int age, string gender, string healthStatus, string? photoUrl = null,
         string? breed = null, string? size = null, string? vaccinationInfo = null, string? description = null)
     {
-        Require(name, nameof(name));
-        Require(species, nameof(species));
-        Require(gender, nameof(gender));
-        Require(healthStatus, nameof(healthStatus));
+        Require(name, nameof(name), NameMaxLength);
+        Require(species, nameof(species), SpeciesMaxLength);
+        Require(gender, nameof(gender), GenderMaxLength);
+        Require(healthStatus, nameof(healthStatus), HealthStatusMaxLength);
 
         if (age < 0)
             throw new ArgumentException("Age cannot be negative.", nameof(age));
+
+        MaxLength(photoUrl, nameof(photoUrl), PhotoUrlMaxLength);
+        MaxLength(breed, nameof(breed), BreedMaxLength);
+        MaxLength(size, nameof(size), SizeMaxLength);
+        MaxLength(vaccinationInfo, nameof(vaccinationInfo), VaccinationInfoMaxLength);
+        MaxLength(description, nameof(description), DescriptionMaxLength);
 
         return new Animal(name, species, age, gender, healthStatus, photoUrl)
         {
@@ -48,9 +64,17 @@ public class Animal
         };
     }
 
-    private static void Require(string value, string fieldName)
+    private static void Require(string value, string fieldName, int maxLength)
     {
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentException($"{fieldName} is required.", fieldName);
+
+        MaxLength(value, fieldName, maxLength);
+    }
+
+    private static void MaxLength(string? value, string fieldName, int maxLength)
+    {
+        if (value is not null && value.Length > maxLength)
+            throw new ArgumentException($"{fieldName} cannot be longer than {maxLength} characters.", fieldName);
     }
 }

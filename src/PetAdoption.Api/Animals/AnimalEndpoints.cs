@@ -16,11 +16,14 @@ public static class AnimalEndpoints
                 return Results.Problem("Only staff and the manager can add animals.",
                     statusCode: StatusCodes.Status403Forbidden);
 
+            if (request.Age is null)
+                return Results.Problem("age is required.", statusCode: StatusCodes.Status400BadRequest);
+
             Animal animal;
             try
             {
                 animal = Animal.Create(
-                    request.Name, request.Species, request.Age, request.Gender, request.HealthStatus,
+                    request.Name, request.Species, request.Age.Value, request.Gender, request.HealthStatus,
                     request.PhotoUrl, request.Breed, request.Size, request.VaccinationInfo, request.Description);
             }
             catch (ArgumentException ex)

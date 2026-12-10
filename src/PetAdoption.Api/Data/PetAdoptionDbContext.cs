@@ -17,15 +17,15 @@ public class PetAdoptionDbContext : DbContext
         modelBuilder.Entity<Animal>(animal =>
         {
             animal.HasKey(a => a.Id);
-            animal.Property(a => a.Name).HasMaxLength(100).IsRequired();
-            animal.Property(a => a.Species).HasMaxLength(50).IsRequired();
-            animal.Property(a => a.Gender).HasMaxLength(20).IsRequired();
-            animal.Property(a => a.HealthStatus).HasMaxLength(200).IsRequired();
-            animal.Property(a => a.PhotoUrl).HasMaxLength(500);
-            animal.Property(a => a.Breed).HasMaxLength(100);
-            animal.Property(a => a.Size).HasMaxLength(20);
-            animal.Property(a => a.VaccinationInfo).HasMaxLength(500);
-            animal.Property(a => a.Description).HasMaxLength(2000);
+            animal.Property(a => a.Name).HasMaxLength(Animal.NameMaxLength).IsRequired();
+            animal.Property(a => a.Species).HasMaxLength(Animal.SpeciesMaxLength).IsRequired();
+            animal.Property(a => a.Gender).HasMaxLength(Animal.GenderMaxLength).IsRequired();
+            animal.Property(a => a.HealthStatus).HasMaxLength(Animal.HealthStatusMaxLength).IsRequired();
+            animal.Property(a => a.PhotoUrl).HasMaxLength(Animal.PhotoUrlMaxLength);
+            animal.Property(a => a.Breed).HasMaxLength(Animal.BreedMaxLength);
+            animal.Property(a => a.Size).HasMaxLength(Animal.SizeMaxLength);
+            animal.Property(a => a.VaccinationInfo).HasMaxLength(Animal.VaccinationInfoMaxLength);
+            animal.Property(a => a.Description).HasMaxLength(Animal.DescriptionMaxLength);
             animal.Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
         });
     }

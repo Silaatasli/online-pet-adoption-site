@@ -28,7 +28,7 @@ The database schema is created and updated automatically when the API starts.
 
 ## API
 Authentication is simulated: send the role in the `X-Role` header (`Applicant`, `Volunteer`, `Staff`, `Manager`).
-A request without the header is treated as an applicant.
+A request without the header, or with an unknown role, is treated as an applicant.
 
 | Method | Path | Who | Notes |
 |---|---|---|---|

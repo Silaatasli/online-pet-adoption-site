@@ -5,7 +5,7 @@ namespace PetAdoption.Api.Animals;
 public record CreateAnimalRequest(
     string Name,
     string Species,
-    int Age,
+    int? Age,
     string Gender,
     string HealthStatus,
     string? PhotoUrl = null,

@@ -29,6 +29,29 @@ public class ApplicationStatusTransitionTests
         Assert.Equal(ApplicationStatus.Submitted, application.Status);
     }
 
+    [Theory]
+    [InlineData(ApplicationStatus.Approved)]
+    [InlineData(ApplicationStatus.Rejected)]
+    public void Application_cannot_be_withdrawn_after_a_decision(ApplicationStatus decision)
+    {
+        var application = NewApplication();
+        application.MoveTo(ApplicationStatus.UnderReview);
+        application.MoveTo(decision);
+
+        Assert.Throws<InvalidOperationException>(() => application.Withdraw());
+        Assert.Equal(decision, application.Status);
+    }
+
+    [Fact]
+    public void Withdrawn_application_cannot_change_status()
+    {
+        var application = NewApplication();
+        application.Withdraw();
+
+        Assert.Throws<InvalidOperationException>(() => application.MoveTo(ApplicationStatus.UnderReview));
+        Assert.Equal(ApplicationStatus.Withdrawn, application.Status);
+    }
+
     [Fact]
     public void Submitted_application_can_move_to_under_review()
     {

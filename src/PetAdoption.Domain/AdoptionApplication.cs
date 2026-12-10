@@ -17,6 +17,9 @@ public class AdoptionApplication
 
     public static AdoptionApplication Submit(Guid animalId, AnimalStatus animalStatus, ApplicantDetails applicant)
     {
+        if (animalStatus != AnimalStatus.Available)
+            throw new InvalidOperationException("Only an Available animal can be applied for.");
+
         return new AdoptionApplication(animalId, applicant);
     }
 }

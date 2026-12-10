@@ -28,6 +28,18 @@ public class Animal
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Name is required.", nameof(name));
+        
+        if (string.IsNullOrWhiteSpace(species))
+            throw new ArgumentException("Species is required.", nameof(species));
+
+        if (string.IsNullOrWhiteSpace(gender))
+            throw new ArgumentException("Gender is required.", nameof(gender));
+
+        if (string.IsNullOrWhiteSpace(healthStatus))
+            throw new ArgumentException("Health status is required.", nameof(healthStatus));
+
+        if (age < 0)
+            throw new ArgumentException("Age cannot be negative.", nameof(age));
 
         return new Animal(name, species, age, gender, healthStatus, photoUrl);
     }

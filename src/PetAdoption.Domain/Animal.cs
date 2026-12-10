@@ -9,6 +9,7 @@ public class Animal
     public string Gender { get; private set; }
     public string HealthStatus { get; private set; }
     public string? PhotoUrl { get; private set; }
+    public AnimalStatus Status { get; private set; }
 
     private Animal(string name, string species, int age, string gender, string healthStatus, string? photoUrl)
     {

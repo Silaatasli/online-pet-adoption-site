@@ -20,6 +20,21 @@ public class AdoptionApplication
         if (animalStatus != AnimalStatus.Available)
             throw new InvalidOperationException("Only an Available animal can be applied for.");
 
+        Require(applicant.Name, nameof(applicant.Name));
+        Require(applicant.Phone, nameof(applicant.Phone));
+        Require(applicant.Email, nameof(applicant.Email));
+        Require(applicant.Address, nameof(applicant.Address));
+        Require(applicant.HomeType, nameof(applicant.HomeType));
+        Require(applicant.OtherPets, nameof(applicant.OtherPets));
+        Require(applicant.Experience, nameof(applicant.Experience));
+        Require(applicant.Reason, nameof(applicant.Reason));
+
         return new AdoptionApplication(animalId, applicant);
+    }
+
+    private static void Require(string value, string fieldName)
+    {
+        if (string.IsNullOrWhiteSpace(value))
+            throw new ArgumentException($"{fieldName} is required.", fieldName);
     }
 }

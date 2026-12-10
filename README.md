@@ -9,7 +9,23 @@ adoption applications, staff review, placement status and application history.
 - xUnit, coverlet
 - GitHub Actions (CI)
 
-## Getting started
+## Run with Docker
+Requirements: Docker. This starts the API and PostgreSQL together; the API waits until the database is ready.
+
+```bash
+docker compose up -d --build             # API on http://localhost:8080, database on port 15432
+curl http://localhost:8080/health        # Healthy
+docker compose down                      # stop (data is kept in the db-data volume)
+```
+
+Every merge to `main` publishes a container image to GitHub Packages,
+`ghcr.io/silaatasli/online-pet-adoption-site`, tagged `sha-<commit>` and `latest`. To run a published image:
+
+```bash
+API_IMAGE=ghcr.io/silaatasli/online-pet-adoption-site:latest docker compose up -d --no-build
+```
+
+## Develop locally
 Requirements: .NET 10 SDK, Docker (for the database).
 
 ```bash

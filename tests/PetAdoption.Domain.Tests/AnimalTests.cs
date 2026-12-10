@@ -15,4 +15,31 @@ public class AnimalTests
 
         Assert.Equal(AnimalStatus.Available, animal.Status);
     }
+        [Fact]
+    public void Animal_cannot_be_created_without_a_species()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            Animal.Create("Luna", "", 2, "Female", "Healthy"));
+    }
+
+    [Fact]
+    public void Animal_cannot_be_created_without_a_gender()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            Animal.Create("Luna", "Cat", 2, "", "Healthy"));
+    }
+
+    [Fact]
+    public void Animal_cannot_be_created_without_a_health_status()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            Animal.Create("Luna", "Cat", 2, "Female", ""));
+    }
+
+    [Fact]
+    public void Animal_cannot_be_created_with_a_negative_age()
+    {
+        Assert.Throws<ArgumentException>(() =>
+            Animal.Create("Luna", "Cat", -1, "Female", "Healthy"));
+    }
 }

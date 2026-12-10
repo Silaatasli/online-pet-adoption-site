@@ -23,7 +23,21 @@ dotnet run --project src/PetAdoption.Api
 The local connection string is in `src/PetAdoption.Api/appsettings.Development.json`.
 Database choice: see [docs/decisions/0001-database.md](docs/decisions/0001-database.md).
 
-Health check: `GET /health` returns `Healthy`.
+Health check: `GET /health` returns `Healthy` (it also checks the database connection).
+The database schema is created and updated automatically when the API starts.
+
+## API
+Authentication is simulated: send the role in the `X-Role` header (`Applicant`, `Volunteer`, `Staff`, `Manager`).
+A request without the header, or with an unknown role, is treated as an applicant.
+
+| Method | Path | Who | Notes |
+|---|---|---|---|
+| `POST` | `/animals` | Staff, Manager | Required: name, species, age, gender, healthStatus. Optional: photoUrl, breed, size, vaccinationInfo, description |
+| `GET` | `/animals` | Everyone | Applicants see only `Available` animals; other roles see all |
+| `GET` | `/animals/{id}` | Everyone | `404` if the animal does not exist |
+
+Database migrations: `dotnet tool restore`, then
+`dotnet ef migrations add <Name> --project src/PetAdoption.Api --output-dir Data/Migrations`.
 
 ## Repository layout
 - `src/PetAdoption.Domain` – core business rules

@@ -3,6 +3,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
 using PetAdoption.Api.Data;
 
 namespace PetAdoption.Api.Tests;
@@ -19,12 +20,17 @@ public class PetAdoptionApiFactory : WebApplicationFactory<Program>
         _connection.Open();
 
         builder.ConfigureServices(services =>
-        {
-            services.AddDbContext<PetAdoptionDbContext>(options => options.UseSqlite(_connection));
+            services.AddDbContext<PetAdoptionDbContext>(options => options.UseSqlite(_connection)));
+    }
 
-            using var scope = services.BuildServiceProvider().CreateScope();
-            scope.ServiceProvider.GetRequiredService<PetAdoptionDbContext>().Database.EnsureCreated();
-        });
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        var host = base.CreateHost(builder);
+
+        using var scope = host.Services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<PetAdoptionDbContext>().Database.EnsureCreated();
+
+        return host;
     }
 
     protected override void Dispose(bool disposing)

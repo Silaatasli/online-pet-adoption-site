@@ -17,9 +17,11 @@ manually installed database.
 Option A.
 
 ## Rationale
-- PostgreSQL runs as its own container next to the API, which matches the Docker Compose requirement.
-- PostgreSQL supports unique constraints that we need for "one finalized placement per animal" (R7, architecture
-  decision 2 in PA-15).
+- PostgreSQL runs as its own server container next to the API, which matches the Docker Compose requirement.
+  SQLite is a file inside the API process, so there would be no separate database service.
+- PostgreSQL handles concurrent writes with row-level locking, while SQLite allows only one writer at a time. This
+  matters for "one finalized placement per animal" when two requests arrive together (R7, architecture decision 2
+  in PA-15). Both databases support unique indexes, so the constraint itself is not the difference.
 - Tests use an in-memory SQLite database. It needs no server, so tests stay fast and CI needs no extra setup.
 - Entity Framework Core lets the same code talk to both databases.
 

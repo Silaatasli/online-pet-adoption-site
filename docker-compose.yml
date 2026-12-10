@@ -1,4 +1,5 @@
 # Local development database. The API service is added in PA-13.
+# The credentials below are a local-only default for development, not a real secret.
 services:
   db:
     image: postgres:17

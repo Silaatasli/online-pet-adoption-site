@@ -2,6 +2,10 @@ namespace PetAdoption.Domain;
 
 public class AdoptionApplication
 {
+    // An applicant may have only one open application per animal (SR-8).
+    public static readonly ApplicationStatus[] OpenStatuses =
+        [ApplicationStatus.Submitted, ApplicationStatus.UnderReview, ApplicationStatus.OnHold];
+
     public Guid Id { get; private set; }
     public Guid AnimalId { get; private set; }
     public ApplicantDetails Applicant { get; private set; }

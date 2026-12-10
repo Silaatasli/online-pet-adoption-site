@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Microsoft.EntityFrameworkCore;
 using PetAdoption.Api.Animals;
+using PetAdoption.Api.Applications;
 using PetAdoption.Api.Data;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -29,6 +30,7 @@ if (!app.Environment.IsEnvironment("Testing"))
 
 app.MapHealthChecks("/health");
 app.MapAnimalEndpoints();
+app.MapApplicationEndpoints();
 
 app.Run();
 

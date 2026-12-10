@@ -51,6 +51,7 @@ A request without the header, or with an unknown role, is treated as an applican
 | `POST` | `/animals` | Staff, Manager | Required: name, species, age, gender, healthStatus. Optional: photoUrl, breed, size, vaccinationInfo, description |
 | `GET` | `/animals` | Everyone | Applicants see only `Available` animals; other roles see all |
 | `GET` | `/animals/{id}` | Everyone | `404` if the animal does not exist |
+| `POST` | `/applications` | Applicants | Required: animalId, name, phone, email, address, homeType, otherPets, experience, reason. `400` if the animal is not `Available` or a field is missing, `404` if the animal does not exist, `409` if the same email already has an open application for that animal |
 
 Database migrations: `dotnet tool restore`, then
 `dotnet ef migrations add <Name> --project src/PetAdoption.Api --output-dir Data/Migrations`.

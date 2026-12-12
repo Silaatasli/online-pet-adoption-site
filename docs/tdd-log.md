@@ -16,6 +16,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 5 | PA-7 | All eight applicant fields are required | Beyza | `0ff97b2` | `5385505` | not needed (see cycle 5) |
 | 6 | PA-11 | A rejected application cannot be approved | Beyza | `e110c57` | `d94993e` | not needed (see cycle 6) |
 | 7 | PA-11 | An application cannot be withdrawn after a decision | Beyza | `baf22bf` | `be0410c` | part of Green (see cycle 7) |
+| 9 | PA-11 | On Hold can go back to review, be rejected, withdrawn or closed; Closed is final | Beyza | `4f2349a` | `a943a5e` | not needed (see cycle 9) |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -284,3 +285,43 @@ Passed!  - Failed: 0, Passed: 25, Skipped: 0, Total: 25 - PetAdoption.Api.Tests.
 ### Refactor
 - Done as part of Green: the smallest change that passed was to reuse `MoveTo`, which also removed the second place
   that set the status. No separate refactor commit was needed. All tests pass.
+
+## Cycle 9: On Hold and Closed transitions
+
+- Card: PA-11 (requirement SR-12)
+- Author: Beyza
+- Date: 2026-12-12
+- Source: client interview 2 (`docs/meetings/2026-12-12-client-interview-2.md`, Q1 and Q3). The client confirmed SR-12
+  (assumption A-3) and added On Hold → Rejected by the manager with a reason.
+- Tests: `tests/PetAdoption.Domain.Tests/ApplicationStatusTransitionTests.cs`, `On_hold_application_can_move_to`
+  (UnderReview, Rejected, Withdrawn, Closed), `On_hold_application_cannot_be_approved_without_review`,
+  `Closed_application_cannot_change_status` (five target statuses)
+- Cycle number 8 is kept for Yonca.
+- The reason and the manager-only check for a rejection belong to PA-10. Moving applications to On Hold and Closed
+  automatically belongs to PA-9.
+
+### Red
+- Commit: [`4f2349a`](https://github.com/Silaatasli/online-pet-adoption-site/commit/4f2349a96d56858f608002ef26217bd0b2fbe2e1), tag `tdd-9-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48988926086
+- The table had no On Hold row, so even putting an application On Hold failed.
+
+```
+Failed PetAdoption.Domain.Tests.ApplicationStatusTransitionTests.On_hold_application_can_move_to(target: UnderReview)
+  System.InvalidOperationException : An application cannot move from UnderReview to OnHold.
+Failed PetAdoption.Domain.Tests.ApplicationStatusTransitionTests.Closed_application_cannot_change_status(target: Approved)
+  System.InvalidOperationException : An application cannot move from UnderReview to OnHold.
+Failed!  - Failed: 10, Passed: 25, Skipped: 0, Total: 35 - PetAdoption.Domain.Tests.dll
+```
+
+### Green
+- Commit: [`a943a5e`](https://github.com/Silaatasli/online-pet-adoption-site/commit/a943a5e53ae6dd6a6354d1fa0f1ee5d9d2144ad7), tag `tdd-9-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48989040007
+- Added UnderReview → OnHold and OnHold → UnderReview / Rejected / Withdrawn / Closed. Closed has no row, so it is final.
+
+```
+Passed!  - Failed: 0, Passed: 35, Skipped: 0, Total: 35 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 38, Skipped: 0, Total: 38 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Not needed. As expected in cycle 6, the change only added table rows.

@@ -85,6 +85,26 @@ public class ApplicationStatusTransitionTests
     }
 
     [Fact]
+    public void Staff_can_start_a_review_of_a_submitted_application()
+    {
+        var application = NewApplication();
+
+        application.StartReview();
+
+        Assert.Equal(ApplicationStatus.UnderReview, application.Status);
+    }
+
+    // On Hold goes back to Under Review only when a placement is cancelled (INT-2 Q1), not by a staff review.
+    [Fact]
+    public void Staff_cannot_start_a_review_of_an_on_hold_application()
+    {
+        var application = OnHoldApplication();
+
+        Assert.Throws<InvalidOperationException>(() => application.StartReview());
+        Assert.Equal(ApplicationStatus.OnHold, application.Status);
+    }
+
+    [Fact]
     public void On_hold_application_cannot_be_approved_without_review()
     {
         var application = OnHoldApplication();

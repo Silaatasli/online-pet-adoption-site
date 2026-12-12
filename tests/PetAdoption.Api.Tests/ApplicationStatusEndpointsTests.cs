@@ -97,6 +97,17 @@ public class ApplicationStatusEndpointsTests : IClassFixture<PetAdoptionApiFacto
         Assert.Equal(ApplicationStatus.Rejected, await StatusOf(id));
     }
 
+    [Fact]
+    public async Task Review_of_an_on_hold_application_is_refused_and_status_is_unchanged()
+    {
+        var id = await AddApplication("review-on-hold@example.com", ApplicationStatus.OnHold);
+
+        var response = await ClientAs("Staff").PostAsync($"/applications/{id}/review", null);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(ApplicationStatus.OnHold, await StatusOf(id));
+    }
+
     [Theory]
     [InlineData(ApplicationStatus.Submitted)]
     [InlineData(ApplicationStatus.UnderReview)]

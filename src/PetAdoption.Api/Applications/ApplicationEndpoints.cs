@@ -54,7 +54,7 @@ public static class ApplicationEndpoints
             if (application is null)
                 return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
 
-            return await ChangeStatus(db, application, () => application.MoveTo(ApplicationStatus.UnderReview));
+            return await ChangeStatus(db, application, application.StartReview);
         });
 
         app.MapPost("/applications/{id:guid}/withdraw",

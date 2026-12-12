@@ -67,6 +67,8 @@ public class AdoptionApplication
         Status = target;
     }
 
+    public void StartReview() => MoveTo(ApplicationStatus.UnderReview);
+
     // The applicant may withdraw only before a decision (SR-10); the table decides when that is.
     public void Withdraw() => MoveTo(ApplicationStatus.Withdrawn);
 

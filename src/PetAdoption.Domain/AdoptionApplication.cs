@@ -42,13 +42,21 @@ public class AdoptionApplication
         return new AdoptionApplication(animalId, applicant);
     }
 
-    // Allowed status changes (SR-12). Only the steps the client stated directly are here;
-    // On Hold and Closed are added after the client confirms them (PA-16, assumption A-3).
+    // Allowed status changes (SR-12, confirmed by the client in INT-2 together with On Hold → Rejected).
+    // Approved, Rejected, Withdrawn and Closed have no row, so no change is allowed from them.
     private static readonly Dictionary<ApplicationStatus, ApplicationStatus[]> AllowedTransitions = new()
     {
         [ApplicationStatus.Submitted] = [ApplicationStatus.UnderReview, ApplicationStatus.Withdrawn],
         [ApplicationStatus.UnderReview] =
-            [ApplicationStatus.Approved, ApplicationStatus.Rejected, ApplicationStatus.Withdrawn],
+        [
+            ApplicationStatus.Approved, ApplicationStatus.Rejected, ApplicationStatus.OnHold,
+            ApplicationStatus.Withdrawn,
+        ],
+        [ApplicationStatus.OnHold] =
+        [
+            ApplicationStatus.UnderReview, ApplicationStatus.Rejected, ApplicationStatus.Withdrawn,
+            ApplicationStatus.Closed,
+        ],
     };
 
     public void MoveTo(ApplicationStatus target)

@@ -67,7 +67,15 @@ public class AdoptionApplication
         Status = target;
     }
 
-    public void StartReview() => MoveTo(ApplicationStatus.UnderReview);
+    // Staff start a review only for a Submitted application. On Hold goes back to Under Review only when
+    // a placement is cancelled (client interview 2, Q1), so the table row alone is not enough here.
+    public void StartReview()
+    {
+        if (Status != ApplicationStatus.Submitted)
+            throw new InvalidOperationException($"A review can only be started for a Submitted application, not {Status}.");
+
+        MoveTo(ApplicationStatus.UnderReview);
+    }
 
     // The applicant may withdraw only before a decision (SR-10); the table decides when that is.
     public void Withdraw() => MoveTo(ApplicationStatus.Withdrawn);

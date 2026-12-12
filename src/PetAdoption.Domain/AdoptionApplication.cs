@@ -42,6 +42,44 @@ public class AdoptionApplication
         return new AdoptionApplication(animalId, applicant);
     }
 
+    // Allowed status changes (SR-12, confirmed by the client in INT-2 together with On Hold → Rejected).
+    // Approved, Rejected, Withdrawn and Closed have no row, so no change is allowed from them.
+    private static readonly Dictionary<ApplicationStatus, ApplicationStatus[]> AllowedTransitions = new()
+    {
+        [ApplicationStatus.Submitted] = [ApplicationStatus.UnderReview, ApplicationStatus.Withdrawn],
+        [ApplicationStatus.UnderReview] =
+        [
+            ApplicationStatus.Approved, ApplicationStatus.Rejected, ApplicationStatus.OnHold,
+            ApplicationStatus.Withdrawn,
+        ],
+        [ApplicationStatus.OnHold] =
+        [
+            ApplicationStatus.UnderReview, ApplicationStatus.Rejected, ApplicationStatus.Withdrawn,
+            ApplicationStatus.Closed,
+        ],
+    };
+
+    public void MoveTo(ApplicationStatus target)
+    {
+        if (!AllowedTransitions.TryGetValue(Status, out var allowed) || !allowed.Contains(target))
+            throw new InvalidOperationException($"An application cannot move from {Status} to {target}.");
+
+        Status = target;
+    }
+
+    // Staff start a review only for a Submitted application. On Hold goes back to Under Review only when
+    // a placement is cancelled (client interview 2, Q1), so the table row alone is not enough here.
+    public void StartReview()
+    {
+        if (Status != ApplicationStatus.Submitted)
+            throw new InvalidOperationException($"A review can only be started for a Submitted application, not {Status}.");
+
+        MoveTo(ApplicationStatus.UnderReview);
+    }
+
+    // The applicant may withdraw only before a decision (SR-10); the table decides when that is.
+    public void Withdraw() => MoveTo(ApplicationStatus.Withdrawn);
+
     private static void Require(string value, string fieldName)
     {
         if (string.IsNullOrWhiteSpace(value))

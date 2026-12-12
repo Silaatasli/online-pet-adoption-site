@@ -17,6 +17,9 @@ public record SubmitApplicationRequest(
         new(Name, Phone, Email, Address, HomeType, OtherPets, Experience, Reason);
 }
 
+// Until there is authentication, the applicant proves ownership with the email used in the application.
+public record WithdrawApplicationRequest(string Email);
+
 // Applicant contact data is not returned here (NFR-2).
 public record ApplicationResponse(Guid Id, Guid AnimalId, ApplicationStatus Status)
 {

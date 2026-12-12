@@ -43,5 +43,55 @@ public static class ApplicationEndpoints
 
             return Results.Json(ApplicationResponse.From(application), statusCode: StatusCodes.Status201Created);
         });
+
+        app.MapPost("/applications/{id:guid}/review", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsStaffOrManager(Roles.Of(http)))
+                return Results.Problem("Only staff and the manager can review applications.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            var application = await db.Applications.FirstOrDefaultAsync(a => a.Id == id);
+            if (application is null)
+                return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
+
+            return await ChangeStatus(db, application, application.StartReview);
+        });
+
+        app.MapPost("/applications/{id:guid}/withdraw",
+            async (Guid id, WithdrawApplicationRequest request, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsApplicant(Roles.Of(http)))
+                return Results.Problem("Only the applicant can withdraw an application.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            var application = await db.Applications.FirstOrDefaultAsync(a => a.Id == id);
+            if (application is null)
+                return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
+
+            if (!SameEmail(application.Applicant.Email, request.Email))
+                return Results.Problem("You can only withdraw your own application.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            return await ChangeStatus(db, application, application.Withdraw);
+        });
     }
+
+    // A status change the lifecycle does not allow is a conflict with the current state (SR-12).
+    private static async Task<IResult> ChangeStatus(PetAdoptionDbContext db, AdoptionApplication application, Action change)
+    {
+        try
+        {
+            change();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict);
+        }
+
+        await db.SaveChangesAsync();
+        return Results.Ok(ApplicationResponse.From(application));
+    }
+
+    private static bool SameEmail(string a, string? b) =>
+        string.Equals(a.Trim(), b?.Trim(), StringComparison.OrdinalIgnoreCase);
 }

@@ -61,4 +61,50 @@ public class ApplicationStatusTransitionTests
 
         Assert.Equal(ApplicationStatus.UnderReview, application.Status);
     }
+
+    private static AdoptionApplication OnHoldApplication()
+    {
+        var application = NewApplication();
+        application.MoveTo(ApplicationStatus.UnderReview);
+        application.MoveTo(ApplicationStatus.OnHold);
+        return application;
+    }
+
+    [Theory]
+    [InlineData(ApplicationStatus.UnderReview)]
+    [InlineData(ApplicationStatus.Rejected)]
+    [InlineData(ApplicationStatus.Withdrawn)]
+    [InlineData(ApplicationStatus.Closed)]
+    public void On_hold_application_can_move_to(ApplicationStatus target)
+    {
+        var application = OnHoldApplication();
+
+        application.MoveTo(target);
+
+        Assert.Equal(target, application.Status);
+    }
+
+    [Fact]
+    public void On_hold_application_cannot_be_approved_without_review()
+    {
+        var application = OnHoldApplication();
+
+        Assert.Throws<InvalidOperationException>(() => application.MoveTo(ApplicationStatus.Approved));
+        Assert.Equal(ApplicationStatus.OnHold, application.Status);
+    }
+
+    [Theory]
+    [InlineData(ApplicationStatus.UnderReview)]
+    [InlineData(ApplicationStatus.OnHold)]
+    [InlineData(ApplicationStatus.Approved)]
+    [InlineData(ApplicationStatus.Rejected)]
+    [InlineData(ApplicationStatus.Withdrawn)]
+    public void Closed_application_cannot_change_status(ApplicationStatus target)
+    {
+        var application = OnHoldApplication();
+        application.MoveTo(ApplicationStatus.Closed);
+
+        Assert.Throws<InvalidOperationException>(() => application.MoveTo(target));
+        Assert.Equal(ApplicationStatus.Closed, application.Status);
+    }
 }

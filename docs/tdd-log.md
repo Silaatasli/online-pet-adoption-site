@@ -17,6 +17,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 6 | PA-11 | A rejected application cannot be approved | Beyza | `e110c57` | `d94993e` | not needed (see cycle 6) |
 | 7 | PA-11 | An application cannot be withdrawn after a decision | Beyza | `baf22bf` | `be0410c` | part of Green (see cycle 7) |
 | 9 | PA-11 | On Hold can go back to review, be rejected, withdrawn or closed; Closed is final | Beyza | `4f2349a` | `a943a5e` | not needed (see cycle 9) |
+| 10 | PA-11 | Staff can start a review only for a Submitted application (defect found in review) | Beyza | `1752c4f` | `50c8959` | not needed (see cycle 10) |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -325,3 +326,50 @@ Passed!  - Failed: 0, Passed: 38, Skipped: 0, Total: 38 - PetAdoption.Api.Tests.
 
 ### Refactor
 - Not needed. As expected in cycle 6, the change only added table rows.
+
+## Cycle 10: Staff can start a review only for a Submitted application
+
+- Card: PA-11 (requirement SR-12; client interview 2, Q1)
+- Author: Beyza
+- Date: 2026-12-12
+- Tests: `tests/PetAdoption.Domain.Tests/ApplicationStatusTransitionTests.cs`,
+  `Staff_cannot_start_a_review_of_an_on_hold_application`, `Staff_can_start_a_review_of_a_submitted_application`;
+  `tests/PetAdoption.Api.Tests/ApplicationStatusEndpointsTests.cs`,
+  `Review_of_an_on_hold_application_is_refused_and_status_is_unchanged`
+- Defect found in review: Yonca's review of PR #11 noted that `POST /applications/{id}/review` let staff move an
+  On Hold application back to Under Review. The client said this happens only when a placement is cancelled.
+- Root cause: cycle 9 added the OnHold → UnderReview row to the table, and the endpoint checked only the table.
+  The row is still needed for PA-9 (cancelled placement), so the rule for starting a review must be separate.
+- The Red commit added `StartReview()` with the old behaviour (it only called `MoveTo(UnderReview)`) and made the
+  endpoint use it, so the tests fail on the rule and not on a compile error.
+  `Staff_can_start_a_review_of_a_submitted_application` passed from the start; it is not part of this cycle's evidence.
+
+### Red
+- Commit: [`1752c4f`](https://github.com/Silaatasli/online-pet-adoption-site/commit/1752c4f591cd4596fa5d07f72726e6e4a46b102a), tag `tdd-10-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48990803912
+
+```
+Failed PetAdoption.Domain.Tests.ApplicationStatusTransitionTests.Staff_cannot_start_a_review_of_an_on_hold_application
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.InvalidOperationException)
+Failed!  - Failed: 1, Passed: 36, Skipped: 0, Total: 37 - PetAdoption.Domain.Tests.dll
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Review_of_an_on_hold_application_is_refused_and_status_is_unchanged
+  Expected: Conflict
+  Actual:   OK
+Failed!  - Failed: 1, Passed: 38, Skipped: 0, Total: 39 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`50c8959`](https://github.com/Silaatasli/online-pet-adoption-site/commit/50c89591636b49bddbf5fec4c443680283df45d3), tag `tdd-10-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/48990908136
+- `StartReview()` throws unless the application is Submitted; the endpoint returns `409` and the status is unchanged.
+  The OnHold → UnderReview row stays in the table for PA-9.
+
+```
+Passed!  - Failed: 0, Passed: 37, Skipped: 0, Total: 37 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 39, Skipped: 0, Total: 39 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Not needed. One guard in one method.
+- Lesson: when a row is added to the transition table, check every endpoint that calls `MoveTo` for that target.

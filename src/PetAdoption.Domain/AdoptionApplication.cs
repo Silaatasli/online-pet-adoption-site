@@ -89,18 +89,18 @@ public class AdoptionApplication
     // Only the manager rejects (SR-13, checked in the API). A reason is required and shown to the applicant (SR-14).
     public void Reject(string reason)
     {
-        Require(reason, nameof(reason));
-        if (reason.Trim().Length > RejectionReasonMaxLength)
-            throw new ArgumentException(
-                $"{nameof(reason)} must be {RejectionReasonMaxLength} characters or fewer.", nameof(reason));
+        Require(reason, nameof(reason), RejectionReasonMaxLength);
 
         MoveTo(ApplicationStatus.Rejected);
         RejectionReason = reason.Trim();
     }
 
-    private static void Require(string value, string fieldName)
+    private static void Require(string value, string fieldName, int? maxLength = null)
     {
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentException($"{fieldName} is required.", fieldName);
+
+        if (maxLength is not null && value.Trim().Length > maxLength)
+            throw new ArgumentException($"{fieldName} cannot be longer than {maxLength} characters.", fieldName);
     }
 }

@@ -20,6 +20,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 9 | PA-11 | On Hold can go back to review, be rejected, withdrawn or closed; Closed is final | Beyza | `4f2349a` | `a943a5e` | not needed (see cycle 9) |
 | 10 | PA-11 | Staff can start a review only for a Submitted application (defect found in review) | Beyza | `1752c4f` | `50c8959` | not needed (see cycle 10) |
 | 11 | PA-10 | Only the manager can reject an application, and a reason is required | Yonca | `a14f733` | `8f741ed` | `9198822` |
+| 12 | PA-10 | The rejection reason cannot be longer than 500 characters (from review) | Yonca | `97f447a` | `20bd2e2` | `856a5bd` |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -494,3 +495,46 @@ Passed!  - Failed: 0, Passed: 52, Skipped: 0, Total: 52 - PetAdoption.Api.Tests.
 - Moved the `400` for a missing reason into `ChangeStatus`, so `/reject` looks like `/approve`. `StartReview`,
   `Approve` and `Withdraw` never throw `ArgumentException`, so their endpoints work the same. Also removed the
   `= null` default on `RejectionReason` that was only there for the Red step. All tests still pass.
+
+## Cycle 12: The rejection reason cannot be longer than 500 characters
+
+- Card: PA-10 (requirement SR-14)
+- Author: Yonca
+- Date: 2026-12-14
+- Source: Sıla's review of PR #13. The reason column had no length limit, unlike the text fields on Animal.
+- Test: `tests/PetAdoption.Api.Tests/ApplicationStatusEndpointsTests.cs`,
+  `Rejection_with_a_reason_longer_than_500_characters_is_refused`
+- Sıla also asked for 404 tests for `/approve` and `/reject` and 409 tests for status changes the table does not
+  allow. They were added in [`a4d0cc3`](https://github.com/Silaatasli/online-pet-adoption-site/commit/a4d0cc3e6ce4891e086a9940499c720ff5133054)
+  and passed from the start, so they are not part of this cycle's evidence.
+
+### Red
+- Commit: [`97f447a`](https://github.com/Silaatasli/online-pet-adoption-site/commit/97f447a58c493d145ca0f7514e18e3cdf5ebd791), tag `tdd-12-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49366446231
+- `Reject` only checked that the reason was not empty, so a 501 character reason was accepted.
+
+```
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Rejection_with_a_reason_longer_than_500_characters_is_refused
+  Expected: BadRequest
+  Actual:   OK
+Passed!  - Failed: 0, Passed: 37, Skipped: 0, Total: 37 - PetAdoption.Domain.Tests.dll
+Failed!  - Failed: 1, Passed: 52, Skipped: 0, Total: 53 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`20bd2e2`](https://github.com/Silaatasli/online-pet-adoption-site/commit/20bd2e23eada1842ea0fb037a1b82c5452d93952), tag `tdd-12-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49367471902
+- Added `RejectionReasonMaxLength = 500` and a length check in `Reject`. `HasMaxLength(500)` on the column and the
+  `LimitRejectionReasonLength` migration (text to varchar(500)). The column was added today and no reason over 500
+  characters was stored.
+
+```
+Passed!  - Failed: 0, Passed: 37, Skipped: 0, Total: 37 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 53, Skipped: 0, Total: 53 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`856a5bd`](https://github.com/Silaatasli/online-pet-adoption-site/commit/856a5bd2d3e9fdde4638af84c58c55fa7fa692cd), tag `tdd-12-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49370013154
+- `Require` now takes an optional max length, like `Animal.Require`, and `Reject` uses it instead of a separate
+  check. Same error message as Animal. No behaviour change; all tests still pass.

@@ -13,6 +13,10 @@ public class AdoptionApplication
     public ApplicantDetails Applicant { get; private set; }
     public ApplicationStatus Status { get; private set; }
     public string? RejectionReason { get; private set; }
+    public string? ClosureReason { get; private set; }
+
+    public const string AnimalAdoptedReason = "Animal adopted";
+    public const string PlacementCancelledReason = "Placement cancelled";
 
     // Used by EF Core when loading from the database.
     private AdoptionApplication()
@@ -93,6 +97,18 @@ public class AdoptionApplication
 
         MoveTo(ApplicationStatus.Rejected);
         RejectionReason = reason.Trim();
+    }
+
+    public void PutOnHold()
+    {
+    }
+
+    public void Close(string reason)
+    {
+    }
+
+    public void ReturnToReview()
+    {
     }
 
     private static void Require(string value, string fieldName, int? maxLength = null)

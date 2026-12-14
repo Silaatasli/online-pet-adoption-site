@@ -33,6 +33,8 @@ public class Placement
     public void MarkFinalized(Animal animal)
     {
         RequirePending("finalized");
+        if (animal.Status == AnimalStatus.Adopted)
+            throw new InvalidOperationException("This animal already has a finalized placement.");
 
         Status = PlacementStatus.Finalized;
         animal.MarkAdopted();

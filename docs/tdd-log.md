@@ -16,6 +16,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 5 | PA-7 | All eight applicant fields are required | Beyza | `0ff97b2` | `5385505` | not needed (see cycle 5) |
 | 6 | PA-11 | A rejected application cannot be approved | Beyza | `e110c57` | `d94993e` | not needed (see cycle 6) |
 | 7 | PA-11 | An application cannot be withdrawn after a decision | Beyza | `baf22bf` | `be0410c` | part of Green (see cycle 7) |
+| 8 | PA-10 | Only the manager can approve an application | Yonca | `d39f61e` | `b8b3d1e` | `73f1a78` |
 | 9 | PA-11 | On Hold can go back to review, be rejected, withdrawn or closed; Closed is final | Beyza | `4f2349a` | `a943a5e` | not needed (see cycle 9) |
 | 10 | PA-11 | Staff can start a review only for a Submitted application (defect found in review) | Beyza | `1752c4f` | `50c8959` | not needed (see cycle 10) |
 
@@ -286,6 +287,60 @@ Passed!  - Failed: 0, Passed: 25, Skipped: 0, Total: 25 - PetAdoption.Api.Tests.
 ### Refactor
 - Done as part of Green: the smallest change that passed was to reuse `MoveTo`, which also removed the second place
   that set the status. No separate refactor commit was needed. All tests pass.
+
+## Cycle 8: Only the manager can approve an application
+
+- Card: PA-10 (requirement SR-13)
+- Author: Yonca
+- Date: 2026-12-14
+- Tests: `tests/PetAdoption.Api.Tests/ApplicationStatusEndpointsTests.cs`,
+  `Manager_approves_an_application_under_review`, `Only_the_manager_can_approve_an_application`
+  (no role, Applicant, Volunteer, Staff)
+- The rule is about who sends the request, so the tests are at the API level. Which status can be approved is
+  already decided by the transition table from cycles 6 and 9.
+
+### Red
+- Commit: [`d39f61e`](https://github.com/Silaatasli/online-pet-adoption-site/commit/d39f61e72376be655631263def8b9617be56454c), tag `tdd-8-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49356465706
+- There was no approve endpoint yet, so every request returned `404`.
+
+```
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Only_the_manager_can_approve_an_application(role: "Volunteer")
+  Expected: Forbidden
+  Actual:   NotFound
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Only_the_manager_can_approve_an_application(role: "Applicant")
+  Expected: Forbidden
+  Actual:   NotFound
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Only_the_manager_can_approve_an_application(role: null)
+  Expected: Forbidden
+  Actual:   NotFound
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Only_the_manager_can_approve_an_application(role: "Staff")
+  Expected: Forbidden
+  Actual:   NotFound
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Manager_approves_an_application_under_review
+  Expected: OK
+  Actual:   NotFound
+Passed!  - Failed: 0, Passed: 37, Skipped: 0, Total: 37 - PetAdoption.Domain.Tests.dll
+Failed!  - Failed: 5, Passed: 39, Skipped: 0, Total: 44 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`b8b3d1e`](https://github.com/Silaatasli/online-pet-adoption-site/commit/b8b3d1e06eba87ed00f12de84ea17d6a81c35129), tag `tdd-8-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49357597956
+- Added `Roles.IsManager` and `POST /applications/{id}/approve`. Any role other than Manager gets `403` and the
+  status is unchanged. The manager's request goes through `MoveTo(Approved)`, so a status change the table does not
+  allow returns `409`.
+
+```
+Passed!  - Failed: 0, Passed: 37, Skipped: 0, Total: 37 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 44, Skipped: 0, Total: 44 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`73f1a78`](https://github.com/Silaatasli/online-pet-adoption-site/commit/73f1a783ce5f93a2cbe0eefd420e509b5a5e40be), tag `tdd-8-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49358435825
+- Added `Approve()` to `AdoptionApplication` and the endpoint now calls it, the same way `/review` and `/withdraw`
+  call `StartReview()` and `Withdraw()`. No behaviour change; all tests still pass.
 
 ## Cycle 9: On Hold and Closed transitions
 

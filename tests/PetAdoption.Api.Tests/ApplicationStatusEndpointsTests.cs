@@ -198,4 +198,51 @@ public class ApplicationStatusEndpointsTests : IClassFixture<PetAdoptionApiFacto
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal(ApplicationStatus.UnderReview, await StatusOf(id));
     }
+
+    [Theory]
+    [InlineData(ApplicationStatus.UnderReview)]
+    [InlineData(ApplicationStatus.OnHold)]
+    public async Task Manager_rejects_an_application_with_a_reason(ApplicationStatus status)
+    {
+        var id = await AddApplication($"reject-{status}@example.com", status);
+
+        var response = await ClientAs("Manager").PostAsJsonAsync($"/applications/{id}/reject",
+            new RejectApplicationRequest("Garden is not fenced"));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<ApplicationResponse>(Json);
+        Assert.Equal(ApplicationStatus.Rejected, body!.Status);
+        Assert.Equal("Garden is not fenced", body.RejectionReason);
+        Assert.Equal(ApplicationStatus.Rejected, await StatusOf(id));
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task Rejection_without_a_reason_is_refused_and_status_is_unchanged(string reason)
+    {
+        var id = await AddApplication($"reject-no-reason-{reason.Length}@example.com", ApplicationStatus.UnderReview);
+
+        var response = await ClientAs("Manager").PostAsJsonAsync($"/applications/{id}/reject",
+            new RejectApplicationRequest(reason));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(ApplicationStatus.UnderReview, await StatusOf(id));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Applicant")]
+    [InlineData("Volunteer")]
+    [InlineData("Staff")]
+    public async Task Only_the_manager_can_reject_an_application(string? role)
+    {
+        var id = await AddApplication($"reject-{role ?? "none"}@example.com", ApplicationStatus.UnderReview);
+
+        var response = await ClientAs(role).PostAsJsonAsync($"/applications/{id}/reject",
+            new RejectApplicationRequest("Not suitable"));
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(ApplicationStatus.UnderReview, await StatusOf(id));
+    }
 }

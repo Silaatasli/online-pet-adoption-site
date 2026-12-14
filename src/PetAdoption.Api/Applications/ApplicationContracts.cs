@@ -20,8 +20,10 @@ public record SubmitApplicationRequest(
 // Until there is authentication, the applicant proves ownership with the email used in the application.
 public record WithdrawApplicationRequest(string Email);
 
+public record RejectApplicationRequest(string Reason);
+
 // Applicant contact data is not returned here (NFR-2).
-public record ApplicationResponse(Guid Id, Guid AnimalId, ApplicationStatus Status)
+public record ApplicationResponse(Guid Id, Guid AnimalId, ApplicationStatus Status, string? RejectionReason = null)
 {
     public static ApplicationResponse From(AdoptionApplication a) => new(a.Id, a.AnimalId, a.Status);
 }

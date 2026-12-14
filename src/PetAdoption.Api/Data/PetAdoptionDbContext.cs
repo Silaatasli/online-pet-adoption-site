@@ -28,7 +28,9 @@ public class PetAdoptionDbContext : DbContext
             animal.Property(a => a.Size).HasMaxLength(Animal.SizeMaxLength);
             animal.Property(a => a.VaccinationInfo).HasMaxLength(Animal.VaccinationInfoMaxLength);
             animal.Property(a => a.Description).HasMaxLength(Animal.DescriptionMaxLength);
-            animal.Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
+            // Concurrency token: approve, finalize and cancel change the animal's status, so of two such requests for
+            // the same animal at the same moment only the first one saves (found in review of PR #14).
+            animal.Property(a => a.Status).HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
         });
 
         modelBuilder.Entity<AdoptionApplication>(application =>

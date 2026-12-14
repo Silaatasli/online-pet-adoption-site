@@ -135,7 +135,17 @@ public static class ApplicationEndpoints
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
         }
 
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another request changed the application or its animal first, for example a second approval.
+            return Results.Problem("This application or its animal was changed by another request. Load it again.",
+                statusCode: StatusCodes.Status409Conflict);
+        }
+
         return Results.Ok(ApplicationResponse.From(application));
     }
 

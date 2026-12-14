@@ -17,6 +17,40 @@ public class PlacementConcurrencyTests : IClassFixture<FileDatabaseApiFactory>
     }
 
     [Fact]
+    public async Task Two_requests_for_the_same_placement_at_the_same_time_only_one_succeeds()
+    {
+        var animal = Animal.Create("Luna", "Cat", 2, "Female", "Healthy");
+        animal.MarkPending();
+        var application = AdoptionApplication.Submit(animal.Id, AnimalStatus.Available, new ApplicantDetails(
+            "Test Applicant", "555-0100", "ayse@example.com", "1 Test Street", "Apartment", "None",
+            "Had a cat before", "Calm and friendly"));
+        application.StartReview();
+        application.Approve();
+        var placement = Placement.Create(application);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PetAdoptionDbContext>();
+            db.Animals.Add(animal);
+            db.Applications.Add(application);
+            db.Placements.Add(placement);
+            await db.SaveChangesAsync();
+        }
+
+        // Finalize and cancel the same Pending placement at the same moment, a few times over.
+        var responses = await Task.WhenAll(new[] { "finalize", "finalize", "cancel" }.Select(action =>
+        {
+            var client = _factory.CreateClient();
+            client.DefaultRequestHeaders.Add("X-Role", "Manager");
+            return client.PostAsync($"/placements/{placement.Id}/{action}", null);
+        }));
+
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.All(responses.Where(r => r.StatusCode != HttpStatusCode.OK),
+            r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode));
+    }
+
+    [Fact]
     public async Task Two_finalize_requests_at_the_same_time_leave_one_finalized_placement()
     {
         var animal = Animal.Create("Luna", "Cat", 2, "Female", "Healthy");

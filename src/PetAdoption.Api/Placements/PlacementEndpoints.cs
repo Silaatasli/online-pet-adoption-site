@@ -1,0 +1,107 @@
+using Microsoft.EntityFrameworkCore;
+using PetAdoption.Api.Data;
+using PetAdoption.Domain;
+
+namespace PetAdoption.Api.Placements;
+
+public static class PlacementEndpoints
+{
+    public static void MapPlacementEndpoints(this IEndpointRouteBuilder app)
+    {
+        // The placement that the approval of this application created (SR-16).
+        app.MapGet("/applications/{id:guid}/placement", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsStaffOrManager(Roles.Of(http)))
+                return Results.Problem("Only staff and the manager can view placements.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            var placement = await db.Placements.AsNoTracking().FirstOrDefaultAsync(p => p.ApplicationId == id);
+            return placement is null
+                ? Results.Problem("Placement not found.", statusCode: StatusCodes.Status404NotFound)
+                : Results.Ok(PlacementResponse.From(placement));
+        });
+
+        // SR-17, SR-18, SR-19: the animal is Adopted and the applications on hold are closed.
+        app.MapPost("/placements/{id:guid}/finalize", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsManager(Roles.Of(http)))
+                return Results.Problem("Only the manager can finalize a placement.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            var placement = await db.Placements.FirstOrDefaultAsync(p => p.Id == id);
+            if (placement is null)
+                return Results.Problem("Placement not found.", statusCode: StatusCodes.Status404NotFound);
+
+            var animal = await db.Animals.SingleAsync(a => a.Id == placement.AnimalId);
+            var onHold = await db.Applications
+                .Where(a => a.AnimalId == placement.AnimalId && a.Status == ApplicationStatus.OnHold)
+                .ToListAsync();
+
+            return await Save(db, placement, () =>
+            {
+                placement.MarkFinalized(animal);
+                foreach (var application in onHold)
+                    application.Close(AdoptionApplication.AnimalAdoptedReason);
+            });
+        });
+
+        // SR-17 and client interview 2, Q1: the animal is Available again, the approved application is closed
+        // and the applications on hold are reviewed again.
+        app.MapPost("/placements/{id:guid}/cancel", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsManager(Roles.Of(http)))
+                return Results.Problem("Only the manager can cancel a placement.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            var placement = await db.Placements.FirstOrDefaultAsync(p => p.Id == id);
+            if (placement is null)
+                return Results.Problem("Placement not found.", statusCode: StatusCodes.Status404NotFound);
+
+            var animal = await db.Animals.SingleAsync(a => a.Id == placement.AnimalId);
+            var approved = await db.Applications.SingleAsync(a => a.Id == placement.ApplicationId);
+            var onHold = await db.Applications
+                .Where(a => a.AnimalId == placement.AnimalId && a.Status == ApplicationStatus.OnHold)
+                .ToListAsync();
+
+            return await Save(db, placement, () =>
+            {
+                placement.Cancel();
+                approved.Close(AdoptionApplication.PlacementCancelledReason);
+
+                // If another placement was already finalized, the animal stays Adopted and nobody is waiting.
+                if (animal.Status != AnimalStatus.Pending)
+                    return;
+
+                animal.Release();
+                foreach (var application in onHold)
+                    application.ReturnToReview();
+            });
+        });
+    }
+
+    // A change the rules do not allow is a conflict with the current state. The unique index on finalized
+    // placements turns a second finalization that slipped past the domain check into a conflict too (SR-18).
+    private static async Task<IResult> Save(PetAdoptionDbContext db, Placement placement, Action change)
+    {
+        try
+        {
+            change();
+        }
+        catch (InvalidOperationException ex)
+        {
+            return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict);
+        }
+
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateException) when (placement.Status == PlacementStatus.Finalized)
+        {
+            return Results.Problem("This animal already has a finalized placement.",
+                statusCode: StatusCodes.Status409Conflict);
+        }
+
+        return Results.Ok(PlacementResponse.From(placement));
+    }
+}

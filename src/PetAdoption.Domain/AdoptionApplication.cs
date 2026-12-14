@@ -17,6 +17,7 @@ public class AdoptionApplication
 
     public const string AnimalAdoptedReason = "Animal adopted";
     public const string PlacementCancelledReason = "Placement cancelled";
+    public const int ClosureReasonMaxLength = 50;
 
     // Used by EF Core when loading from the database.
     private AdoptionApplication()

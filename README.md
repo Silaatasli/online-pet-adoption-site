@@ -52,6 +52,8 @@ A request without the header, or with an unknown role, is treated as an applican
 | `GET` | `/animals` | Everyone | Applicants see only `Available` animals; other roles see all |
 | `GET` | `/animals/{id}` | Everyone | `404` if the animal does not exist |
 | `POST` | `/applications` | Applicants | Required: animalId, name, phone, email, address, homeType, otherPets, experience, reason. `400` if the animal is not `Available` or a field is missing, `404` if the animal does not exist, `409` if the same email already has an open application for that animal |
+| `POST` | `/applications/{id}/review` | Staff, Manager | Moves a Submitted application to UnderReview. `409` if the current status does not allow it, `404` if the application does not exist |
+| `POST` | `/applications/{id}/withdraw` | Applicants | Body: `{ "email": "..." }`, must match the application's email (`403` otherwise). Allowed before a decision; `409` after Approved or Rejected |
 
 Database migrations: `dotnet tool restore`, then
 `dotnet ef migrations add <Name> --project src/PetAdoption.Api --output-dir Data/Migrations`.

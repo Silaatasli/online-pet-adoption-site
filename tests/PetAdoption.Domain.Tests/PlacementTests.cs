@@ -33,4 +33,55 @@ public class PlacementTests
 
         Assert.Throws<InvalidOperationException>(() => Placement.Create(application));
     }
+
+        private static Animal Luna() => Animal.Create("Luna", "Cat", 2, "Female", "Healthy");
+
+    private static Placement PendingPlacement()
+    {
+        var application = ApplicationUnderReview();
+        application.Approve();
+        return Placement.Create(application);
+    }
+
+    [Fact]
+    public void Pending_placement_can_be_finalized_and_the_animal_becomes_adopted()
+    {
+        var placement = PendingPlacement();
+        var animal = Luna();
+
+        placement.MarkFinalized(animal);
+
+        Assert.Equal(PlacementStatus.Finalized, placement.Status);
+        Assert.Equal(AnimalStatus.Adopted, animal.Status);
+    }
+
+    [Fact]
+    public void Pending_placement_can_be_cancelled()
+    {
+        var placement = PendingPlacement();
+
+        placement.Cancel();
+
+        Assert.Equal(PlacementStatus.Cancelled, placement.Status);
+    }
+
+    [Fact]
+    public void Cancelled_placement_cannot_be_finalized()
+    {
+        var placement = PendingPlacement();
+        placement.Cancel();
+
+        Assert.Throws<InvalidOperationException>(() => placement.MarkFinalized(Luna()));
+        Assert.Equal(PlacementStatus.Cancelled, placement.Status);
+    }
+
+    [Fact]
+    public void Finalized_placement_cannot_be_cancelled()
+    {
+        var placement = PendingPlacement();
+        placement.MarkFinalized(Luna());
+
+        Assert.Throws<InvalidOperationException>(() => placement.Cancel());
+        Assert.Equal(PlacementStatus.Finalized, placement.Status);
+    }
 }

@@ -28,4 +28,12 @@ public class Placement
 
         return new Placement(application.Id, application.AnimalId);
     }
+
+        public void MarkFinalized(Animal animal)
+    {
+    }
+
+    public void Cancel()
+    {
+    }
 }

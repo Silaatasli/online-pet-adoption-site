@@ -29,11 +29,22 @@ public class Placement
         return new Placement(application.Id, application.AnimalId);
     }
 
-        public void MarkFinalized(Animal animal)
+          public void MarkFinalized(Animal animal)
     {
+        if (Status != PlacementStatus.Pending)
+            throw new InvalidOperationException($"Only a Pending placement can be finalized, not {Status}.");
+
+        Status = PlacementStatus.Finalized;
+        animal.MarkAdopted();
     }
 
     public void Cancel()
     {
-    }
+        if (Status != PlacementStatus.Pending)
+            throw new InvalidOperationException($"Only a Pending placement can be cancelled, not {Status}.");
+
+        Status = PlacementStatus.Cancelled;
+    }  
+
+    
 }

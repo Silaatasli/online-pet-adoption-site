@@ -77,4 +77,6 @@ public class Animal
         if (value is not null && value.Length > maxLength)
             throw new ArgumentException($"{fieldName} cannot be longer than {maxLength} characters.", fieldName);
     }
+
+    public void MarkAdopted() => Status = AnimalStatus.Adopted;
 }

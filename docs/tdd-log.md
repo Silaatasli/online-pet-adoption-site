@@ -22,6 +22,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 11 | PA-10 | Only the manager can reject an application, and a reason is required | Yonca | `a14f733` | `8f741ed` | `9198822` |
 | 12 | PA-10 | The rejection reason cannot be longer than 500 characters (from review) | Yonca | `97f447a` | `20bd2e2` | `856a5bd` |
 | 13 | PA-9 | A placement is created only for an Approved application and starts as Pending | Sıla | `9f63c38` | `b28e293` | `b6e5051` |
+| 14 | PA-9 | A Pending placement can be finalized or cancelled, nothing else; finalizing makes the animal Adopted | Sıla | `9d71b34` | `390125d` | `a237dec` |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -585,3 +586,55 @@ Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.
 - CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49378474699 (tests passed in the first attempt; the docker-image job failed on a network error while pulling the build tool and passed on re-run, attempt 2)
 - Fixed the indentation of the new constructor, added comments for the EF Core constructor and the SR-16 rule, and
   added the missing final newlines. No behaviour change; all tests still pass.
+
+## Cycle 14: A Pending placement can be finalized or cancelled, nothing else
+
+- Card: PA-9 (requirements SR-4, SR-17)
+- Author: Sıla
+- Date: 2026-12-14
+- Tests: `tests/PetAdoption.Domain.Tests/PlacementTests.cs`,
+  `Pending_placement_can_be_finalized_and_the_animal_becomes_adopted`, `Pending_placement_can_be_cancelled`,
+  `Cancelled_placement_cannot_be_finalized`, `Finalized_placement_cannot_be_cancelled`
+- The method is called `MarkFinalized`, not `Finalize`, because `Finalize` is the name C# uses for object cleanup.
+- The Red commit added empty `MarkFinalized` and `Cancel` methods so the tests compile and fail on the rule.
+
+### Red
+- Commit: [`9d71b34`](https://github.com/Silaatasli/online-pet-adoption-site/commit/9d71b341b19af786aa6d72abb0a5fdd37486e43a), tag `tdd-14-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49379990858
+- The empty methods left the placement Pending and did not refuse any change.
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Pending_placement_can_be_cancelled
+  Assert.Equal() Failure: Values differ
+  Expected: Cancelled
+  Actual:   Pending
+Failed PetAdoption.Domain.Tests.PlacementTests.Finalized_placement_cannot_be_cancelled
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.InvalidOperationException)
+Failed PetAdoption.Domain.Tests.PlacementTests.Cancelled_placement_cannot_be_finalized
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.InvalidOperationException)
+Failed PetAdoption.Domain.Tests.PlacementTests.Pending_placement_can_be_finalized_and_the_animal_becomes_adopted
+  Assert.Equal() Failure: Values differ
+  Expected: Finalized
+  Actual:   Pending
+Failed!  - Failed: 4, Passed: 39, Skipped: 0, Total: 43 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`390125d`](https://github.com/Silaatasli/online-pet-adoption-site/commit/390125df05596c3d45d977ae71d33f7ada870db9), tag `tdd-14-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49380651344
+- `MarkFinalized` and `Cancel` throw `InvalidOperationException` unless the placement is Pending. Finalizing also
+  calls the new `Animal.MarkAdopted()`, so the animal becomes Adopted (SR-4).
+
+```
+Passed!  - Failed: 0, Passed: 43, Skipped: 0, Total: 43 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`a237dec`](https://github.com/Silaatasli/online-pet-adoption-site/commit/a237dec558515f77b6e6ee98c3593c921a8d1fb9), tag `tdd-14-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49380998375
+- The same Pending check was written twice; it moved into `RequirePending(action)`. Added comments for SR-4 and
+  SR-17 and fixed the indentation. No behaviour change; all tests still pass.

@@ -33,6 +33,8 @@ public class Placement
     public void MarkFinalized(Animal animal)
     {
         RequirePending("finalized");
+
+        // Luna rule: one finalized placement per animal (SR-18, CR-3).
         if (animal.Status == AnimalStatus.Adopted)
             throw new InvalidOperationException("This animal already has a finalized placement.");
 

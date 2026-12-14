@@ -85,7 +85,7 @@ public class PlacementTests
         Assert.Equal(PlacementStatus.Finalized, placement.Status);
     }
 
-        [Fact]
+    [Fact]
     public void Second_placement_cannot_be_finalized_for_an_animal_that_is_already_adopted()
     {
         var luna = Luna();

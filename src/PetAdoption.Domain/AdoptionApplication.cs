@@ -6,6 +6,8 @@ public class AdoptionApplication
     public static readonly ApplicationStatus[] OpenStatuses =
         [ApplicationStatus.Submitted, ApplicationStatus.UnderReview, ApplicationStatus.OnHold];
 
+    public const int RejectionReasonMaxLength = 500;
+
     public Guid Id { get; private set; }
     public Guid AnimalId { get; private set; }
     public ApplicantDetails Applicant { get; private set; }
@@ -88,6 +90,9 @@ public class AdoptionApplication
     public void Reject(string reason)
     {
         Require(reason, nameof(reason));
+        if (reason.Trim().Length > RejectionReasonMaxLength)
+            throw new ArgumentException(
+                $"{nameof(reason)} must be {RejectionReasonMaxLength} characters or fewer.", nameof(reason));
 
         MoveTo(ApplicationStatus.Rejected);
         RejectionReason = reason.Trim();

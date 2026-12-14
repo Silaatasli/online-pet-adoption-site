@@ -32,7 +32,8 @@ namespace PetAdoption.Api.Data.Migrations
                         .HasColumnType("uuid");
 
                     b.Property<string>("RejectionReason")
-                        .HasColumnType("text");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<string>("Status")
                         .IsRequired()

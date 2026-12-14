@@ -17,6 +17,45 @@ public class PlacementConcurrencyTests : IClassFixture<FileDatabaseApiFactory>
     }
 
     [Fact]
+    public async Task Two_approvals_for_the_same_animal_at_the_same_time_only_one_succeeds()
+    {
+        // Found in review of PR #14: without a check on the animal both approvals created a Pending placement.
+        var animal = Animal.Create("Luna", "Cat", 2, "Female", "Healthy");
+        var applications = new[] { "ayse@example.com", "mehmet@example.com" }.Select(email =>
+        {
+            var application = AdoptionApplication.Submit(animal.Id, AnimalStatus.Available, new ApplicantDetails(
+                "Test Applicant", "555-0100", email, "1 Test Street", "Apartment", "None",
+                "Had a cat before", "Calm and friendly"));
+            application.StartReview();
+            return application;
+        }).ToList();
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PetAdoptionDbContext>();
+            db.Animals.Add(animal);
+            db.Applications.AddRange(applications);
+            await db.SaveChangesAsync();
+        }
+
+        var responses = await Task.WhenAll(applications.Select(a =>
+        {
+            var client = _factory.CreateClient();
+            client.DefaultRequestHeaders.Add("X-Role", "Manager");
+            return client.PostAsync($"/applications/{a.Id}/approve", null);
+        }));
+
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.Conflict);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PetAdoptionDbContext>();
+            Assert.Single(await db.Placements.AsNoTracking().Where(p => p.AnimalId == animal.Id).ToListAsync());
+        }
+    }
+
+    [Fact]
     public async Task Two_requests_for_the_same_placement_at_the_same_time_only_one_succeeds()
     {
         var animal = Animal.Create("Luna", "Cat", 2, "Female", "Healthy");

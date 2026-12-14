@@ -172,4 +172,30 @@ public class ApplicationStatusEndpointsTests : IClassFixture<PetAdoptionApiFacto
         Assert.Equal(HttpStatusCode.NotFound, review.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, withdraw.StatusCode);
     }
+
+    [Fact]
+    public async Task Manager_approves_an_application_under_review()
+    {
+        var id = await AddApplication("approve-manager@example.com", ApplicationStatus.UnderReview);
+
+        var response = await ClientAs("Manager").PostAsync($"/applications/{id}/approve", null);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(ApplicationStatus.Approved, await StatusOf(id));
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("Applicant")]
+    [InlineData("Volunteer")]
+    [InlineData("Staff")]
+    public async Task Only_the_manager_can_approve_an_application(string? role)
+    {
+        var id = await AddApplication($"approve-{role ?? "none"}@example.com", ApplicationStatus.UnderReview);
+
+        var response = await ClientAs(role).PostAsync($"/applications/{id}/approve", null);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Equal(ApplicationStatus.UnderReview, await StatusOf(id));
+    }
 }

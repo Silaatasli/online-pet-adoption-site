@@ -50,10 +50,16 @@ public class AdoptionApplication
     }
 
     // Allowed status changes (SR-12, confirmed by the client in INT-2 together with On Hold → Rejected).
-    // Approved, Rejected, Withdrawn and Closed have no row, so no change is allowed from them.
+    // Two rows are only used by the system around a placement and wait for the client to confirm them:
+    // Submitted → On Hold when another application is approved (SR-16, assumption A-7) and
+    // Approved → Closed when the placement is cancelled (INT-2 Q1, assumption A-6).
+    // Rejected, Withdrawn and Closed have no row, so no change is allowed from them.
     private static readonly Dictionary<ApplicationStatus, ApplicationStatus[]> AllowedTransitions = new()
     {
-        [ApplicationStatus.Submitted] = [ApplicationStatus.UnderReview, ApplicationStatus.Withdrawn],
+        [ApplicationStatus.Submitted] =
+        [
+            ApplicationStatus.UnderReview, ApplicationStatus.Withdrawn, ApplicationStatus.OnHold,
+        ],
         [ApplicationStatus.UnderReview] =
         [
             ApplicationStatus.Approved, ApplicationStatus.Rejected, ApplicationStatus.OnHold,
@@ -64,6 +70,7 @@ public class AdoptionApplication
             ApplicationStatus.UnderReview, ApplicationStatus.Rejected, ApplicationStatus.Withdrawn,
             ApplicationStatus.Closed,
         ],
+        [ApplicationStatus.Approved] = [ApplicationStatus.Closed],
     };
 
     public void MoveTo(ApplicationStatus target)
@@ -99,16 +106,23 @@ public class AdoptionApplication
         RejectionReason = reason.Trim();
     }
 
-    public void PutOnHold()
-    {
-    }
+    // When another application for the same animal is approved, the open ones wait as a back-up (SR-16).
+    public void PutOnHold() => MoveTo(ApplicationStatus.OnHold);
 
+    // Closed by the system: the animal was adopted (SR-19) or this application's placement was cancelled (INT-2 Q1).
     public void Close(string reason)
     {
+        MoveTo(ApplicationStatus.Closed);
+        ClosureReason = reason;
     }
 
+    // When a placement is cancelled, the applications on hold are reviewed again (INT-2 Q1).
     public void ReturnToReview()
     {
+        if (Status != ApplicationStatus.OnHold)
+            throw new InvalidOperationException($"Only an application on hold returns to review, not {Status}.");
+
+        MoveTo(ApplicationStatus.UnderReview);
     }
 
     private static void Require(string value, string fieldName, int? maxLength = null)

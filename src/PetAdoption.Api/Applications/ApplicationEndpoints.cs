@@ -81,14 +81,7 @@ public static class ApplicationEndpoints
             if (application is null)
                 return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
 
-            try
-            {
-                return await ChangeStatus(db, application, () => application.Reject(request.Reason));
-            }
-            catch (ArgumentException ex)
-            {
-                return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
-            }
+            return await ChangeStatus(db, application, () => application.Reject(request.Reason));
         });
 
         app.MapPost("/applications/{id:guid}/withdraw",
@@ -111,6 +104,7 @@ public static class ApplicationEndpoints
     }
 
     // A status change the lifecycle does not allow is a conflict with the current state (SR-12).
+    // Missing input for the change, like an empty rejection reason, is a bad request.
     private static async Task<IResult> ChangeStatus(PetAdoptionDbContext db, AdoptionApplication application, Action change)
     {
         try
@@ -120,6 +114,10 @@ public static class ApplicationEndpoints
         catch (InvalidOperationException ex)
         {
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict);
+        }
+        catch (ArgumentException ex)
+        {
+            return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
         }
 
         await db.SaveChangesAsync();

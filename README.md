@@ -54,6 +54,11 @@ A request without the header, or with an unknown role, is treated as an applican
 | `POST` | `/applications` | Applicants | Required: animalId, name, phone, email, address, homeType, otherPets, experience, reason. `400` if the animal is not `Available` or a field is missing, `404` if the animal does not exist, `409` if the same email already has an open application for that animal |
 | `POST` | `/applications/{id}/review` | Staff, Manager | Moves a Submitted application to UnderReview. `409` if the current status does not allow it, `404` if the application does not exist |
 | `POST` | `/applications/{id}/withdraw` | Applicants | Body: `{ "email": "..." }`, must match the application's email (`403` otherwise). Allowed before a decision; `409` after Approved or Rejected |
+| `POST` | `/applications/{id}/approve` | Manager | Under Review only. Creates a Pending placement, sets the animal to `Pending` and puts the other open applications for that animal On Hold. `409` if the status does not allow it or the animal is not `Available` |
+| `POST` | `/applications/{id}/reject` | Manager | Body: `{ "reason": "..." }`, required, at most 500 characters (`400` otherwise). From Under Review or On Hold; `409` otherwise |
+| `GET` | `/applications/{id}/placement` | Staff, Manager | The placement created when the application was approved; `404` if there is none |
+| `POST` | `/placements/{id}/finalize` | Manager | Pending only. The animal becomes `Adopted` and applications On Hold are Closed ("Animal adopted"). `409` if the animal already has a finalized placement or another request changed the placement first |
+| `POST` | `/placements/{id}/cancel` | Manager | Pending only. The animal is `Available` again, the approved application is Closed ("Placement cancelled") and applications On Hold go back to Under Review |
 
 Database migrations: `dotnet tool restore`, then
 `dotnet ef migrations add <Name> --project src/PetAdoption.Api --output-dir Data/Migrations`.

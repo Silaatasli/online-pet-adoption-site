@@ -7,11 +7,12 @@ public class Placement
     public Guid AnimalId { get; private set; }
     public PlacementStatus Status { get; private set; }
 
+    // Used by EF Core when loading from the database.
     private Placement()
     {
     }
 
-        private Placement(Guid applicationId, Guid animalId)
+    private Placement(Guid applicationId, Guid animalId)
     {
         Id = Guid.NewGuid();
         ApplicationId = applicationId;
@@ -19,6 +20,7 @@ public class Placement
         Status = PlacementStatus.Pending;
     }
 
+    // Approving an application creates a Pending placement for its animal (SR-16).
     public static Placement Create(AdoptionApplication application)
     {
         if (application.Status != ApplicationStatus.Approved)

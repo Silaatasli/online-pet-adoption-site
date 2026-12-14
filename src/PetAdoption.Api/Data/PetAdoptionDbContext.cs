@@ -12,6 +12,7 @@ public class PetAdoptionDbContext : DbContext
 
     public DbSet<Animal> Animals => Set<Animal>();
     public DbSet<AdoptionApplication> Applications => Set<AdoptionApplication>();
+    public DbSet<Placement> Placements => Set<Placement>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {

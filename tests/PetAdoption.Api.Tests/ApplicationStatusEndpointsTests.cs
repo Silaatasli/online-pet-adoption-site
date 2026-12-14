@@ -230,6 +230,18 @@ public class ApplicationStatusEndpointsTests : IClassFixture<PetAdoptionApiFacto
         Assert.Equal(ApplicationStatus.UnderReview, await StatusOf(id));
     }
 
+    [Fact]
+    public async Task Rejection_with_a_reason_longer_than_500_characters_is_refused()
+    {
+        var id = await AddApplication("reject-too-long@example.com", ApplicationStatus.UnderReview);
+
+        var response = await ClientAs("Manager").PostAsJsonAsync($"/applications/{id}/reject",
+            new RejectApplicationRequest(new string('a', 501)));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(ApplicationStatus.UnderReview, await StatusOf(id));
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("Applicant")]

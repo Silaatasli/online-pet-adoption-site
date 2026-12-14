@@ -6,10 +6,13 @@ public class AdoptionApplication
     public static readonly ApplicationStatus[] OpenStatuses =
         [ApplicationStatus.Submitted, ApplicationStatus.UnderReview, ApplicationStatus.OnHold];
 
+    public const int RejectionReasonMaxLength = 500;
+
     public Guid Id { get; private set; }
     public Guid AnimalId { get; private set; }
     public ApplicantDetails Applicant { get; private set; }
     public ApplicationStatus Status { get; private set; }
+    public string? RejectionReason { get; private set; }
 
     // Used by EF Core when loading from the database.
     private AdoptionApplication()
@@ -80,9 +83,24 @@ public class AdoptionApplication
     // The applicant may withdraw only before a decision (SR-10); the table decides when that is.
     public void Withdraw() => MoveTo(ApplicationStatus.Withdrawn);
 
-    private static void Require(string value, string fieldName)
+    // Only the manager approves (SR-13, checked in the API); the table decides from which status.
+    public void Approve() => MoveTo(ApplicationStatus.Approved);
+
+    // Only the manager rejects (SR-13, checked in the API). A reason is required and shown to the applicant (SR-14).
+    public void Reject(string reason)
+    {
+        Require(reason, nameof(reason), RejectionReasonMaxLength);
+
+        MoveTo(ApplicationStatus.Rejected);
+        RejectionReason = reason.Trim();
+    }
+
+    private static void Require(string value, string fieldName, int? maxLength = null)
     {
         if (string.IsNullOrWhiteSpace(value))
             throw new ArgumentException($"{fieldName} is required.", fieldName);
+
+        if (maxLength is not null && value.Trim().Length > maxLength)
+            throw new ArgumentException($"{fieldName} cannot be longer than {maxLength} characters.", fieldName);
     }
 }

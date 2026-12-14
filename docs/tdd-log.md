@@ -16,8 +16,11 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 5 | PA-7 | All eight applicant fields are required | Beyza | `0ff97b2` | `5385505` | not needed (see cycle 5) |
 | 6 | PA-11 | A rejected application cannot be approved | Beyza | `e110c57` | `d94993e` | not needed (see cycle 6) |
 | 7 | PA-11 | An application cannot be withdrawn after a decision | Beyza | `baf22bf` | `be0410c` | part of Green (see cycle 7) |
+| 8 | PA-10 | Only the manager can approve an application | Yonca | `d39f61e` | `b8b3d1e` | `73f1a78` |
 | 9 | PA-11 | On Hold can go back to review, be rejected, withdrawn or closed; Closed is final | Beyza | `4f2349a` | `a943a5e` | not needed (see cycle 9) |
 | 10 | PA-11 | Staff can start a review only for a Submitted application (defect found in review) | Beyza | `1752c4f` | `50c8959` | not needed (see cycle 10) |
+| 11 | PA-10 | Only the manager can reject an application, and a reason is required | Yonca | `a14f733` | `8f741ed` | `9198822` |
+| 12 | PA-10 | The rejection reason cannot be longer than 500 characters (from review) | Yonca | `97f447a` | `20bd2e2` | `856a5bd` |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -287,6 +290,60 @@ Passed!  - Failed: 0, Passed: 25, Skipped: 0, Total: 25 - PetAdoption.Api.Tests.
 - Done as part of Green: the smallest change that passed was to reuse `MoveTo`, which also removed the second place
   that set the status. No separate refactor commit was needed. All tests pass.
 
+## Cycle 8: Only the manager can approve an application
+
+- Card: PA-10 (requirement SR-13)
+- Author: Yonca
+- Date: 2026-12-14
+- Tests: `tests/PetAdoption.Api.Tests/ApplicationStatusEndpointsTests.cs`,
+  `Manager_approves_an_application_under_review`, `Only_the_manager_can_approve_an_application`
+  (no role, Applicant, Volunteer, Staff)
+- The rule is about who sends the request, so the tests are at the API level. Which status can be approved is
+  already decided by the transition table from cycles 6 and 9.
+
+### Red
+- Commit: [`d39f61e`](https://github.com/Silaatasli/online-pet-adoption-site/commit/d39f61e72376be655631263def8b9617be56454c), tag `tdd-8-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49356465706
+- There was no approve endpoint yet, so every request returned `404`.
+
+```
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Only_the_manager_can_approve_an_application(role: "Volunteer")
+  Expected: Forbidden
+  Actual:   NotFound
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Only_the_manager_can_approve_an_application(role: "Applicant")
+  Expected: Forbidden
+  Actual:   NotFound
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Only_the_manager_can_approve_an_application(role: null)
+  Expected: Forbidden
+  Actual:   NotFound
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Only_the_manager_can_approve_an_application(role: "Staff")
+  Expected: Forbidden
+  Actual:   NotFound
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Manager_approves_an_application_under_review
+  Expected: OK
+  Actual:   NotFound
+Passed!  - Failed: 0, Passed: 37, Skipped: 0, Total: 37 - PetAdoption.Domain.Tests.dll
+Failed!  - Failed: 5, Passed: 39, Skipped: 0, Total: 44 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`b8b3d1e`](https://github.com/Silaatasli/online-pet-adoption-site/commit/b8b3d1e06eba87ed00f12de84ea17d6a81c35129), tag `tdd-8-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49357597956
+- Added `Roles.IsManager` and `POST /applications/{id}/approve`. Any role other than Manager gets `403` and the
+  status is unchanged. The manager's request goes through `MoveTo(Approved)`, so a status change the table does not
+  allow returns `409`.
+
+```
+Passed!  - Failed: 0, Passed: 37, Skipped: 0, Total: 37 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 44, Skipped: 0, Total: 44 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`73f1a78`](https://github.com/Silaatasli/online-pet-adoption-site/commit/73f1a783ce5f93a2cbe0eefd420e509b5a5e40be), tag `tdd-8-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49358435825
+- Added `Approve()` to `AdoptionApplication` and the endpoint now calls it, the same way `/review` and `/withdraw`
+  call `StartReview()` and `Withdraw()`. No behaviour change; all tests still pass.
+
 ## Cycle 9: On Hold and Closed transitions
 
 - Card: PA-11 (requirement SR-12)
@@ -373,3 +430,111 @@ Passed!  - Failed: 0, Passed: 39, Skipped: 0, Total: 39 - PetAdoption.Api.Tests.
 ### Refactor
 - Not needed. One guard in one method.
 - Lesson: when a row is added to the transition table, check every endpoint that calls `MoveTo` for that target.
+
+## Cycle 11: Only the manager can reject an application, and a reason is required
+
+- Card: PA-10 (requirements SR-13, SR-14; client interview 2, Q3)
+- Author: Yonca
+- Date: 2026-12-14
+- Tests: `tests/PetAdoption.Api.Tests/ApplicationStatusEndpointsTests.cs`,
+  `Manager_rejects_an_application_with_a_reason` (Under Review and On Hold),
+  `Rejection_without_a_reason_is_refused_and_status_is_unchanged` (empty and spaces only),
+  `Only_the_manager_can_reject_an_application` (no role, Applicant, Volunteer, Staff)
+- The Red commit also added `RejectApplicationRequest` and an empty `RejectionReason` in `ApplicationResponse` so the
+  tests compile and fail on the rule, not on a compile error.
+
+### Red
+- Commit: [`a14f733`](https://github.com/Silaatasli/online-pet-adoption-site/commit/a14f7330e18eb8bc9eb39fa6662d4479b63b5596), tag `tdd-11-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49360384111
+- There was no reject endpoint yet, so every request returned `404`.
+
+```
+Failed ...ApplicationStatusEndpointsTests.Rejection_without_a_reason_is_refused_and_status_is_unchanged(reason: "   ")
+  Expected: BadRequest
+  Actual:   NotFound
+Failed ...ApplicationStatusEndpointsTests.Rejection_without_a_reason_is_refused_and_status_is_unchanged(reason: "")
+  Expected: BadRequest
+  Actual:   NotFound
+Failed ...ApplicationStatusEndpointsTests.Only_the_manager_can_reject_an_application(role: "Applicant")
+  Expected: Forbidden
+  Actual:   NotFound
+Failed ...ApplicationStatusEndpointsTests.Only_the_manager_can_reject_an_application(role: null)
+  Expected: Forbidden
+  Actual:   NotFound
+Failed ...ApplicationStatusEndpointsTests.Only_the_manager_can_reject_an_application(role: "Volunteer")
+  Expected: Forbidden
+  Actual:   NotFound
+Failed ...ApplicationStatusEndpointsTests.Only_the_manager_can_reject_an_application(role: "Staff")
+  Expected: Forbidden
+  Actual:   NotFound
+Failed ...ApplicationStatusEndpointsTests.Manager_rejects_an_application_with_a_reason(status: UnderReview)
+  Expected: OK
+  Actual:   NotFound
+Failed ...ApplicationStatusEndpointsTests.Manager_rejects_an_application_with_a_reason(status: OnHold)
+  Expected: OK
+  Actual:   NotFound
+Passed!  - Failed: 0, Passed: 37, Skipped: 0, Total: 37 - PetAdoption.Domain.Tests.dll
+Failed!  - Failed: 8, Passed: 44, Skipped: 0, Total: 52 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`8f741ed`](https://github.com/Silaatasli/online-pet-adoption-site/commit/8f741ed0fa32e32b630648c604775148a2a5f892), tag `tdd-11-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49361456809
+- Added `RejectionReason` and `Reject(reason)` to `AdoptionApplication`. An empty reason throws `ArgumentException`,
+  then `MoveTo(Rejected)` checks the table. Added `POST /applications/{id}/reject` (manager only) and the
+  `AddRejectionReason` migration (one nullable text column). The response now includes the reason.
+
+```
+Passed!  - Failed: 0, Passed: 37, Skipped: 0, Total: 37 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 52, Skipped: 0, Total: 52 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`9198822`](https://github.com/Silaatasli/online-pet-adoption-site/commit/919882236fbacdc6f4d20b0ce6eb7ecdb900f02a), tag `tdd-11-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49362286580
+- Moved the `400` for a missing reason into `ChangeStatus`, so `/reject` looks like `/approve`. `StartReview`,
+  `Approve` and `Withdraw` never throw `ArgumentException`, so their endpoints work the same. Also removed the
+  `= null` default on `RejectionReason` that was only there for the Red step. All tests still pass.
+
+## Cycle 12: The rejection reason cannot be longer than 500 characters
+
+- Card: PA-10 (requirement SR-14)
+- Author: Yonca
+- Date: 2026-12-14
+- Source: Sıla's review of PR #13. The reason column had no length limit, unlike the text fields on Animal.
+- Test: `tests/PetAdoption.Api.Tests/ApplicationStatusEndpointsTests.cs`,
+  `Rejection_with_a_reason_longer_than_500_characters_is_refused`
+- Sıla also asked for 404 tests for `/approve` and `/reject` and 409 tests for status changes the table does not
+  allow. They were added in [`a4d0cc3`](https://github.com/Silaatasli/online-pet-adoption-site/commit/a4d0cc3e6ce4891e086a9940499c720ff5133054)
+  and passed from the start, so they are not part of this cycle's evidence.
+
+### Red
+- Commit: [`97f447a`](https://github.com/Silaatasli/online-pet-adoption-site/commit/97f447a58c493d145ca0f7514e18e3cdf5ebd791), tag `tdd-12-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49366446231
+- `Reject` only checked that the reason was not empty, so a 501 character reason was accepted.
+
+```
+Failed PetAdoption.Api.Tests.ApplicationStatusEndpointsTests.Rejection_with_a_reason_longer_than_500_characters_is_refused
+  Expected: BadRequest
+  Actual:   OK
+Passed!  - Failed: 0, Passed: 37, Skipped: 0, Total: 37 - PetAdoption.Domain.Tests.dll
+Failed!  - Failed: 1, Passed: 52, Skipped: 0, Total: 53 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`20bd2e2`](https://github.com/Silaatasli/online-pet-adoption-site/commit/20bd2e23eada1842ea0fb037a1b82c5452d93952), tag `tdd-12-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49367471902
+- Added `RejectionReasonMaxLength = 500` and a length check in `Reject`. `HasMaxLength(500)` on the column and the
+  `LimitRejectionReasonLength` migration (text to varchar(500)). The column was added today and no reason over 500
+  characters was stored.
+
+```
+Passed!  - Failed: 0, Passed: 37, Skipped: 0, Total: 37 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 53, Skipped: 0, Total: 53 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`856a5bd`](https://github.com/Silaatasli/online-pet-adoption-site/commit/856a5bd2d3e9fdde4638af84c58c55fa7fa692cd), tag `tdd-12-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49370013154
+- `Require` now takes an optional max length, like `Animal.Require`, and `Reject` uses it instead of a separate
+  check. Same error message as Animal. No behaviour change; all tests still pass.

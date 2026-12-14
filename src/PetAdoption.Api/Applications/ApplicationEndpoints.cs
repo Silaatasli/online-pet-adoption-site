@@ -57,6 +57,33 @@ public static class ApplicationEndpoints
             return await ChangeStatus(db, application, application.StartReview);
         });
 
+        app.MapPost("/applications/{id:guid}/approve", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsManager(Roles.Of(http)))
+                return Results.Problem("Only the manager can approve applications.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            var application = await db.Applications.FirstOrDefaultAsync(a => a.Id == id);
+            if (application is null)
+                return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
+
+            return await ChangeStatus(db, application, application.Approve);
+        });
+
+        app.MapPost("/applications/{id:guid}/reject",
+            async (Guid id, RejectApplicationRequest request, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsManager(Roles.Of(http)))
+                return Results.Problem("Only the manager can reject applications.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            var application = await db.Applications.FirstOrDefaultAsync(a => a.Id == id);
+            if (application is null)
+                return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
+
+            return await ChangeStatus(db, application, () => application.Reject(request.Reason));
+        });
+
         app.MapPost("/applications/{id:guid}/withdraw",
             async (Guid id, WithdrawApplicationRequest request, HttpRequest http, PetAdoptionDbContext db) =>
         {
@@ -77,6 +104,7 @@ public static class ApplicationEndpoints
     }
 
     // A status change the lifecycle does not allow is a conflict with the current state (SR-12).
+    // Missing input for the change, like an empty rejection reason, is a bad request.
     private static async Task<IResult> ChangeStatus(PetAdoptionDbContext db, AdoptionApplication application, Action change)
     {
         try
@@ -86,6 +114,10 @@ public static class ApplicationEndpoints
         catch (InvalidOperationException ex)
         {
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status409Conflict);
+        }
+        catch (ArgumentException ex)
+        {
+            return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
         }
 
         await db.SaveChangesAsync();

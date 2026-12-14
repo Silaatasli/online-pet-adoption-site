@@ -36,6 +36,7 @@ public class PetAdoptionDbContext : DbContext
             application.HasKey(a => a.Id);
             application.HasOne<Animal>().WithMany().HasForeignKey(a => a.AnimalId).OnDelete(DeleteBehavior.Restrict);
             application.Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
+            application.Property(a => a.RejectionReason).HasMaxLength(AdoptionApplication.RejectionReasonMaxLength);
             application.OwnsOne(a => a.Applicant, applicant =>
             {
                 applicant.Property(p => p.Name).HasColumnName("ApplicantName").IsRequired();

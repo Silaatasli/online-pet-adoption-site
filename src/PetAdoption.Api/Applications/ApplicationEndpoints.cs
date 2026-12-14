@@ -70,6 +70,27 @@ public static class ApplicationEndpoints
             return await ChangeStatus(db, application, application.Approve);
         });
 
+        app.MapPost("/applications/{id:guid}/reject",
+            async (Guid id, RejectApplicationRequest request, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsManager(Roles.Of(http)))
+                return Results.Problem("Only the manager can reject applications.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            var application = await db.Applications.FirstOrDefaultAsync(a => a.Id == id);
+            if (application is null)
+                return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
+
+            try
+            {
+                return await ChangeStatus(db, application, () => application.Reject(request.Reason));
+            }
+            catch (ArgumentException ex)
+            {
+                return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
+            }
+        });
+
         app.MapPost("/applications/{id:guid}/withdraw",
             async (Guid id, WithdrawApplicationRequest request, HttpRequest http, PetAdoptionDbContext db) =>
         {

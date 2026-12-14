@@ -10,6 +10,7 @@ public class AdoptionApplication
     public Guid AnimalId { get; private set; }
     public ApplicantDetails Applicant { get; private set; }
     public ApplicationStatus Status { get; private set; }
+    public string? RejectionReason { get; private set; }
 
     // Used by EF Core when loading from the database.
     private AdoptionApplication()
@@ -82,6 +83,15 @@ public class AdoptionApplication
 
     // Only the manager approves (SR-13, checked in the API); the table decides from which status.
     public void Approve() => MoveTo(ApplicationStatus.Approved);
+
+    // Only the manager rejects (SR-13, checked in the API). A reason is required and shown to the applicant (SR-14).
+    public void Reject(string reason)
+    {
+        Require(reason, nameof(reason));
+
+        MoveTo(ApplicationStatus.Rejected);
+        RejectionReason = reason.Trim();
+    }
 
     private static void Require(string value, string fieldName)
     {

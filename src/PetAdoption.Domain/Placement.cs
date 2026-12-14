@@ -11,8 +11,19 @@ public class Placement
     {
     }
 
+        private Placement(Guid applicationId, Guid animalId)
+    {
+        Id = Guid.NewGuid();
+        ApplicationId = applicationId;
+        AnimalId = animalId;
+        Status = PlacementStatus.Pending;
+    }
+
     public static Placement Create(AdoptionApplication application)
     {
-        return new Placement();
+        if (application.Status != ApplicationStatus.Approved)
+            throw new InvalidOperationException("A placement can only be created for an Approved application.");
+
+        return new Placement(application.Id, application.AnimalId);
     }
 }

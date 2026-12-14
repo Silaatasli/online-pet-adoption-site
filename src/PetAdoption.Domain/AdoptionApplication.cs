@@ -80,6 +80,9 @@ public class AdoptionApplication
     // The applicant may withdraw only before a decision (SR-10); the table decides when that is.
     public void Withdraw() => MoveTo(ApplicationStatus.Withdrawn);
 
+    // Only the manager approves (SR-13, checked in the API); the table decides from which status.
+    public void Approve() => MoveTo(ApplicationStatus.Approved);
+
     private static void Require(string value, string fieldName)
     {
         if (string.IsNullOrWhiteSpace(value))

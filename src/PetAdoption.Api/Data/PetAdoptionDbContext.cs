@@ -12,6 +12,7 @@ public class PetAdoptionDbContext : DbContext
 
     public DbSet<Animal> Animals => Set<Animal>();
     public DbSet<AdoptionApplication> Applications => Set<AdoptionApplication>();
+    public DbSet<Placement> Placements => Set<Placement>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -27,7 +28,9 @@ public class PetAdoptionDbContext : DbContext
             animal.Property(a => a.Size).HasMaxLength(Animal.SizeMaxLength);
             animal.Property(a => a.VaccinationInfo).HasMaxLength(Animal.VaccinationInfoMaxLength);
             animal.Property(a => a.Description).HasMaxLength(Animal.DescriptionMaxLength);
-            animal.Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
+            // Concurrency token: approve, finalize and cancel change the animal's status, so of two such requests for
+            // the same animal at the same moment only the first one saves (found in review of PR #14).
+            animal.Property(a => a.Status).HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
         });
 
         modelBuilder.Entity<AdoptionApplication>(application =>
@@ -37,6 +40,7 @@ public class PetAdoptionDbContext : DbContext
             application.HasOne<Animal>().WithMany().HasForeignKey(a => a.AnimalId).OnDelete(DeleteBehavior.Restrict);
             application.Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
             application.Property(a => a.RejectionReason).HasMaxLength(AdoptionApplication.RejectionReasonMaxLength);
+            application.Property(a => a.ClosureReason).HasMaxLength(AdoptionApplication.ClosureReasonMaxLength);
             application.OwnsOne(a => a.Applicant, applicant =>
             {
                 applicant.Property(p => p.Name).HasColumnName("ApplicantName").IsRequired();
@@ -50,6 +54,25 @@ public class PetAdoptionDbContext : DbContext
             });
             application.Navigation(a => a.Applicant).IsRequired();
             application.HasIndex(a => a.AnimalId);
+        });
+
+        modelBuilder.Entity<Placement>(placement =>
+        {
+            placement.ToTable("Placements");
+            placement.HasKey(p => p.Id);
+            // The status is also a concurrency token: when two requests change the same placement at the same moment,
+            // the second update finds the status already changed and fails, so only one request succeeds.
+            placement.Property(p => p.Status).HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
+            placement.HasOne<Animal>().WithMany().HasForeignKey(p => p.AnimalId).OnDelete(DeleteBehavior.Restrict);
+            placement.HasOne<AdoptionApplication>().WithOne().HasForeignKey<Placement>(p => p.ApplicationId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            // SR-18: at most one Finalized placement per animal, also when two requests save at the same moment
+            // (architecture decision 2: the rule is kept in the domain code and in the database).
+            placement.HasIndex(p => p.AnimalId)
+                .IsUnique()
+                .HasFilter("\"Status\" = 'Finalized'")
+                .HasDatabaseName("IX_Placements_AnimalId_Finalized");
         });
     }
 }

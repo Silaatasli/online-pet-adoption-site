@@ -23,7 +23,9 @@ public record WithdrawApplicationRequest(string Email);
 public record RejectApplicationRequest(string Reason);
 
 // Applicant contact data is not returned here (NFR-2).
-public record ApplicationResponse(Guid Id, Guid AnimalId, ApplicationStatus Status, string? RejectionReason)
+public record ApplicationResponse(
+    Guid Id, Guid AnimalId, ApplicationStatus Status, string? RejectionReason, string? ClosureReason)
 {
-    public static ApplicationResponse From(AdoptionApplication a) => new(a.Id, a.AnimalId, a.Status, a.RejectionReason);
+    public static ApplicationResponse From(AdoptionApplication a) =>
+        new(a.Id, a.AnimalId, a.Status, a.RejectionReason, a.ClosureReason);
 }

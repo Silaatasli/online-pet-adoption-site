@@ -31,6 +31,10 @@ namespace PetAdoption.Api.Data.Migrations
                     b.Property<Guid>("AnimalId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ClosureReason")
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)");
+
                     b.Property<string>("RejectionReason")
                         .HasMaxLength(500)
                         .HasColumnType("character varying(500)");
@@ -106,6 +110,36 @@ namespace PetAdoption.Api.Data.Migrations
                     b.ToTable("Animals");
                 });
 
+            modelBuilder.Entity("PetAdoption.Domain.Placement", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("AnimalId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("ApplicationId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AnimalId")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Placements_AnimalId_Finalized")
+                        .HasFilter("\"Status\" = 'Finalized'");
+
+                    b.HasIndex("ApplicationId")
+                        .IsUnique();
+
+                    b.ToTable("Placements", (string)null);
+                });
+
             modelBuilder.Entity("PetAdoption.Domain.AdoptionApplication", b =>
                 {
                     b.HasOne("PetAdoption.Domain.Animal", null)
@@ -168,6 +202,21 @@ namespace PetAdoption.Api.Data.Migrations
                         });
 
                     b.Navigation("Applicant")
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("PetAdoption.Domain.Placement", b =>
+                {
+                    b.HasOne("PetAdoption.Domain.Animal", null)
+                        .WithMany()
+                        .HasForeignKey("AnimalId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("PetAdoption.Domain.AdoptionApplication", null)
+                        .WithOne()
+                        .HasForeignKey("PetAdoption.Domain.Placement", "ApplicationId")
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
 #pragma warning restore 612, 618

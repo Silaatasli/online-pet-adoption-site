@@ -77,4 +77,25 @@ public class Animal
         if (value is not null && value.Length > maxLength)
             throw new ArgumentException($"{fieldName} cannot be longer than {maxLength} characters.", fieldName);
     }
+
+    // Set only by the system when an application for the animal is approved (SR-4, SR-16).
+    public void MarkPending()
+    {
+        if (Status != AnimalStatus.Available)
+            throw new InvalidOperationException($"Only an Available animal can be reserved, not {Status}.");
+
+        Status = AnimalStatus.Pending;
+    }
+
+    // Set only by the system when the animal's placement is cancelled (INT-2 Q1).
+    public void Release()
+    {
+        if (Status != AnimalStatus.Pending)
+            throw new InvalidOperationException($"Only a Pending animal can be released, not {Status}.");
+
+        Status = AnimalStatus.Available;
+    }
+
+    // Set only by the system when a placement is finalized (SR-4).
+    public void MarkAdopted() => Status = AnimalStatus.Adopted;
 }

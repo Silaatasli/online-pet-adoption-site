@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using PetAdoption.Api.Animals;
 using PetAdoption.Api.Applications;
 using PetAdoption.Api.Data;
+using PetAdoption.Api.Placements;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -31,6 +32,7 @@ if (!app.Environment.IsEnvironment("Testing"))
 app.MapHealthChecks("/health");
 app.MapAnimalEndpoints();
 app.MapApplicationEndpoints();
+app.MapPlacementEndpoints();
 
 app.Run();
 

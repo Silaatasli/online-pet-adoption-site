@@ -67,7 +67,22 @@ public static class ApplicationEndpoints
             if (application is null)
                 return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
 
-            return await ChangeStatus(db, application, application.Approve);
+            // SR-16: approval reserves the animal, creates a Pending placement and puts the other open applications
+            // for the same animal on hold as a back-up.
+            var animal = await db.Animals.SingleAsync(a => a.Id == application.AnimalId);
+            var others = await db.Applications
+                .Where(a => a.AnimalId == application.AnimalId && a.Id != application.Id &&
+                            (a.Status == ApplicationStatus.Submitted || a.Status == ApplicationStatus.UnderReview))
+                .ToListAsync();
+
+            return await ChangeStatus(db, application, () =>
+            {
+                application.Approve();
+                animal.MarkPending();
+                db.Placements.Add(Placement.Create(application));
+                foreach (var other in others)
+                    other.PutOnHold();
+            });
         });
 
         app.MapPost("/applications/{id:guid}/reject",
@@ -120,7 +135,17 @@ public static class ApplicationEndpoints
             return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
         }
 
-        await db.SaveChangesAsync();
+        try
+        {
+            await db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            // Another request changed the application or its animal first, for example a second approval.
+            return Results.Problem("This application or its animal was changed by another request. Load it again.",
+                statusCode: StatusCodes.Status409Conflict);
+        }
+
         return Results.Ok(ApplicationResponse.From(application));
     }
 

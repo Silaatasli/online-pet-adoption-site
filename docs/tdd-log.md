@@ -21,6 +21,9 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 10 | PA-11 | Staff can start a review only for a Submitted application (defect found in review) | Beyza | `1752c4f` | `50c8959` | not needed (see cycle 10) |
 | 11 | PA-10 | Only the manager can reject an application, and a reason is required | Yonca | `a14f733` | `8f741ed` | `9198822` |
 | 12 | PA-10 | The rejection reason cannot be longer than 500 characters (from review) | Yonca | `97f447a` | `20bd2e2` | `856a5bd` |
+| 13 | PA-9 | A placement is created only for an Approved application and starts as Pending | Sıla | `9f63c38` | `b28e293` | `b6e5051` |
+| 14 | PA-9 | A Pending placement can be finalized or cancelled, nothing else; finalizing makes the animal Adopted | Sıla | `9d71b34` | `390125d` | `a237dec` |
+| 15 | PA-9 | Luna rule: a second placement cannot be finalized for an animal that is already Adopted | Sıla | `3536541` | `3f5c2eb` | `0fc99ff` |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -538,3 +541,142 @@ Passed!  - Failed: 0, Passed: 53, Skipped: 0, Total: 53 - PetAdoption.Api.Tests.
 - CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49370013154
 - `Require` now takes an optional max length, like `Animal.Require`, and `Reject` uses it instead of a separate
   check. Same error message as Animal. No behaviour change; all tests still pass.
+
+## Cycle 13: A placement is created only for an Approved application and starts as Pending
+
+- Card: PA-9 (requirement SR-16)
+- Author: Sıla
+- Date: 2026-12-14
+- Tests: `tests/PetAdoption.Domain.Tests/PlacementTests.cs`,
+  `Placement_for_an_approved_application_starts_as_pending`,
+  `Placement_cannot_be_created_for_an_application_that_is_not_approved`
+- The Red commit also added `PlacementStatus` and an empty `Placement.Create` so the tests compile and fail on the
+  rule, not on a compile error.
+
+### Red
+- Commit: [`9f63c38`](https://github.com/Silaatasli/online-pet-adoption-site/commit/9f63c388823d255850787322f48f8708699cd5bb), tag `tdd-13-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49377127991
+- `Create` returned an empty placement: it did not keep the application id and accepted an application that was
+  only Under Review.
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Placement_cannot_be_created_for_an_application_that_is_not_approved
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.InvalidOperationException)
+Failed PetAdoption.Domain.Tests.PlacementTests.Placement_for_an_approved_application_starts_as_pending
+  Assert.Equal() Failure: Values differ
+  Expected: 69387c76-66f3-4798-9472-3bf3d7686036
+  Actual:   00000000-0000-0000-0000-000000000000
+Failed!  - Failed: 2, Passed: 37, Skipped: 0, Total: 39 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`b28e293`](https://github.com/Silaatasli/online-pet-adoption-site/commit/b28e2933db08cd5038eae61caf3076e871128214), tag `tdd-13-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49378053808
+- `Create` throws `InvalidOperationException` unless the application is Approved, and otherwise returns a new
+  placement with the application id, the animal id and status Pending.
+
+```
+Passed!  - Failed: 0, Passed: 39, Skipped: 0, Total: 39 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`b6e5051`](https://github.com/Silaatasli/online-pet-adoption-site/commit/b6e50513de716b12086d7b100c2dbee594a91c9f), tag `tdd-13-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49378474699 (tests passed in the first attempt; the docker-image job failed on a network error while pulling the build tool and passed on re-run, attempt 2)
+- Fixed the indentation of the new constructor, added comments for the EF Core constructor and the SR-16 rule, and
+  added the missing final newlines. No behaviour change; all tests still pass.
+
+## Cycle 14: A Pending placement can be finalized or cancelled, nothing else
+
+- Card: PA-9 (requirements SR-4, SR-17)
+- Author: Sıla
+- Date: 2026-12-14
+- Tests: `tests/PetAdoption.Domain.Tests/PlacementTests.cs`,
+  `Pending_placement_can_be_finalized_and_the_animal_becomes_adopted`, `Pending_placement_can_be_cancelled`,
+  `Cancelled_placement_cannot_be_finalized`, `Finalized_placement_cannot_be_cancelled`
+- The method is called `MarkFinalized`, not `Finalize`, because `Finalize` is the name C# uses for object cleanup.
+- The Red commit added empty `MarkFinalized` and `Cancel` methods so the tests compile and fail on the rule.
+
+### Red
+- Commit: [`9d71b34`](https://github.com/Silaatasli/online-pet-adoption-site/commit/9d71b341b19af786aa6d72abb0a5fdd37486e43a), tag `tdd-14-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49379990858
+- The empty methods left the placement Pending and did not refuse any change.
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Pending_placement_can_be_cancelled
+  Assert.Equal() Failure: Values differ
+  Expected: Cancelled
+  Actual:   Pending
+Failed PetAdoption.Domain.Tests.PlacementTests.Finalized_placement_cannot_be_cancelled
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.InvalidOperationException)
+Failed PetAdoption.Domain.Tests.PlacementTests.Cancelled_placement_cannot_be_finalized
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.InvalidOperationException)
+Failed PetAdoption.Domain.Tests.PlacementTests.Pending_placement_can_be_finalized_and_the_animal_becomes_adopted
+  Assert.Equal() Failure: Values differ
+  Expected: Finalized
+  Actual:   Pending
+Failed!  - Failed: 4, Passed: 39, Skipped: 0, Total: 43 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`390125d`](https://github.com/Silaatasli/online-pet-adoption-site/commit/390125df05596c3d45d977ae71d33f7ada870db9), tag `tdd-14-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49380651344
+- `MarkFinalized` and `Cancel` throw `InvalidOperationException` unless the placement is Pending. Finalizing also
+  calls the new `Animal.MarkAdopted()`, so the animal becomes Adopted (SR-4).
+
+```
+Passed!  - Failed: 0, Passed: 43, Skipped: 0, Total: 43 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`a237dec`](https://github.com/Silaatasli/online-pet-adoption-site/commit/a237dec558515f77b6e6ee98c3593c921a8d1fb9), tag `tdd-14-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49380998375
+- The same Pending check was written twice; it moved into `RequirePending(action)`. Added comments for SR-4 and
+  SR-17 and fixed the indentation. No behaviour change; all tests still pass.
+
+## Cycle 15: Luna rule: a second placement cannot be finalized for an adopted animal
+
+- Card: PA-9 (requirement SR-18; proposal CR-3, scenario in section 9 and testable rule in section 10)
+- Author: Sıla
+- Date: 2026-12-14
+- Test: `tests/PetAdoption.Domain.Tests/PlacementTests.cs`,
+  `Second_placement_cannot_be_finalized_for_an_animal_that_is_already_adopted`
+- Two Pending placements exist for Luna. The first is finalized, so Luna is Adopted. Finalizing the second must be
+  refused, the second stays Pending and the first stays Finalized.
+- This is the check in the domain code. Two requests at the same moment are covered later in PA-9 by a database
+  constraint and an integration test.
+
+### Red
+- Commit: [`3536541`](https://github.com/Silaatasli/online-pet-adoption-site/commit/35365419bc27811f21344dc5c2964b8a8ca4c8df), tag `tdd-15-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49381703124
+- `MarkFinalized` only checked that the placement was Pending, so the second placement was finalized too.
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Second_placement_cannot_be_finalized_for_an_animal_that_is_already_adopted
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.InvalidOperationException)
+Failed!  - Failed: 1, Passed: 43, Skipped: 0, Total: 44 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`3f5c2eb`](https://github.com/Silaatasli/online-pet-adoption-site/commit/3f5c2eb18b9e3d7c0b68a19cf1644660d7d4b9ff), tag `tdd-15-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49382020221
+- `MarkFinalized` throws `InvalidOperationException` when the animal is already Adopted, before anything changes.
+
+```
+Passed!  - Failed: 0, Passed: 44, Skipped: 0, Total: 44 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`0fc99ff`](https://github.com/Silaatasli/online-pet-adoption-site/commit/0fc99ffe74d07dd56179e279bf8ab3f946380057), tag `tdd-15-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49382147380
+- Named the rule in a comment (SR-18, CR-3) and fixed the indentation of the test. No behaviour change; all tests
+  still pass.

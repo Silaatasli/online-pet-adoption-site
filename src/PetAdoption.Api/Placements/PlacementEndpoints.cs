@@ -79,8 +79,9 @@ public static class PlacementEndpoints
         });
     }
 
-    // A change the rules do not allow is a conflict with the current state. The unique index on finalized
-    // placements turns a second finalization that slipped past the domain check into a conflict too (SR-18).
+    // A change the rules do not allow is a conflict with the current state. Two more conflicts are only seen when
+    // saving: another request changed this placement first (concurrency token on the status), or another placement
+    // for the animal was finalized first (unique index, SR-18).
     private static async Task<IResult> Save(PetAdoptionDbContext db, Placement placement, Action change)
     {
         try
@@ -95,6 +96,11 @@ public static class PlacementEndpoints
         try
         {
             await db.SaveChangesAsync();
+        }
+        catch (DbUpdateConcurrencyException)
+        {
+            return Results.Problem("This placement was changed by another request. Load it again.",
+                statusCode: StatusCodes.Status409Conflict);
         }
         catch (DbUpdateException) when (placement.Status == PlacementStatus.Finalized)
         {

@@ -23,6 +23,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 12 | PA-10 | The rejection reason cannot be longer than 500 characters (from review) | Yonca | `97f447a` | `20bd2e2` | `856a5bd` |
 | 13 | PA-9 | A placement is created only for an Approved application and starts as Pending | Sıla | `9f63c38` | `b28e293` | `b6e5051` |
 | 14 | PA-9 | A Pending placement can be finalized or cancelled, nothing else; finalizing makes the animal Adopted | Sıla | `9d71b34` | `390125d` | `a237dec` |
+| 15 | PA-9 | Luna rule: a second placement cannot be finalized for an animal that is already Adopted | Sıla | `3536541` | `3f5c2eb` | `0fc99ff` |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -638,3 +639,44 @@ Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.
 - CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49380998375
 - The same Pending check was written twice; it moved into `RequirePending(action)`. Added comments for SR-4 and
   SR-17 and fixed the indentation. No behaviour change; all tests still pass.
+
+## Cycle 15: Luna rule: a second placement cannot be finalized for an adopted animal
+
+- Card: PA-9 (requirement SR-18; proposal CR-3, scenario in section 9 and testable rule in section 10)
+- Author: Sıla
+- Date: 2026-12-14
+- Test: `tests/PetAdoption.Domain.Tests/PlacementTests.cs`,
+  `Second_placement_cannot_be_finalized_for_an_animal_that_is_already_adopted`
+- Two Pending placements exist for Luna. The first is finalized, so Luna is Adopted. Finalizing the second must be
+  refused, the second stays Pending and the first stays Finalized.
+- This is the check in the domain code. Two requests at the same moment are covered later in PA-9 by a database
+  constraint and an integration test.
+
+### Red
+- Commit: [`3536541`](https://github.com/Silaatasli/online-pet-adoption-site/commit/35365419bc27811f21344dc5c2964b8a8ca4c8df), tag `tdd-15-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49381703124
+- `MarkFinalized` only checked that the placement was Pending, so the second placement was finalized too.
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Second_placement_cannot_be_finalized_for_an_animal_that_is_already_adopted
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.InvalidOperationException)
+Failed!  - Failed: 1, Passed: 43, Skipped: 0, Total: 44 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`3f5c2eb`](https://github.com/Silaatasli/online-pet-adoption-site/commit/3f5c2eb18b9e3d7c0b68a19cf1644660d7d4b9ff), tag `tdd-15-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49382020221
+- `MarkFinalized` throws `InvalidOperationException` when the animal is already Adopted, before anything changes.
+
+```
+Passed!  - Failed: 0, Passed: 44, Skipped: 0, Total: 44 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`0fc99ff`](https://github.com/Silaatasli/online-pet-adoption-site/commit/0fc99ffe74d07dd56179e279bf8ab3f946380057), tag `tdd-15-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49382147380
+- Named the rule in a comment (SR-18, CR-3) and fixed the indentation of the test. No behaviour change; all tests
+  still pass.

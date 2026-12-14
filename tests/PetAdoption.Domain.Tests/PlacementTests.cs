@@ -84,4 +84,17 @@ public class PlacementTests
         Assert.Throws<InvalidOperationException>(() => placement.Cancel());
         Assert.Equal(PlacementStatus.Finalized, placement.Status);
     }
+
+        [Fact]
+    public void Second_placement_cannot_be_finalized_for_an_animal_that_is_already_adopted()
+    {
+        var luna = Luna();
+        var first = PendingPlacement();
+        var second = PendingPlacement();
+        first.MarkFinalized(luna);
+
+        Assert.Throws<InvalidOperationException>(() => second.MarkFinalized(luna));
+        Assert.Equal(PlacementStatus.Pending, second.Status);
+        Assert.Equal(PlacementStatus.Finalized, first.Status);
+    }
 }

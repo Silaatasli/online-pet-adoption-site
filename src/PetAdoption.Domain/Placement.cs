@@ -29,22 +29,26 @@ public class Placement
         return new Placement(application.Id, application.AnimalId);
     }
 
-          public void MarkFinalized(Animal animal)
+    // The manager finalizes a Pending placement and the animal becomes Adopted (SR-4, SR-17).
+    public void MarkFinalized(Animal animal)
     {
-        if (Status != PlacementStatus.Pending)
-            throw new InvalidOperationException($"Only a Pending placement can be finalized, not {Status}.");
+        RequirePending("finalized");
 
         Status = PlacementStatus.Finalized;
         animal.MarkAdopted();
     }
 
+    // The manager cancels a Pending placement (SR-17).
     public void Cancel()
     {
-        if (Status != PlacementStatus.Pending)
-            throw new InvalidOperationException($"Only a Pending placement can be cancelled, not {Status}.");
+        RequirePending("cancelled");
 
         Status = PlacementStatus.Cancelled;
-    }  
+    }
 
-    
+    private void RequirePending(string action)
+    {
+        if (Status != PlacementStatus.Pending)
+            throw new InvalidOperationException($"Only a Pending placement can be {action}, not {Status}.");
+    }
 }

@@ -78,5 +78,6 @@ public class Animal
             throw new ArgumentException($"{fieldName} cannot be longer than {maxLength} characters.", fieldName);
     }
 
+    // Set only by the system when a placement is finalized (SR-4).
     public void MarkAdopted() => Status = AnimalStatus.Adopted;
 }

@@ -57,6 +57,19 @@ public static class ApplicationEndpoints
             return await ChangeStatus(db, application, application.StartReview);
         });
 
+        app.MapPost("/applications/{id:guid}/approve", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsManager(Roles.Of(http)))
+                return Results.Problem("Only the manager can approve applications.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            var application = await db.Applications.FirstOrDefaultAsync(a => a.Id == id);
+            if (application is null)
+                return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
+
+            return await ChangeStatus(db, application, () => application.MoveTo(ApplicationStatus.Approved));
+        });
+
         app.MapPost("/applications/{id:guid}/withdraw",
             async (Guid id, WithdrawApplicationRequest request, HttpRequest http, PetAdoptionDbContext db) =>
         {

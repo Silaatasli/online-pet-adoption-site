@@ -21,5 +21,7 @@ public static class Roles
 
     public static bool IsStaffOrManager(string role) => role is Staff or Manager;
 
+    public static bool IsManager(string role) => role == Manager;
+
     public static bool IsApplicant(string role) => role == Applicant;
 }

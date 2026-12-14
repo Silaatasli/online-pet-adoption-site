@@ -168,9 +168,14 @@ public class ApplicationStatusEndpointsTests : IClassFixture<PetAdoptionApiFacto
         var review = await ClientAs("Staff").PostAsync($"/applications/{unknown}/review", null);
         var withdraw = await ClientAs("Applicant").PostAsJsonAsync($"/applications/{unknown}/withdraw",
             new WithdrawApplicationRequest("nobody@example.com"));
+        var approve = await ClientAs("Manager").PostAsync($"/applications/{unknown}/approve", null);
+        var reject = await ClientAs("Manager").PostAsJsonAsync($"/applications/{unknown}/reject",
+            new RejectApplicationRequest("Not suitable"));
 
         Assert.Equal(HttpStatusCode.NotFound, review.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, withdraw.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, approve.StatusCode);
+        Assert.Equal(HttpStatusCode.NotFound, reject.StatusCode);
     }
 
     [Fact]
@@ -256,5 +261,34 @@ public class ApplicationStatusEndpointsTests : IClassFixture<PetAdoptionApiFacto
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Equal(ApplicationStatus.UnderReview, await StatusOf(id));
+    }
+
+    [Theory]
+    [InlineData(ApplicationStatus.Submitted)]
+    [InlineData(ApplicationStatus.Rejected)]
+    [InlineData(ApplicationStatus.Withdrawn)]
+    public async Task Approval_from_a_status_the_table_does_not_allow_is_refused(ApplicationStatus status)
+    {
+        var id = await AddApplication($"approve-not-allowed-{status}@example.com", status);
+
+        var response = await ClientAs("Manager").PostAsync($"/applications/{id}/approve", null);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(status, await StatusOf(id));
+    }
+
+    [Theory]
+    [InlineData(ApplicationStatus.Submitted)]
+    [InlineData(ApplicationStatus.Approved)]
+    [InlineData(ApplicationStatus.Closed)]
+    public async Task Rejection_from_a_status_the_table_does_not_allow_is_refused(ApplicationStatus status)
+    {
+        var id = await AddApplication($"reject-not-allowed-{status}@example.com", status);
+
+        var response = await ClientAs("Manager").PostAsJsonAsync($"/applications/{id}/reject",
+            new RejectApplicationRequest("Not suitable"));
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(status, await StatusOf(id));
     }
 }

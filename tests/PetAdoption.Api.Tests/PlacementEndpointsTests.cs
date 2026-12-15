@@ -251,4 +251,51 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
 
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
     }
+
+        [Theory]
+    [InlineData("Staff")]
+    [InlineData("Manager")]
+    public async Task Staff_and_the_manager_record_a_passed_home_visit(string role)
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (_, placementId) = await AddPendingPlacement(animalId);
+
+        var response = await ClientAs(role).PostAsJsonAsync($"/placements/{placementId}/visit",
+            new { date = "2026-12-16", result = "Passed" });
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var placement = (await PlacementsFor(animalId)).Single();
+        Assert.Equal(VisitResult.Passed, placement.VisitResult);
+        Assert.Equal(new DateOnly(2026, 12, 16), placement.VisitDate);
+        Assert.Equal(PlacementStatus.Pending, placement.Status);
+    }
+
+    [Fact]
+    public async Task Failed_home_visit_without_a_note_is_refused_and_not_saved()
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (_, placementId) = await AddPendingPlacement(animalId);
+
+        var response = await ClientAs("Staff").PostAsJsonAsync($"/placements/{placementId}/visit",
+            new { date = "2026-12-16", result = "Failed", note = "" });
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Null((await PlacementsFor(animalId)).Single().VisitResult);
+    }
+
+    [Theory]
+    [InlineData("Volunteer")]
+    [InlineData("Applicant")]
+    [InlineData(null)]
+    public async Task Volunteers_and_applicants_cannot_record_a_home_visit(string? role)
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (_, placementId) = await AddPendingPlacement(animalId);
+
+        var response = await ClientAs(role).PostAsJsonAsync($"/placements/{placementId}/visit",
+            new { date = "2026-12-16", result = "Passed" });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Null((await PlacementsFor(animalId)).Single().VisitResult);
+    }
 }

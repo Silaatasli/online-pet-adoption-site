@@ -4,7 +4,8 @@
 - Document reviewed: [docs/requirements/srs.md](../requirements/srs.md), version 1.0 (commit `aa5607c`)
 - Reviewers: Cemil, Okay, Göktuğ (another team in the course)
 - Review type: written review, sent back as a PDF report
-- Report date: 16 December 2026 (as written on the report)
+- Deadline given to the reviewers: 2026-12-16
+- Report received: 2026-12-15
 - Our team: Yonca, Sıla, Beyza
 - Notes by: Yonca
 

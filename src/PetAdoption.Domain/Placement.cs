@@ -62,6 +62,10 @@ public class Placement
     {
         RequirePending("visited");
 
+        // Only one visit result per placement, and it cannot be changed (SR-20, review finding R-08).
+        if (VisitResult is not null)
+            throw new InvalidOperationException("A home visit is already recorded for this placement.");
+
         if (result == Domain.VisitResult.Failed && string.IsNullOrWhiteSpace(note))
             throw new ArgumentException("A note is required when the home visit failed.", nameof(note));
 

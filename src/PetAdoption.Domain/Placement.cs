@@ -37,6 +37,10 @@ public class Placement
     {
         RequirePending("finalized");
 
+        // CH-2: the manager finalizes only after a Passed home visit (SR-21).
+        if (VisitResult != Domain.VisitResult.Passed)
+            throw new InvalidOperationException("A placement can only be finalized after a Passed home visit.");
+
         // Luna rule: one finalized placement per animal (SR-18, CR-3).
         if (animal.Status == AnimalStatus.Adopted)
             throw new InvalidOperationException("This animal already has a finalized placement.");

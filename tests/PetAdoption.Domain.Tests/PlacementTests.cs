@@ -45,10 +45,18 @@ public class PlacementTests
         return Placement.Create(application);
     }
 
+    // CH-2: a placement can be finalized only after a Passed home visit (SR-21).
+    private static Placement VisitedPlacement()
+    {
+        var placement = PendingPlacement();
+        placement.RecordVisit(VisitDay, VisitResult.Passed, null);
+        return placement;
+    }
+
     [Fact]
     public void Pending_placement_can_be_finalized_and_the_animal_becomes_adopted()
     {
-        var placement = PendingPlacement();
+        var placement = VisitedPlacement();
         var animal = Luna();
 
         placement.MarkFinalized(animal);
@@ -80,7 +88,7 @@ public class PlacementTests
     [Fact]
     public void Finalized_placement_cannot_be_cancelled()
     {
-        var placement = PendingPlacement();
+        var placement = VisitedPlacement();
         placement.MarkFinalized(Luna());
 
         Assert.Throws<InvalidOperationException>(() => placement.Cancel());
@@ -91,8 +99,8 @@ public class PlacementTests
     public void Second_placement_cannot_be_finalized_for_an_animal_that_is_already_adopted()
     {
         var luna = Luna();
-        var first = PendingPlacement();
-        var second = PendingPlacement();
+        var first = VisitedPlacement();
+        var second = VisitedPlacement();
         first.MarkFinalized(luna);
 
         Assert.Throws<InvalidOperationException>(() => second.MarkFinalized(luna));

@@ -61,8 +61,10 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         return application.Id;
     }
 
-    // An approved application with its Pending placement, as the approve endpoint leaves them.
-    private async Task<(Guid ApplicationId, Guid PlacementId)> AddPendingPlacement(Guid animalId)
+    // An approved application with its Pending placement, as the approve endpoint leaves them. With passedVisit,
+    // the placement also has a Passed home visit, so the manager can finalize it (CH-2, SR-21).
+    private async Task<(Guid ApplicationId, Guid PlacementId)> AddPendingPlacement(Guid animalId,
+        bool passedVisit = false)
     {
         var application = AdoptionApplication.Submit(animalId, AnimalStatus.Available, new ApplicantDetails(
             "Test Applicant", "555-0100", $"{Guid.NewGuid():N}@example.com", "1 Test Street", "Apartment", "None",
@@ -70,6 +72,8 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         application.StartReview();
         application.Approve();
         var placement = Placement.Create(application);
+        if (passedVisit)
+            placement.RecordVisit(new DateOnly(2026, 12, 16), VisitResult.Passed, null);
 
         using var scope = _factory.Services.CreateScope();
         var db = NewDb(scope);
@@ -139,7 +143,7 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
     public async Task Manager_finalizes_a_placement_the_animal_is_adopted_and_the_others_are_closed()
     {
         var animalId = await AddAnimal(AnimalStatus.Pending);
-        var (_, placementId) = await AddPendingPlacement(animalId);
+        var (_, placementId) = await AddPendingPlacement(animalId, passedVisit: true);
         var onHold = await AddApplication(animalId, ApplicationStatus.OnHold);
 
         var response = await ClientAs("Manager").PostAsync($"/placements/{placementId}/finalize", null);
@@ -158,8 +162,8 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
     {
         // Two Pending placements for one animal can only come from two approvals at the same moment.
         var animalId = await AddAnimal(AnimalStatus.Pending);
-        var (_, first) = await AddPendingPlacement(animalId);
-        var (_, second) = await AddPendingPlacement(animalId);
+        var (_, first) = await AddPendingPlacement(animalId, passedVisit: true);
+        var (_, second) = await AddPendingPlacement(animalId, passedVisit: true);
 
         var firstResponse = await ClientAs("Manager").PostAsync($"/placements/{first}/finalize", null);
         var secondResponse = await ClientAs("Manager").PostAsync($"/placements/{second}/finalize", null);
@@ -193,7 +197,7 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
     public async Task Cancelled_placement_cannot_be_finalized()
     {
         var animalId = await AddAnimal(AnimalStatus.Pending);
-        var (_, placementId) = await AddPendingPlacement(animalId);
+        var (_, placementId) = await AddPendingPlacement(animalId, passedVisit: true);
         await ClientAs("Manager").PostAsync($"/placements/{placementId}/cancel", null);
 
         var response = await ClientAs("Manager").PostAsync($"/placements/{placementId}/finalize", null);

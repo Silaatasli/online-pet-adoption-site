@@ -66,6 +66,7 @@ public class PlacementConcurrencyTests : IClassFixture<FileDatabaseApiFactory>
         application.StartReview();
         application.Approve();
         var placement = Placement.Create(application);
+        placement.RecordVisit(new DateOnly(2026, 12, 16), VisitResult.Passed, null);
 
         using (var scope = _factory.Services.CreateScope())
         {
@@ -104,7 +105,9 @@ public class PlacementConcurrencyTests : IClassFixture<FileDatabaseApiFactory>
             application.StartReview();
             application.Approve();
             applications.Add(application);
-            placements.Add(Placement.Create(application));
+            var placement = Placement.Create(application);
+            placement.RecordVisit(new DateOnly(2026, 12, 16), VisitResult.Passed, null);
+            placements.Add(placement);
         }
 
         using (var scope = _factory.Services.CreateScope())

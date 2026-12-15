@@ -53,9 +53,17 @@ public class Placement
         Status = PlacementStatus.Cancelled;
     }
 
+        // A staff member or the manager records the home visit before the placement is finalized (SR-20, CH-2).
     public void RecordVisit(DateOnly date, VisitResult result, string? note)
     {
-    
+        RequirePending("visited");
+
+        if (result == Domain.VisitResult.Failed && string.IsNullOrWhiteSpace(note))
+            throw new ArgumentException("A note is required when the home visit failed.", nameof(note));
+
+        VisitDate = date;
+        VisitResult = result;
+        VisitNote = note?.Trim();
     }
 
     private void RequirePending(string action)

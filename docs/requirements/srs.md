@@ -97,8 +97,8 @@ The vet and the applicant's family are affected but do not use the system. Staff
 | SR-9 | The system shall let an applicant edit their application only while its status is Submitted. | System, functional | INT-1 Applications | Should | Agreed | 0.1 |
 | SR-10 | The system shall let an applicant withdraw their application before it is approved or rejected. | System, functional | INT-1 Applications | Should | Done | 0.1 |
 | SR-11 | The system shall let staff move an application to Under Review and add a recommendation. | System, functional | INT-1 People, Decisions | Should | Partly done | 0.1 |
-| SR-12 | The system shall allow only the application status changes in the transition table in section 6.2. Any other change shall be rejected and the status left unchanged. | System, functional | INT-1 Applications, Placement; INT-2 Q3; A-6; A-7 | Must | Done | 0.3 |
-| SR-23 | The system shall show the applicant the status of their application at every step, using these labels: Submitted = "Received", Under Review and On Hold = "In review", Approved = "Approved – home visit next", Rejected = "Rejected" with the reason, Closed = "Closed – animal adopted", Finalized placement = "Adoption completed". | System, functional | INT-2 Q5 | Should | Agreed | 1.0 |
+| SR-12 | The system shall allow only the application status changes in the transition table in section 6.2. Any other change shall be rejected and the status left unchanged. | System, functional | INT-1 Applications, Placement; INT-2 Q3; A-6; A-7 | Must | Done | 1.0 |
+| SR-23 | The system shall show the applicant the status of their application at every step, using these labels: Submitted = "Received", Under Review and On Hold = "In review", Approved = "Approved: home visit next", Rejected = "Rejected" with the reason, Closed = "Closed: animal adopted", Finalized placement = "Adoption completed". | System, functional | INT-2 Q5 | Should | Agreed | 1.0 |
 
 | ID | Rationale | Depends on | Verification |
 |---|---|---|---|
@@ -161,7 +161,7 @@ Open point: INT-2 did not give a label for Withdrawn. Until the client decides, 
 | NFR-2 | Applicant data (name, phone, email, address) shall be returned only to staff and manager users. Requests from volunteers, applicants (other than the owner of the application) and anonymous users shall be refused. | System, non-functional (security) | INT-1 Other | Must | Partly done | 0.1 |
 | NFR-3 | Applications and their decision history shall be kept for at least 2 years and shall not be deleted by users. | System, non-functional (data retention) | INT-1 Other | Should | Partly done | 0.1 |
 | NFR-4 | Applicant pages (animal list, application form, application status) shall be usable on a 360 px wide phone screen without horizontal scrolling. | System, non-functional (usability) | INT-1 Other; INT-2 Q4 | Should | Agreed | 0.3 |
-| NFR-5 | Staff and manager pages shall be usable on a 1280 px wide desktop screen without horizontal scrolling. | System, non-functional (usability) | INT-2 Q4 | Could | Agreed | 1.0 |
+| NFR-5 | Staff and manager pages shall be usable on a 1280 px wide desktop screen without horizontal scrolling. | System, non-functional (usability) | INT-2 Q4; A-8 | Could | Agreed | 1.0 |
 
 | ID | Rationale | Depends on | Verification | How it is measured |
 |---|---|---|---|---|
@@ -169,7 +169,7 @@ Open point: INT-2 did not give a label for Withdrawn. Until the client decides, 
 | NFR-2 | Applicant data is personal data and must be protected. | SR-13 | T | One test per role for each endpoint that returns application data; every request from a refused role must get 403 and no applicant data. |
 | NFR-3 | The shelter must be able to answer questions about past adoptions. | SR-15 | I | Check that the API has no delete endpoint for applications or history, and that rows have a creation date. |
 | NFR-4 | Most applicants use their phones (INT-2 Q4). | SR-5, SR-6, SR-23 | M | Open each applicant page in a 360 px browser window; page width must not be larger than 360 px (PA-23). |
-| NFR-5 | Staff mostly work on computers (INT-2 Q4). | none | M | Open each staff page in a 1280 px browser window; page width must not be larger than 1280 px. |
+| NFR-5 | Staff mostly work on computers (INT-2 Q4). The client said "desktop"; 1280 px is our assumption (A-8). | none | M | Open each staff page in a 1280 px browser window; page width must not be larger than 1280 px. |
 
 NFR-1, NFR-2, NFR-4 and NFR-5 are the measurable non-functional requirements. NFR-3 is checked by inspection.
 
@@ -211,7 +211,7 @@ NFR-1, NFR-2, NFR-4 and NFR-5 are the measurable non-functional requirements. NF
 | Precondition | The placement is Pending and has a Passed home visit. The animal is Pending. |
 | Postcondition | The placement is Finalized, the animal is Adopted and no other application for the animal is open. |
 | Errors | Not the manager: 403. Unknown placement: 404. Placement not Pending, no Passed home visit, or animal already Adopted: 409. In every error case nothing changes. |
-| Side effects | The other applicants see "Closed – animal adopted" (SR-23). |
+| Side effects | The other applicants see "Closed: animal adopted" (SR-23). |
 
 The home visit check (SR-21) is not built yet; it comes with PA-20.
 
@@ -255,8 +255,8 @@ the applicant withdraws, and the system makes the On Hold and Closed changes.
 
 ## 7. Traceability
 
-Code items name the requirement IDs in their comments, so a requirement can be found with a search for its ID.
-This table links each requirement to the main code and tests. Paths: `Domain` = `src/PetAdoption.Domain`,
+Some code comments name the requirement IDs (for example SR-8, SR-12, SR-16 to SR-18). This table is the full link
+from each requirement to the main code and tests. Paths: `Domain` = `src/PetAdoption.Domain`,
 `Api` = `src/PetAdoption.Api`, `DomainTests` = `tests/PetAdoption.Domain.Tests`, `ApiTests` = `tests/PetAdoption.Api.Tests`.
 
 | Requirement | Card | Code | Tests |
@@ -269,7 +269,7 @@ This table links each requirement to the main code and tests. Paths: `Domain` = 
 | SR-8 | PA-7, PA-19 | `Api/Applications/ApplicationEndpoints.cs` (open application check), `Domain/AdoptionApplication.cs` (`OpenStatuses`) | `ApiTests/ApplicationEndpointsTests.cs` (`Second_open_application_from_the_same_applicant_for_the_same_animal_is_rejected`) |
 | SR-9 | PA-11 | not built | none |
 | SR-10 | PA-11 | `Domain/AdoptionApplication.cs` (`Withdraw`), POST /applications/{id}/withdraw | `ApiTests/ApplicationStatusEndpointsTests.cs` (`Applicant_withdraws_their_application_before_a_decision`, `Withdrawal_after_a_decision_is_refused_and_status_is_unchanged`) |
-| SR-11 | PA-11 | `Domain/AdoptionApplication.cs` (`StartReview`), POST /applications/{id}/review; recommendation not built | `ApiTests/ApplicationStatusEndpointsTests.cs` (`Staff_and_manager_move_a_submitted_application_to_under_review`) |
+| SR-11 | PA-11 | `Domain/AdoptionApplication.cs` (`StartReview`), POST /applications/{id}/review; recommendation not built and has no card yet | `ApiTests/ApplicationStatusEndpointsTests.cs` (`Staff_and_manager_move_a_submitted_application_to_under_review`) |
 | SR-12 | PA-11 | `Domain/AdoptionApplication.cs` (`AllowedTransitions`, `MoveTo`) | `DomainTests/ApplicationStatusTransitionTests.cs` |
 | SR-13 | PA-10 | `Api/Roles.cs`, POST /applications/{id}/approve and /reject | `ApiTests/ApplicationStatusEndpointsTests.cs` (`Only_the_manager_can_approve_an_application`, `Only_the_manager_can_reject_an_application`) |
 | SR-14 | PA-10 | `Domain/AdoptionApplication.cs` (`Reject`), `ApplicationResponse.RejectionReason`; applicant status page not built | `ApiTests/ApplicationStatusEndpointsTests.cs` (`Rejection_without_a_reason_is_refused_and_status_is_unchanged`) |
@@ -280,7 +280,7 @@ This table links each requirement to the main code and tests. Paths: `Domain` = 
 | SR-19 | PA-9 | POST /placements/{id}/finalize, `AdoptionApplication.Close` | `ApiTests/PlacementEndpointsTests.cs` (`Manager_finalizes_a_placement_the_animal_is_adopted_and_the_others_are_closed`) |
 | SR-20, SR-21, SR-22 | PA-20 | not built | none |
 | SR-23 | PA-22 | not built | none |
-| SR-24 | PA-11, PA-22 | not built (no recommendation yet) | none |
+| SR-24 | no card yet | not built (no recommendation yet) | none |
 | SR-25 | PA-9 | POST /placements/{id}/cancel, `Animal.Release`, `AdoptionApplication.ReturnToReview` | `ApiTests/PlacementEndpointsTests.cs` (`Manager_cancels_a_placement_and_the_animal_and_applications_go_back`), `DomainTests/PlacementWorkflowTests.cs` (`Approved_application_is_closed_when_its_placement_is_cancelled`) |
 | NFR-1, NFR-4, NFR-5 | PA-23 | not measured yet | none |
 | NFR-2 | PA-10 | `ApplicationResponse` (no contact data), `Api/Roles.cs` | `ApiTests/ApplicationEndpointsTests.cs` (`Only_applicants_can_submit_applications`), `ApiTests/ApplicationStatusEndpointsTests.cs` (`Applicant_cannot_withdraw_someone_elses_application`) |
@@ -290,6 +290,8 @@ This table links each requirement to the main code and tests. Paths: `Domain` = 
 
 Assumptions A-1 to A-7 are listed in [initial-requirements.md](initial-requirements.md#8-assumptions). A-1, A-2,
 A-6 and A-7 are confirmed by the client. A-3 is confirmed in INT-2 Q3. A-4 and A-5 are still open.
+
+- A-8: "Staff pages should work well on desktop" (INT-2 Q4) means usable on a 1280 px wide screen (NFR-5). To confirm with the client at PA-27.
 
 Out of scope for the first version: returning an adopted animal, payments, identity verification, automatic
 applicant scoring and email notifications.

@@ -11,8 +11,8 @@
 
 The full requirements catalogue is now kept in [srs.md](srs.md) (PA-14).
 
-The client is simulated (Asude plays the shelter manager). Items marked "to confirm" will be checked at the
-next client meeting on 2026-12-12 (PA-16).
+The client is simulated (Asude plays the shelter manager). The items marked "to confirm" in v0.2 were checked at
+the second client meeting on 2026-12-12 (PA-16, INT-2).
 
 Priority uses MoSCoW: **Must** = needed for the first demo or a core rule, **Should** = needed in the first
 version, **Could** = only if time allows.
@@ -65,7 +65,7 @@ The vet and the applicant's family are affected but do not use the system. Staff
 | SR-12 | The system shall allow only these application status changes: Submitted → Under Review, Submitted → Withdrawn, Submitted → On Hold (A-7), Under Review → Approved / Rejected / On Hold / Withdrawn, Approved → Closed (A-6), On Hold → Under Review / Withdrawn / Closed / Rejected (INT-2 Q3). Any other change shall be rejected and the status left unchanged. | Must | INT-1 Applications, Placement | UR-5, UR-6 |
 
 Note on SR-12: the client listed the forbidden changes (Submitted → Approved, Rejected → Approved, any change
-from Withdrawn or Closed). The allowed list above is our reading of the interview and needs to be confirmed.
+from Withdrawn or Closed). The allowed list was confirmed by the client in INT-2 Q3.
 
 ### Decisions
 
@@ -91,10 +91,10 @@ from Withdrawn or Closed). The allowed list above is our reading of the intervie
 
 | ID | Requirement | Priority | Source | Status |
 |---|---|---|---|---|
-| NFR-1 | Animal list and application pages shall load in 3 seconds or less with test data of 60 animals and 30 applications. | Should | INT-1 Other | 3 s is an assumption, to confirm |
+| NFR-1 | Animal list and application pages shall load in 3 seconds or less with test data of 60 animals and 30 applications. | Should | INT-1 Other | Agreed (INT-2 Q4) |
 | NFR-2 | Applicant data (name, phone, email, address) shall be returned only to staff and manager users. Requests from volunteers, applicants (other than the owner of the application) and anonymous users shall be refused. | Must | INT-1 Other | Agreed |
 | NFR-3 | Applications and their decision history shall be kept for at least 2 years and shall not be deleted by users. | Should | INT-1 Other | Agreed |
-| NFR-4 | Applicant pages (animal list, application form, application status) shall be usable on a 360 px wide phone screen without horizontal scrolling. | Should | INT-1 Other | 360 px is an assumption, to confirm |
+| NFR-4 | Applicant pages (animal list, application form, application status) shall be usable on a 360 px wide phone screen without horizontal scrolling. | Should | INT-1 Other | Agreed (INT-2 Q4) |
 
 ## 5. Acceptance criteria for the first demo stories
 

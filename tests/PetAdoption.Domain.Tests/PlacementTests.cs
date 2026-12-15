@@ -97,4 +97,39 @@ public class PlacementTests
         Assert.Equal(PlacementStatus.Pending, second.Status);
         Assert.Equal(PlacementStatus.Finalized, first.Status);
     }
+
+        [Fact]
+    public void Passed_home_visit_is_recorded_on_a_pending_placement()
+    {
+        var placement = PendingPlacement();
+        var visitDate = new DateOnly(2026, 12, 16);
+
+        placement.RecordVisit(visitDate, VisitResult.Passed, null);
+
+        Assert.Equal(VisitResult.Passed, placement.VisitResult);
+        Assert.Equal(visitDate, placement.VisitDate);
+        Assert.Equal(PlacementStatus.Pending, placement.Status);
+    }
+
+    [Fact]
+    public void Failed_home_visit_without_a_note_is_refused_and_nothing_is_recorded()
+    {
+        var placement = PendingPlacement();
+
+        Assert.Throws<ArgumentException>(
+            () => placement.RecordVisit(new DateOnly(2026, 12, 16), VisitResult.Failed, " "));
+        Assert.Null(placement.VisitResult);
+        Assert.Null(placement.VisitDate);
+    }
+
+    [Fact]
+    public void Home_visit_cannot_be_recorded_for_a_placement_that_is_not_pending()
+    {
+        var placement = PendingPlacement();
+        placement.Cancel();
+
+        Assert.Throws<InvalidOperationException>(
+            () => placement.RecordVisit(new DateOnly(2026, 12, 16), VisitResult.Passed, null));
+        Assert.Null(placement.VisitResult);
+    }
 }

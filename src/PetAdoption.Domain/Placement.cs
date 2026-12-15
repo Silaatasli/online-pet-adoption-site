@@ -6,6 +6,9 @@ public class Placement
     public Guid ApplicationId { get; private set; }
     public Guid AnimalId { get; private set; }
     public PlacementStatus Status { get; private set; }
+    public DateOnly? VisitDate { get; private set; }
+    public VisitResult? VisitResult { get; private set; }
+    public string? VisitNote { get; private set; }
 
     // Used by EF Core when loading from the database.
     private Placement()
@@ -48,6 +51,11 @@ public class Placement
         RequirePending("cancelled");
 
         Status = PlacementStatus.Cancelled;
+    }
+
+    public void RecordVisit(DateOnly date, VisitResult result, string? note)
+    {
+    
     }
 
     private void RequirePending(string action)

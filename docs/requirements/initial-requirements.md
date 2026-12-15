@@ -153,14 +153,14 @@ In code, status names can be written without spaces (UnderReview, OnHold, NotAva
 
 ## 9. Open questions for PA-16 (2026-12-12)
 
-All questions below were answered in INT-2. The full answers are in the interview notes.
+These questions were answered in INT-2. See the interview notes for details.
 
-1. After a placement is cancelled, does the animal go back to Available, and do the On Hold applications go back to Under Review? (from INT-1) Answered (INT-2 Q1): yes to both; the cancelled application is not reused (A-6).
-2. Home visit before placement: when, and who does it? (from INT-1, possible change later) Answered (INT-2 Q2): added now as CH-2 (SR-20 to SR-22).
-3. Are the allowed status changes in SR-12 correct? Can an On Hold application be rejected directly? Answered (INT-2 Q3): yes, and On Hold → Rejected is allowed with a reason.
-4. Is 3 seconds acceptable for page load, and is a 360 px phone screen a good target? Answered (INT-2 Q4): yes to both (A-1, A-2).
-5. Can an applicant see the status of their application at every step, or only the final result? Answered (INT-2 Q5): at every step, with simple labels.
-6. Who can see the staff recommendation: only the manager, or also the applicant? Answered (INT-2 Q6): only staff and the manager.
+1. After a placement is cancelled, does the animal go back to Available, and do the On Hold applications go back to Under Review? (from INT-1) Answer: yes to both. The cancelled application is not used again (A-6).
+2. Home visit before placement: when, and who does it? (from INT-1, possible change later) Answer: added now as CH-2 (SR-20 to SR-22).
+3. Are the allowed status changes in SR-12 correct? Can an On Hold application be rejected directly? Answer: yes. The manager can reject an On Hold application with a reason.
+4. Is 3 seconds acceptable for page load, and is a 360 px phone screen a good target? Answer: yes to both (A-1, A-2).
+5. Can an applicant see the status of their application at every step, or only the final result? Answer: at every step, with simple labels.
+6. Who can see the staff recommendation: only the manager, or also the applicant? Answer: only staff and the manager.
 
 ## Requirement changes
 

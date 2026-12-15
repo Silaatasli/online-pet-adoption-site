@@ -65,8 +65,7 @@ public class PlacementConcurrencyTests : IClassFixture<FileDatabaseApiFactory>
             "Had a cat before", "Calm and friendly"));
         application.StartReview();
         application.Approve();
-        var placement = Placement.Create(application);
-        placement.RecordVisit(new DateOnly(2026, 12, 16), VisitResult.Passed, null);
+        var placement = VisitedPlacement(application);
 
         using (var scope = _factory.Services.CreateScope())
         {
@@ -105,9 +104,7 @@ public class PlacementConcurrencyTests : IClassFixture<FileDatabaseApiFactory>
             application.StartReview();
             application.Approve();
             applications.Add(application);
-            var placement = Placement.Create(application);
-            placement.RecordVisit(new DateOnly(2026, 12, 16), VisitResult.Passed, null);
-            placements.Add(placement);
+            placements.Add(VisitedPlacement(application));
         }
 
         using (var scope = _factory.Services.CreateScope())
@@ -137,5 +134,13 @@ public class PlacementConcurrencyTests : IClassFixture<FileDatabaseApiFactory>
             Assert.Equal(AnimalStatus.Adopted,
                 (await db.Animals.AsNoTracking().SingleAsync(a => a.Id == animal.Id)).Status);
         }
+    }
+
+    // A Pending placement with a Passed home visit, so the manager can finalize it (CH-2, SR-21).
+    private static Placement VisitedPlacement(AdoptionApplication application)
+    {
+        var placement = Placement.Create(application);
+        placement.RecordVisit(new DateOnly(2026, 12, 16), VisitResult.Passed, null);
+        return placement;
     }
 }

@@ -21,6 +21,26 @@ public static class PlacementEndpoints
                 : Results.Ok(PlacementResponse.From(placement));
         });
 
+        // SR-20, CH-2: staff or the manager record the home visit; a note is required when it failed.
+        app.MapPost("/placements/{id:guid}/visit",
+            async (Guid id, RecordVisitRequest request, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsStaffOrManager(Roles.Of(http)))
+                return Results.Problem("Only staff and the manager can record a home visit.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            if (request.Date is null || request.Result is null)
+                return Results.Problem("The visit date and result are required.",
+                    statusCode: StatusCodes.Status400BadRequest);
+
+            var placement = await db.Placements.FirstOrDefaultAsync(p => p.Id == id);
+            if (placement is null)
+                return Results.Problem("Placement not found.", statusCode: StatusCodes.Status404NotFound);
+
+            return await Save(db, placement,
+                () => placement.RecordVisit(request.Date.Value, request.Result.Value, request.Note));
+        });
+
         // SR-17, SR-18, SR-19: the animal is Adopted and the applications on hold are closed.
         app.MapPost("/placements/{id:guid}/finalize", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
         {
@@ -87,6 +107,10 @@ public static class PlacementEndpoints
         try
         {
             change();
+        }
+        catch (ArgumentException ex)
+        {
+            return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
         }
         catch (InvalidOperationException ex)
         {

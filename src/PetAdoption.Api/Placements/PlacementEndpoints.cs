@@ -47,17 +47,9 @@ public static class PlacementEndpoints
             {
                 placement.RecordVisit(request.Date.Value, request.Result.Value, request.Note);
 
-                // A failed visit cancels the placement, so the cancellation rules apply (SR-22, SR-25).
-                if (placement.Status != PlacementStatus.Cancelled)
-                    return;
-
-                approved.Close(AdoptionApplication.PlacementCancelledReason);
-                if (animal.Status != AnimalStatus.Pending)
-                    return;
-
-                animal.Release();
-                foreach (var application in onHold)
-                    application.ReturnToReview();
+                // A failed visit cancels the placement, so the cancellation rules apply (SR-22).
+                if (placement.Status == PlacementStatus.Cancelled)
+                    ApplyCancellation(animal, approved, onHold);
             });
         });
 
@@ -106,17 +98,24 @@ public static class PlacementEndpoints
             return await Save(db, placement, () =>
             {
                 placement.Cancel();
-                approved.Close(AdoptionApplication.PlacementCancelledReason);
-
-                // If another placement was already finalized, the animal stays Adopted and nobody is waiting.
-                if (animal.Status != AnimalStatus.Pending)
-                    return;
-
-                animal.Release();
-                foreach (var application in onHold)
-                    application.ReturnToReview();
+                ApplyCancellation(animal, approved, onHold);
             });
         });
+    }
+
+    // SR-25 and client interview 2, Q1: after a cancelled placement the approved application is closed, the animal is
+    // Available again and the applications on hold are reviewed again.
+    private static void ApplyCancellation(Animal animal, AdoptionApplication approved, List<AdoptionApplication> onHold)
+    {
+        approved.Close(AdoptionApplication.PlacementCancelledReason);
+
+        // If another placement was already finalized, the animal stays Adopted and nobody is waiting.
+        if (animal.Status != AnimalStatus.Pending)
+            return;
+
+        animal.Release();
+        foreach (var application in onHold)
+            application.ReturnToReview();
     }
 
     // A change the rules do not allow is a conflict with the current state. Two more conflicts are only seen when

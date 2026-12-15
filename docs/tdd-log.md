@@ -28,6 +28,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 17 | PA-20 | Staff and the manager record a home visit through the API; other roles are refused | Sıla | `f04692f` | `dc5efe3` | `634b7c5` |
 | 18 | PA-20 | CH-2: a placement is finalized only after a Passed home visit (changes the PA-9 rule) | Sıla | `31d8a43` | `194e64f` | `6780ec8` |
 | 19 | PA-20 | A Failed home visit cancels the placement and the cancellation rules apply | Sıla | `251b249` | `5d53750` | `e842494` |
+| 20 | PA-20 | Only one home visit result per placement, and it cannot be changed (from the SRS review) | Sıla | `afdb8f8` | `d58ae5d` | `294ad75` |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -878,3 +879,46 @@ Passed!  - Failed: 0, Passed: 86, Skipped: 0, Total: 86 - PetAdoption.Api.Tests.
 - CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49540232677
 - The cancellation rules were written twice (cancel and visit endpoints); they moved into one `ApplyCancellation`
   method (SR-25). README updated. No behaviour change.
+
+## Cycle 20: Only one home visit result per placement
+
+- Card: PA-20 (requirement SR-20, version 1.1)
+- Author: Sıla
+- Date: 2026-12-15
+- Tests: `Second_home_visit_cannot_be_recorded_and_the_first_result_stays` in
+  `tests/PetAdoption.Domain.Tests/PlacementTests.cs`, `Second_home_visit_is_refused_and_the_first_result_stays` in
+  `tests/PetAdoption.Api.Tests/PlacementEndpointsTests.cs`
+- Source: the independent SRS review (PA-17, finding R-08) asked whether a visit result can be recorded twice or
+  changed. The team decided: one result per placement, and it cannot be changed (SRS 1.1, SR-20). Before this cycle a
+  second visit replaced the first one.
+
+### Red
+- Commit: [`afdb8f8`](https://github.com/Silaatasli/online-pet-adoption-site/commit/afdb8f8f17e21fb95eaa1455c3e5cfe5b2432429), tag `tdd-20-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49542886329
+- A second visit after a Passed visit was accepted.
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Second_home_visit_cannot_be_recorded_and_the_first_result_stays
+  Expected: typeof(System.InvalidOperationException)
+Failed PetAdoption.Api.Tests.PlacementEndpointsTests.Second_home_visit_is_refused_and_the_first_result_stays
+  Expected: Conflict
+  Actual:   OK
+Failed!  - Failed: 1, Passed: 60, Skipped: 0, Total: 61 - PetAdoption.Domain.Tests.dll
+Failed!  - Failed: 1, Passed: 86, Skipped: 0, Total: 87 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`d58ae5d`](https://github.com/Silaatasli/online-pet-adoption-site/commit/d58ae5dc4d73d8e3e4047583995a7c75c35c6406), tag `tdd-20-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49542964196
+- `RecordVisit` throws `InvalidOperationException` when a visit result is already recorded, so the API returns `409`.
+
+```
+Passed!  - Failed: 0, Passed: 61, Skipped: 0, Total: 61 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 87, Skipped: 0, Total: 87 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`294ad75`](https://github.com/Silaatasli/online-pet-adoption-site/commit/294ad756daa3f31986ffe90b30c8e13de9be248f), tag `tdd-20-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49543103297
+- The README row for the visit endpoint names the rule. The code change was already small and in one place, so there
+  was nothing else to clean up. No behaviour change.

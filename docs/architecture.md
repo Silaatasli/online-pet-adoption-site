@@ -82,8 +82,7 @@ to 400 and 409; `POST /applications` maps both to 400.
 
 - SR-3 change animal availability, SR-9 edit application, SR-11 recommendation, UR-3 applicant views status.
 - PA-12: status history (who, when, why; SR-15).
-- CH-2: home visit before finalizing a placement (client interview 2).
-- Assumptions A-6 and A-7 (state diagram) are waiting for the client's answer.
+- CH-2: home visit before finalizing a placement (client interview 2, PA-20).
 
 ## 4. Models
 

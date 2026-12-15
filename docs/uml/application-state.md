@@ -47,6 +47,6 @@ stateDiagram-v2
   | On Hold → Closed | System, when the placement is finalized (SR-19) | `POST /placements/{id}/finalize` |
   | On Hold → Under Review, Approved → Closed | System, when the placement is cancelled (client interview 2, Q1) | `POST /placements/{id}/cancel` |
 
-- `Submitted → On Hold` (A-7) and `Approved → Closed` (A-6) are not in SR-12. They were added in PA-9 as
-  assumptions and are waiting for the client's answer. If the client decides otherwise, this diagram changes
-  with the code.
+- `Submitted → On Hold` (A-7) and `Approved → Closed` (A-6) were added in PA-9 as assumptions. The client
+  confirmed both in Yonca's follow-up talk with Asude (online, 2026-12-14). The SRS update in PA-14 adds them
+  to SR-12.

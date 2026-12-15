@@ -104,7 +104,7 @@ classDiagram
     }
 
     class VisitResult {
-        <<enumeration>>
+        <<planned enumeration>>
         Passed
         Failed
     }
@@ -136,7 +136,7 @@ classDiagram
 | Animal, AnimalStatus | Implemented | PA-6, PA-9 | SR-1, SR-2, SR-4, SR-5 |
 | AdoptionApplication, ApplicantDetails, ApplicationStatus | Implemented | PA-7, PA-11, PA-10, PA-9 | SR-6 to SR-8, SR-10, SR-12 to SR-14, SR-16, SR-19 |
 | Placement, PlacementStatus | Implemented | PA-9 | SR-16 to SR-18 |
-| HomeVisit, VisitResult | Planned | not yet a card | CH-2 (client interview 2, Q2) |
+| HomeVisit, VisitResult | Planned | PA-20 | CH-2 (client interview 2, Q2) |
 | StatusChange | Planned | PA-12 | SR-15, NFR-3 |
 
 - "At most 1 Finalized" is the rule of SR-18. It is checked in `Placement.MarkFinalized` and by a unique index in

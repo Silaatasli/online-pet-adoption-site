@@ -303,7 +303,7 @@ applicant scoring and email notifications.
 | ID | Date | Change | Source | Affected |
 |---|---|---|---|---|
 | CH-1 | 2026-12-10 | Animal photo changed from required to optional. | Yonca's follow-up talk with Asude (simulated client), face to face, 2026-12-10 | SR-1, PA-6 |
-| CH-2 | 2026-12-12 | Home visit before a placement is finalized. The manager can finalize only after a Passed visit; a Failed visit cancels the placement. | Client interview 2 (Asude, simulated client), 2026-12-12, Q2 | UR-6, SR-17, SR-18, SR-20 to SR-22, PA-9, PA-20 |
+| CH-2 | 2026-12-12 | Home visit before a placement is finalized. Old rule: the manager can finalize any Pending placement (SR-17). New rule: the manager can finalize only after a Passed visit; a Failed visit cancels the placement. | Client interview 2 (Asude, simulated client), 2026-12-12, Q2 | UR-6, SR-17, SR-18, SR-20 to SR-22, PA-9, PA-20 |
 
 ### Document history
 

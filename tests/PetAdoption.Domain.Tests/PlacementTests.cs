@@ -164,4 +164,15 @@ public class PlacementTests
         Assert.Equal(VisitResult.Failed, placement.VisitResult);
         Assert.Equal("No safe place for a cat", placement.VisitNote);
     }
+
+    [Fact]
+    public void Second_home_visit_cannot_be_recorded_and_the_first_result_stays()
+    {
+        var placement = VisitedPlacement();
+
+        Assert.Throws<InvalidOperationException>(
+            () => placement.RecordVisit(VisitDay, VisitResult.Failed, "Changed my mind"));
+        Assert.Equal(VisitResult.Passed, placement.VisitResult);
+        Assert.Equal(PlacementStatus.Pending, placement.Status);
+    }
 }

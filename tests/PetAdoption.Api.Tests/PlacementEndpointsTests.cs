@@ -334,4 +334,18 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         Assert.Equal(AdoptionApplication.PlacementCancelledReason, approvedApplication.ClosureReason);
         Assert.Equal(ApplicationStatus.UnderReview, (await ApplicationOf(onHold)).Status);
     }
+
+    [Fact]
+    public async Task Second_home_visit_is_refused_and_the_first_result_stays()
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (_, placementId) = await AddPendingPlacement(animalId, passedVisit: true);
+
+        var response = await PostVisit("Staff", placementId, "Failed", note: "Changed my mind");
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var placement = (await PlacementsFor(animalId)).Single();
+        Assert.Equal(VisitResult.Passed, placement.VisitResult);
+        Assert.Equal(PlacementStatus.Pending, placement.Status);
+    }
 }

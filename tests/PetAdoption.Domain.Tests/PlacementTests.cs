@@ -152,4 +152,16 @@ public class PlacementTests
         Assert.Equal(PlacementStatus.Pending, placement.Status);
         Assert.NotEqual(AnimalStatus.Adopted, luna.Status);
     }
+
+    [Fact]
+    public void Failed_home_visit_with_a_note_cancels_the_placement()
+    {
+        var placement = PendingPlacement();
+
+        placement.RecordVisit(VisitDay, VisitResult.Failed, "No safe place for a cat");
+
+        Assert.Equal(PlacementStatus.Cancelled, placement.Status);
+        Assert.Equal(VisitResult.Failed, placement.VisitResult);
+        Assert.Equal("No safe place for a cat", placement.VisitNote);
+    }
 }

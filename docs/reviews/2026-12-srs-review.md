@@ -3,7 +3,7 @@
 - Card: PA-17
 - Document reviewed: [docs/requirements/srs.md](../requirements/srs.md), version 1.0 (commit `aa5607c`)
 - Reviewers: Cemil, Okay, Göktuğ (another team in the course)
-- Review type: written review, sent back as a PDF report
+- Review type: written review, sent back as a PDF report ([original report](2026-12-srs-review-report.pdf))
 - Deadline given to the reviewers: 2026-12-16
 - Report received: 2026-12-15
 - Our team: Yonca, Sıla, Beyza
@@ -61,7 +61,7 @@ Decisions made on 2026-12-15. R-14 and R-19 wait for the next team meeting.
 | R-04 | Accepted in part | Correct, no contact data is returned today and the role tests are incomplete. | NFR-2 traceability updated. Returning contact data and the missing role tests go to a new code card. |
 | R-05 | Deferred | The client said "before the final decision". It is not clear if approval or finalizing is the final decision. | Open question for the next client session. Until then the manager cancels the placement. |
 | R-06 | Deferred | Not discussed with the client. | Open question for the next client session. |
-| R-07 | Accepted in part | Approval already fails when the animal is not Available (`Animal.MarkPending`), but this is not written in the SRS and has no concurrency test. | SR-16 states the rule. The concurrency test goes to a new code card. |
+| R-07 | Accepted | Approval already fails when the animal is not Available (`Animal.MarkPending`), and `Two_approvals_for_the_same_animal_at_the_same_time_only_one_succeeds` in `ApiTests/PlacementConcurrencyTests.cs` (PR #14) tests two approvals at the same time. The rule was not written in the SRS. | SR-16 states the rule. |
 | R-08 | Accepted | One result per placement keeps the flow simple, and a Failed visit cancels the placement anyway. Our INT-2 notes do not say that a Failed result cannot become Passed. | SR-20: one visit result per placement; it cannot be changed. |
 | R-09 | Accepted | The wording differs. | SR-19 says "the On Hold applications". The approved application stays Approved after finalizing. |
 | R-10 | Accepted | Not every change has a reason. | SR-15: reason required for reject, close and cancel; actor "System" for automatic changes. |
@@ -78,9 +78,8 @@ Decisions made on 2026-12-15. R-14 and R-19 wait for the next team meeting.
 
 ## Summary
 
-- 20 findings: 13 accepted, 2 accepted in part, 1 rejected, 4 deferred.
+- 20 findings: 14 accepted, 1 accepted in part, 1 rejected, 4 deferred.
 - The accepted changes are in SRS version 1.1 and recorded as CH-3 in the SRS change log.
 - R-05 and R-06 are listed as open questions for the next client session (SRS section 8).
-- New code card needed: contact data for staff and the manager and the missing role tests (R-04), and a test for two
-  approvals at the same time (R-07).
+- New code card needed only for R-04: contact data for staff and the manager and the missing role tests.
 - R-14 and R-19 are decided at the next team meeting. The result is added here.

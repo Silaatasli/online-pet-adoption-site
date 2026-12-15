@@ -34,7 +34,9 @@ public class PlacementTests
         Assert.Throws<InvalidOperationException>(() => Placement.Create(application));
     }
 
-        private static Animal Luna() => Animal.Create("Luna", "Cat", 2, "Female", "Healthy");
+    private static readonly DateOnly VisitDay = new(2026, 12, 16);
+
+    private static Animal Luna() => Animal.Create("Luna", "Cat", 2, "Female", "Healthy");
 
     private static Placement PendingPlacement()
     {
@@ -98,16 +100,15 @@ public class PlacementTests
         Assert.Equal(PlacementStatus.Finalized, first.Status);
     }
 
-        [Fact]
+    [Fact]
     public void Passed_home_visit_is_recorded_on_a_pending_placement()
     {
         var placement = PendingPlacement();
-        var visitDate = new DateOnly(2026, 12, 16);
 
-        placement.RecordVisit(visitDate, VisitResult.Passed, null);
+        placement.RecordVisit(VisitDay, VisitResult.Passed, null);
 
         Assert.Equal(VisitResult.Passed, placement.VisitResult);
-        Assert.Equal(visitDate, placement.VisitDate);
+        Assert.Equal(VisitDay, placement.VisitDate);
         Assert.Equal(PlacementStatus.Pending, placement.Status);
     }
 
@@ -117,7 +118,7 @@ public class PlacementTests
         var placement = PendingPlacement();
 
         Assert.Throws<ArgumentException>(
-            () => placement.RecordVisit(new DateOnly(2026, 12, 16), VisitResult.Failed, " "));
+            () => placement.RecordVisit(VisitDay, VisitResult.Failed, " "));
         Assert.Null(placement.VisitResult);
         Assert.Null(placement.VisitDate);
     }
@@ -129,7 +130,7 @@ public class PlacementTests
         placement.Cancel();
 
         Assert.Throws<InvalidOperationException>(
-            () => placement.RecordVisit(new DateOnly(2026, 12, 16), VisitResult.Passed, null));
+            () => placement.RecordVisit(VisitDay, VisitResult.Passed, null));
         Assert.Null(placement.VisitResult);
     }
 }

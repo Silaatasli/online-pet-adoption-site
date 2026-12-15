@@ -9,6 +9,8 @@
   - INT-2: second client interview, [docs/meetings/2026-12-12-client-interview-2.md](../meetings/2026-12-12-client-interview-2.md)
   - PROP: project proposal, [docs/proposal.md](../proposal.md)
 
+The full requirements catalogue is now kept in [srs.md](srs.md) (PA-14).
+
 The client is simulated (Asude plays the shelter manager). Items marked "to confirm" will be checked at the
 next client meeting on 2026-12-12 (PA-16).
 

@@ -37,8 +37,28 @@ public static class PlacementEndpoints
             if (placement is null)
                 return Results.Problem("Placement not found.", statusCode: StatusCodes.Status404NotFound);
 
-            return await Save(db, placement,
-                () => placement.RecordVisit(request.Date.Value, request.Result.Value, request.Note));
+            var animal = await db.Animals.SingleAsync(a => a.Id == placement.AnimalId);
+            var approved = await db.Applications.SingleAsync(a => a.Id == placement.ApplicationId);
+            var onHold = await db.Applications
+                .Where(a => a.AnimalId == placement.AnimalId && a.Status == ApplicationStatus.OnHold)
+                .ToListAsync();
+
+            return await Save(db, placement, () =>
+            {
+                placement.RecordVisit(request.Date.Value, request.Result.Value, request.Note);
+
+                // A failed visit cancels the placement, so the cancellation rules apply (SR-22, SR-25).
+                if (placement.Status != PlacementStatus.Cancelled)
+                    return;
+
+                approved.Close(AdoptionApplication.PlacementCancelledReason);
+                if (animal.Status != AnimalStatus.Pending)
+                    return;
+
+                animal.Release();
+                foreach (var application in onHold)
+                    application.ReturnToReview();
+            });
         });
 
         // SR-17, SR-18, SR-19: the animal is Adopted and the applications on hold are closed.

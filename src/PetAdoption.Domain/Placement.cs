@@ -68,6 +68,10 @@ public class Placement
         VisitDate = date;
         VisitResult = result;
         VisitNote = note?.Trim();
+
+        // CH-2: a failed visit means the home is not suitable, so the placement is cancelled (SR-22).
+        if (result == Domain.VisitResult.Failed)
+            Status = PlacementStatus.Cancelled;
     }
 
     private void RequirePending(string action)

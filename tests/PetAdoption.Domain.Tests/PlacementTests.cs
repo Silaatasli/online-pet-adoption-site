@@ -133,4 +133,15 @@ public class PlacementTests
             () => placement.RecordVisit(VisitDay, VisitResult.Passed, null));
         Assert.Null(placement.VisitResult);
     }
+
+    [Fact]
+    public void Placement_without_a_passed_home_visit_cannot_be_finalized()
+    {
+        var placement = PendingPlacement();
+        var luna = Luna();
+
+        Assert.Throws<InvalidOperationException>(() => placement.MarkFinalized(luna));
+        Assert.Equal(PlacementStatus.Pending, placement.Status);
+        Assert.NotEqual(AnimalStatus.Adopted, luna.Status);
+    }
 }

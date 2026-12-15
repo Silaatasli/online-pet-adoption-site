@@ -299,4 +299,17 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Null((await PlacementsFor(animalId)).Single().VisitResult);
     }
+
+    [Fact]
+    public async Task Placement_without_a_passed_home_visit_cannot_be_finalized()
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (_, placementId) = await AddPendingPlacement(animalId);
+
+        var response = await ClientAs("Manager").PostAsync($"/placements/{placementId}/finalize", null);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(PlacementStatus.Pending, (await PlacementsFor(animalId)).Single().Status);
+        Assert.Equal(AnimalStatus.Pending, await AnimalStatusOf(animalId));
+    }
 }

@@ -79,6 +79,10 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         return (application.Id, placement.Id);
     }
 
+    // Records a home visit on 2026-12-16 through the API (SR-20).
+    private Task<HttpResponseMessage> PostVisit(string? role, Guid placementId, string result, string? note = null) =>
+        ClientAs(role).PostAsJsonAsync($"/placements/{placementId}/visit", new { date = "2026-12-16", result, note });
+
     private async Task<AdoptionApplication> ApplicationOf(Guid id)
     {
         using var scope = _factory.Services.CreateScope();
@@ -260,8 +264,7 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         var animalId = await AddAnimal(AnimalStatus.Pending);
         var (_, placementId) = await AddPendingPlacement(animalId);
 
-        var response = await ClientAs(role).PostAsJsonAsync($"/placements/{placementId}/visit",
-            new { date = "2026-12-16", result = "Passed" });
+        var response = await PostVisit(role, placementId, "Passed");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         var placement = (await PlacementsFor(animalId)).Single();
@@ -276,8 +279,7 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         var animalId = await AddAnimal(AnimalStatus.Pending);
         var (_, placementId) = await AddPendingPlacement(animalId);
 
-        var response = await ClientAs("Staff").PostAsJsonAsync($"/placements/{placementId}/visit",
-            new { date = "2026-12-16", result = "Failed", note = "" });
+        var response = await PostVisit("Staff", placementId, "Failed", note: "");
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
         Assert.Null((await PlacementsFor(animalId)).Single().VisitResult);
@@ -292,8 +294,7 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         var animalId = await AddAnimal(AnimalStatus.Pending);
         var (_, placementId) = await AddPendingPlacement(animalId);
 
-        var response = await ClientAs(role).PostAsJsonAsync($"/placements/{placementId}/visit",
-            new { date = "2026-12-16", result = "Passed" });
+        var response = await PostVisit(role, placementId, "Passed");
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         Assert.Null((await PlacementsFor(animalId)).Single().VisitResult);

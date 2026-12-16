@@ -25,6 +25,34 @@ public class ApplicationHistoryTests
         Assert.Null(line.Reason);
     }
 
+    [Theory]
+    [InlineData("Staff")]
+    [InlineData("Manager")]
+    public void Starting_a_review_records_the_role_that_started_it(string actor)
+    {
+        var application = Submitted();
+
+        application.StartReview(actor);
+
+        var line = application.History[^1];
+        Assert.Equal(ApplicationStatus.Submitted, line.From);
+        Assert.Equal(ApplicationStatus.UnderReview, line.To);
+        Assert.Equal(actor, line.Actor);
+    }
+
+    [Theory]
+    [InlineData("Applicant")]
+    [InlineData("System")]
+    [InlineData("")]
+    public void Only_staff_or_the_manager_can_be_recorded_as_starting_a_review(string actor)
+    {
+        var application = Submitted();
+
+        Assert.Throws<ArgumentException>(() => application.StartReview(actor));
+        Assert.Equal(ApplicationStatus.Submitted, application.Status);
+        Assert.Single(application.History);
+    }
+
     [Fact]
     public void Rejection_is_recorded_with_the_manager_and_the_reason()
     {

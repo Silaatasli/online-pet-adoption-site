@@ -102,6 +102,9 @@ public class AdoptionApplication
         ChangeStatus(ApplicationStatus.UnderReview, Actors.Staff, null);
     }
 
+    // Staff or the manager start the review; the history records which one (SR-15).
+    public void StartReview(string actor) => StartReview();
+
     // The applicant may withdraw only before a decision (SR-10); the table decides when that is.
     public void Withdraw() => ChangeStatus(ApplicationStatus.Withdrawn, Actors.Applicant, null);
 

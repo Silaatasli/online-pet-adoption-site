@@ -30,6 +30,9 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 19 | PA-20 | A Failed home visit cancels the placement and the cancellation rules apply | Sıla | `251b249` | `5d53750` | `e842494` |
 | 20 | PA-20 | Only one home visit result per placement, and it cannot be changed (from the SRS review) | Sıla | `afdb8f8` | `d58ae5d` | `294ad75` |
 | 21 | PA-20 | The home visit note is at most 500 characters (from review) | Sıla | `a6d5a36` | `172947f` | `48848f9` |
+| 22 | PA-22 | The applicant sees a simple status label (On Hold shows as "In review") | Sıla | `97ed262` | `5004b2f` | `4223399` |
+| 23 | PA-22 | The applicant sees the status of their own application only, without contact data | Sıla | `ab71692` | `69e7373` | `2abb11e` |
+| 24 | PA-22 | The applicant pages are served and fit a phone screen | Sıla | `8745d59` | `c685c41` | `afb3ff2` |
 | 25 | PA-12 | Every application status change is recorded in the history with who, when and why | Beyza | `d1d868f` | `7958c44` | part of Green (see cycle 25) |
 | 26 | PA-12 | The history records whether staff or the manager started the review; no other actor can | Beyza | `969adad` | `c9e067c` | `6eff3d9` |
 | 27 | PA-12 | Staff and the manager see the application history in order; other roles cannot, and nobody can change it | Beyza | `ac06ea3` | `f26ef17` | not needed (see cycle 27) |

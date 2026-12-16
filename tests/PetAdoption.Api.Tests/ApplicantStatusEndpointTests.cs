@@ -17,6 +17,8 @@ public class ApplicantStatusEndpointTests : IClassFixture<PetAdoptionApiFactory>
         _factory = factory;
     }
 
+    private static Animal NewAnimal() => Animal.Create($"Luna-{Guid.NewGuid():N}", "Cat", 2, "Female", "Healthy");
+
     private static AdoptionApplication NewApplication(Guid animalId, string email) =>
         AdoptionApplication.Submit(animalId, AnimalStatus.Available, new ApplicantDetails(
             "Test Applicant", "555-0100", email, "1 Test Street", "Apartment", "None", "Had a cat before",
@@ -32,8 +34,6 @@ public class ApplicantStatusEndpointTests : IClassFixture<PetAdoptionApiFactory>
             db.Placements.Add(placement);
         await db.SaveChangesAsync();
     }
-
-    private static Animal NewAnimal() => Animal.Create($"Luna-{Guid.NewGuid():N}", "Cat", 2, "Female", "Healthy");
 
     [Fact]
     public async Task Applicant_sees_the_label_of_their_own_application_without_contact_data()

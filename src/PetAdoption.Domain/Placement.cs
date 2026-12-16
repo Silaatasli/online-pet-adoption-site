@@ -2,6 +2,8 @@ namespace PetAdoption.Domain;
 
 public class Placement
 {
+    public const int VisitNoteMaxLength = 500;
+
     public Guid Id { get; private set; }
     public Guid ApplicationId { get; private set; }
     public Guid AnimalId { get; private set; }

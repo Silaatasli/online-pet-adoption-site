@@ -175,4 +175,15 @@ public class PlacementTests
         Assert.Equal(VisitResult.Passed, placement.VisitResult);
         Assert.Equal(PlacementStatus.Pending, placement.Status);
     }
+
+    [Fact]
+    public void Home_visit_note_longer_than_the_limit_is_refused_and_nothing_is_recorded()
+    {
+        var placement = PendingPlacement();
+        var note = new string('x', Placement.VisitNoteMaxLength + 1);
+
+        Assert.Throws<ArgumentException>(() => placement.RecordVisit(VisitDay, VisitResult.Failed, note));
+        Assert.Null(placement.VisitResult);
+        Assert.Equal(PlacementStatus.Pending, placement.Status);
+    }
 }

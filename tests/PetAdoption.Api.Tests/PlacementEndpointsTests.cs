@@ -348,4 +348,19 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         Assert.Equal(VisitResult.Passed, placement.VisitResult);
         Assert.Equal(PlacementStatus.Pending, placement.Status);
     }
+
+    [Fact]
+    public async Task Home_visit_note_longer_than_the_limit_is_refused_and_not_saved()
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (_, placementId) = await AddPendingPlacement(animalId);
+
+        var response = await PostVisit("Staff", placementId, "Failed",
+            note: new string('x', Placement.VisitNoteMaxLength + 1));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var placement = (await PlacementsFor(animalId)).Single();
+        Assert.Null(placement.VisitResult);
+        Assert.Equal(PlacementStatus.Pending, placement.Status);
+    }
 }

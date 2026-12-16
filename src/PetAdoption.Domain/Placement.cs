@@ -68,16 +68,18 @@ public class Placement
         if (VisitResult is not null)
             throw new InvalidOperationException("A home visit is already recorded for this placement.");
 
-        if (result == Domain.VisitResult.Failed && string.IsNullOrWhiteSpace(note))
+        var trimmedNote = note?.Trim();
+        if (result == Domain.VisitResult.Failed && string.IsNullOrEmpty(trimmedNote))
             throw new ArgumentException("A note is required when the home visit failed.", nameof(note));
 
-        if (note?.Trim().Length > VisitNoteMaxLength)
+        // Same limit as the rejection reason, and the database column has the same length.
+        if (trimmedNote?.Length > VisitNoteMaxLength)
             throw new ArgumentException($"The visit note cannot be longer than {VisitNoteMaxLength} characters.",
                 nameof(note));
 
         VisitDate = date;
         VisitResult = result;
-        VisitNote = note?.Trim();
+        VisitNote = trimmedNote;
 
         // CH-2: a failed visit means the home is not suitable, so the placement is cancelled (SR-22).
         if (result == Domain.VisitResult.Failed)

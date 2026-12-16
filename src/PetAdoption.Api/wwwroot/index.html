@@ -33,13 +33,14 @@
                     const img = document.createElement("img");
                     img.src = animal.photoUrl;
                     img.alt = animal.name;
+                    img.onerror = () => img.remove();
                     card.appendChild(img);
                 }
                 const name = document.createElement("h2");
                 name.textContent = animal.name;
                 const details = document.createElement("p");
                 details.className = "muted";
-                details.textContent = `${animal.species}, ${animal.age} years old`;
+                details.textContent = `${animal.species}, ${animal.age} ${animal.age === 1 ? "year" : "years"} old`;
                 const apply = document.createElement("a");
                 apply.className = "button";
                 apply.textContent = "Apply";

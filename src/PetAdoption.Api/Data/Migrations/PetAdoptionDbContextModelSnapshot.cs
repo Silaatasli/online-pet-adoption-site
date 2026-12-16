@@ -136,6 +136,7 @@ namespace PetAdoption.Api.Data.Migrations
                         .HasColumnType("text");
 
                     b.Property<string>("VisitResult")
+                        .IsConcurrencyToken()
                         .HasMaxLength(20)
                         .HasColumnType("character varying(20)");
 

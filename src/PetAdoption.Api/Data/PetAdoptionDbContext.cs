@@ -63,7 +63,9 @@ public class PetAdoptionDbContext : DbContext
             // The status is also a concurrency token: when two requests change the same placement at the same moment,
             // the second update finds the status already changed and fails, so only one request succeeds.
             placement.Property(p => p.Status).HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
-            placement.Property(p => p.VisitResult).HasConversion<string>().HasMaxLength(20);
+            // The visit result is a concurrency token too: a Passed visit does not change the status, so without it two
+            // visits at the same moment could both save and the second would replace the first (found in review of PR #18).
+            placement.Property(p => p.VisitResult).HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
             placement.HasOne<Animal>().WithMany().HasForeignKey(p => p.AnimalId).OnDelete(DeleteBehavior.Restrict);
             placement.HasOne<AdoptionApplication>().WithOne().HasForeignKey<Placement>(p => p.ApplicationId)
                 .OnDelete(DeleteBehavior.Restrict);

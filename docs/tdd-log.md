@@ -36,6 +36,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 25 | PA-12 | Every application status change is recorded in the history with who, when and why | Beyza | `d1d868f` | `7958c44` | part of Green (see cycle 25) |
 | 26 | PA-12 | The history records whether staff or the manager started the review; no other actor can | Beyza | `969adad` | `c9e067c` | `6eff3d9` |
 | 27 | PA-12 | Staff and the manager see the application history in order; other roles cannot, and nobody can change it | Beyza | `ac06ea3` | `f26ef17` | not needed (see cycle 27) |
+| 28 | PA-33 | Two status changes for the same application at the same moment: only one is saved (defect D-7, from review) | Sıla | `e5bcbb2` | `592aa59` | not needed (see cycle 28) |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -1256,3 +1257,45 @@ Passed!  - Failed: 0, Passed: 96, Skipped: 0, Total: 96 - PetAdoption.Api.Tests.
 
 ### Refactor
 - Not needed. The endpoint has the same shape as the other read endpoints (role check, 404, response record).
+
+## Cycle 28: Two status changes for the same application at the same moment, only one is saved
+
+- Card: PA-33 (requirements SR-12, SR-15, NFR-3), defect D-7
+- Author: Sıla
+- Date: 2026-12-17
+- Test: `Reject_and_withdraw_for_the_same_application_at_the_same_time_only_one_is_saved` in
+  `tests/PetAdoption.Api.Tests/ApplicationConcurrencyTests.cs`
+- Source: review of PR #20 (PA-12). The application had no concurrency check, so a reject and a withdraw at the same
+  moment were both saved, and the history showed two conflicting lines. The same kind of defect was fixed for
+  placements in D-6. The test sends two rejects and three withdraws at the same moment, like the D-6 test.
+- No stub was needed: the test compiles against the existing API.
+
+### Red
+- Commit: [`e5bcbb2`](https://github.com/Silaatasli/online-pet-adoption-site/commit/e5bcbb2004f7a2ec3e387a13dcf6db541a80218b), tag `tdd-28-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49910760196
+- 4 of the 5 requests were saved in CI (5 of 5 locally). The test failed in 5 of 5 local runs.
+
+```
+Failed PetAdoption.Api.Tests.ApplicationConcurrencyTests.Reject_and_withdraw_for_the_same_application_at_the_same_time_only_one_is_saved
+  Assert.Single() Failure: The collection contained 4 matching items
+Failed!  - Failed: 1, Passed: 103, Skipped: 0, Total: 104 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`592aa59`](https://github.com/Silaatasli/online-pet-adoption-site/commit/592aa591bdc70f3ecaed88c38367bce91ce2cfe8), tag `tdd-28-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49911251997
+- The application status is a concurrency token. The second update finds the status already changed and fails, so
+  the API returns `409` and its history line is not saved. Migration `MakeApplicationStatusConcurrencyToken` changes
+  no table (the token is checked by EF Core). The test passed in 5 of 5 local runs.
+
+```
+Passed!  - Failed: 0, Passed: 77, Skipped: 0, Total: 77 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 104, Skipped: 0, Total: 104 - PetAdoption.Api.Tests.dll
+```
+
+Manual check on PostgreSQL (docker compose, existing data): both new migrations ran at start-up and the existing
+applications were kept. Two rejects and three withdraws for the same application at the same moment, 3 runs: each
+time one request got `200` and four got `409`, and the history had one decision line.
+
+### Refactor
+- Not needed. The fix is one line in the database mapping, with the same comment style as the other tokens.

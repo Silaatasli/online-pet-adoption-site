@@ -32,6 +32,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 21 | PA-20 | The home visit note is at most 500 characters (from review) | Sıla | `a6d5a36` | `172947f` | `48848f9` |
 | 25 | PA-12 | Every application status change is recorded in the history with who, when and why | Beyza | `d1d868f` | `7958c44` | part of Green (see cycle 25) |
 | 26 | PA-12 | The history records whether staff or the manager started the review; no other actor can | Beyza | `969adad` | `c9e067c` | `6eff3d9` |
+| 27 | PA-12 | Staff and the manager see the application history in order; other roles cannot, and nobody can change it | Beyza | `ac06ea3` | `f26ef17` | not needed (see cycle 27) |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -1199,3 +1200,56 @@ Passed!  - Failed: 0, Passed: 89, Skipped: 0, Total: 89 - PetAdoption.Api.Tests.
 Passed!  - Failed: 0, Passed: 70, Skipped: 0, Total: 70 - PetAdoption.Domain.Tests.dll
 Passed!  - Failed: 0, Passed: 89, Skipped: 0, Total: 89 - PetAdoption.Api.Tests.dll
 ```
+
+## Cycle 27: Staff and the manager see the application history
+
+- Card: PA-12 (requirements SR-15, NFR-3)
+- Author: Beyza
+- Date: 2026-12-16
+- Tests: `tests/PetAdoption.Api.Tests/ApplicationHistoryEndpointTests.cs`,
+  `Staff_and_the_manager_see_the_whole_history_in_order` (Staff, Manager),
+  `Applicants_and_volunteers_cannot_see_the_history` (no role, Applicant, Volunteer),
+  `History_cannot_be_changed_or_deleted_through_the_api`, `History_of_an_unknown_application_is_not_found`
+- Before this cycle the history was stored in its own table
+  ([`37106c1`](https://github.com/Silaatasli/online-pet-adoption-site/commit/37106c1bd451fc4f776a6d32a61b63e418c65bc6), migration `AddApplicationHistory`).
+  The first test also checks this: the review and the rejection are made through the API, then read back.
+- The Red commit added the response record `StatusChangeResponse` so the tests compile.
+  `History_of_an_unknown_application_is_not_found` passed from the start (no endpoint means 404); it is not part of
+  this cycle's evidence.
+- No CI run for Red and Green: PR #20 had a merge conflict with `main` at that time (PR #19 was merged), and GitHub
+  does not run pull request checks while there is a conflict. The outputs below are from a local run. The conflict
+  was solved in the next commit and CI passed again.
+
+### Red
+- Commit: [`ac06ea3`](https://github.com/Silaatasli/online-pet-adoption-site/commit/ac06ea34873f139a3c6559380bdd6fb14ef7e9cb), tag `tdd-27-red`
+- CI run: none (see above), local run
+- There was no history endpoint, so every request returned 404.
+
+```
+Failed PetAdoption.Api.Tests.ApplicationHistoryEndpointTests.History_cannot_be_changed_or_deleted_through_the_api
+  Expected: MethodNotAllowed
+  Actual:   NotFound
+Failed PetAdoption.Api.Tests.ApplicationHistoryEndpointTests.Applicants_and_volunteers_cannot_see_the_history(role: "Volunteer")
+  Expected: Forbidden
+  Actual:   NotFound
+(same failure for no role and Applicant)
+Failed PetAdoption.Api.Tests.ApplicationHistoryEndpointTests.Staff_and_the_manager_see_the_whole_history_in_order(role: "Staff")
+  Expected: OK
+  Actual:   NotFound
+(same failure for Manager)
+Failed!  - Failed: 6, Passed: 90, Skipped: 0, Total: 96 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`f26ef17`](https://github.com/Silaatasli/online-pet-adoption-site/commit/f26ef179fc5b8116b42bf99e64d6e318aa1f6b2a), tag `tdd-27-green`
+- CI run: none (see above), local run
+- `GET /applications/{id}/history` returns the history oldest first to staff and the manager, `403` to other roles
+  and `404` for an unknown application. There is no PUT or DELETE, so those return `405`.
+
+```
+Passed!  - Failed: 0, Passed: 70, Skipped: 0, Total: 70 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 96, Skipped: 0, Total: 96 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Not needed. The endpoint has the same shape as the other read endpoints (role check, 404, response record).

@@ -27,7 +27,7 @@ flowchart LR
         UC10(["Approve or reject application<br/>SR-13, SR-14, SR-16"])
         UC11(["Record home visit<br/>CH-2 · planned"])
         UC12(["Finalize or cancel placement<br/>SR-17, SR-18, SR-19"])
-        UC13(["View decision history<br/>SR-15 · PA-12, planned"])
+        UC13(["View decision history<br/>SR-15"])
         UC14(["View placement of an application<br/>SR-16"])
     end
 
@@ -43,6 +43,7 @@ flowchart LR
     Staff --- UC8
     Staff --- UC9
     Staff --- UC11
+    Staff --- UC13
     Staff --- UC14
     Manager --- UC1
     Manager --- UC2
@@ -55,7 +56,7 @@ flowchart LR
     Vet -. "health info entered by staff" .- UC2
 
     classDef planned stroke-dasharray: 5 5
-    class UC3,UC5,UC7,UC9,UC11,UC13 planned
+    class UC3,UC5,UC7,UC9,UC11 planned
 ```
 
 ## Notes

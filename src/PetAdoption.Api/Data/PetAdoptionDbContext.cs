@@ -54,6 +54,9 @@ public class PetAdoptionDbContext : DbContext
             });
             application.Navigation(a => a.Applicant).IsRequired();
             application.HasIndex(a => a.AnimalId);
+
+            // The history is not stored yet; its table comes later in PA-12.
+            application.Ignore(a => a.History);
         });
 
         modelBuilder.Entity<Placement>(placement =>

@@ -15,6 +15,11 @@ public class AdoptionApplication
     public string? RejectionReason { get; private set; }
     public string? ClosureReason { get; private set; }
 
+    private readonly List<StatusChange> _history = [];
+
+    // Every status change, oldest first (SR-15).
+    public IReadOnlyList<StatusChange> History => _history;
+
     public const string AnimalAdoptedReason = "Animal adopted";
     public const string PlacementCancelledReason = "Placement cancelled";
     public const int ClosureReasonMaxLength = 50;

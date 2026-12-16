@@ -21,6 +21,38 @@ public static class PlacementEndpoints
                 : Results.Ok(PlacementResponse.From(placement));
         });
 
+        // SR-20, CH-2: staff or the manager record the home visit; a note is required when it failed.
+        app.MapPost("/placements/{id:guid}/visit",
+            async (Guid id, RecordVisitRequest request, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsStaffOrManager(Roles.Of(http)))
+                return Results.Problem("Only staff and the manager can record a home visit.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            if (request.Date is null || request.Result is null)
+                return Results.Problem("The visit date and result are required.",
+                    statusCode: StatusCodes.Status400BadRequest);
+
+            var placement = await db.Placements.FirstOrDefaultAsync(p => p.Id == id);
+            if (placement is null)
+                return Results.Problem("Placement not found.", statusCode: StatusCodes.Status404NotFound);
+
+            var animal = await db.Animals.SingleAsync(a => a.Id == placement.AnimalId);
+            var approved = await db.Applications.SingleAsync(a => a.Id == placement.ApplicationId);
+            var onHold = await db.Applications
+                .Where(a => a.AnimalId == placement.AnimalId && a.Status == ApplicationStatus.OnHold)
+                .ToListAsync();
+
+            return await Save(db, placement, () =>
+            {
+                placement.RecordVisit(request.Date.Value, request.Result.Value, request.Note);
+
+                // A failed visit cancels the placement, so the cancellation rules apply (SR-22).
+                if (placement.Status == PlacementStatus.Cancelled)
+                    ApplyCancellation(animal, approved, onHold);
+            });
+        });
+
         // SR-17, SR-18, SR-19: the animal is Adopted and the applications on hold are closed.
         app.MapPost("/placements/{id:guid}/finalize", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
         {
@@ -66,17 +98,24 @@ public static class PlacementEndpoints
             return await Save(db, placement, () =>
             {
                 placement.Cancel();
-                approved.Close(AdoptionApplication.PlacementCancelledReason);
-
-                // If another placement was already finalized, the animal stays Adopted and nobody is waiting.
-                if (animal.Status != AnimalStatus.Pending)
-                    return;
-
-                animal.Release();
-                foreach (var application in onHold)
-                    application.ReturnToReview();
+                ApplyCancellation(animal, approved, onHold);
             });
         });
+    }
+
+    // SR-25 and client interview 2, Q1: after a cancelled placement the approved application is closed, the animal is
+    // Available again and the applications on hold are reviewed again.
+    private static void ApplyCancellation(Animal animal, AdoptionApplication approved, List<AdoptionApplication> onHold)
+    {
+        approved.Close(AdoptionApplication.PlacementCancelledReason);
+
+        // If another placement was already finalized, the animal stays Adopted and nobody is waiting.
+        if (animal.Status != AnimalStatus.Pending)
+            return;
+
+        animal.Release();
+        foreach (var application in onHold)
+            application.ReturnToReview();
     }
 
     // A change the rules do not allow is a conflict with the current state. Two more conflicts are only seen when
@@ -87,6 +126,10 @@ public static class PlacementEndpoints
         try
         {
             change();
+        }
+        catch (ArgumentException ex)
+        {
+            return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
         }
         catch (InvalidOperationException ex)
         {

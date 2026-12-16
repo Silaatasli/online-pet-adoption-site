@@ -61,8 +61,10 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         return application.Id;
     }
 
-    // An approved application with its Pending placement, as the approve endpoint leaves them.
-    private async Task<(Guid ApplicationId, Guid PlacementId)> AddPendingPlacement(Guid animalId)
+    // An approved application with its Pending placement, as the approve endpoint leaves them. With passedVisit,
+    // the placement also has a Passed home visit, so the manager can finalize it (CH-2, SR-21).
+    private async Task<(Guid ApplicationId, Guid PlacementId)> AddPendingPlacement(Guid animalId,
+        bool passedVisit = false)
     {
         var application = AdoptionApplication.Submit(animalId, AnimalStatus.Available, new ApplicantDetails(
             "Test Applicant", "555-0100", $"{Guid.NewGuid():N}@example.com", "1 Test Street", "Apartment", "None",
@@ -70,6 +72,8 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         application.StartReview();
         application.Approve();
         var placement = Placement.Create(application);
+        if (passedVisit)
+            placement.RecordVisit(new DateOnly(2026, 12, 16), VisitResult.Passed, null);
 
         using var scope = _factory.Services.CreateScope();
         var db = NewDb(scope);
@@ -78,6 +82,10 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         await db.SaveChangesAsync();
         return (application.Id, placement.Id);
     }
+
+    // Records a home visit on 2026-12-16 through the API (SR-20).
+    private Task<HttpResponseMessage> PostVisit(string? role, Guid placementId, string result, string? note = null) =>
+        ClientAs(role).PostAsJsonAsync($"/placements/{placementId}/visit", new { date = "2026-12-16", result, note });
 
     private async Task<AdoptionApplication> ApplicationOf(Guid id)
     {
@@ -135,7 +143,7 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
     public async Task Manager_finalizes_a_placement_the_animal_is_adopted_and_the_others_are_closed()
     {
         var animalId = await AddAnimal(AnimalStatus.Pending);
-        var (_, placementId) = await AddPendingPlacement(animalId);
+        var (_, placementId) = await AddPendingPlacement(animalId, passedVisit: true);
         var onHold = await AddApplication(animalId, ApplicationStatus.OnHold);
 
         var response = await ClientAs("Manager").PostAsync($"/placements/{placementId}/finalize", null);
@@ -154,8 +162,8 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
     {
         // Two Pending placements for one animal can only come from two approvals at the same moment.
         var animalId = await AddAnimal(AnimalStatus.Pending);
-        var (_, first) = await AddPendingPlacement(animalId);
-        var (_, second) = await AddPendingPlacement(animalId);
+        var (_, first) = await AddPendingPlacement(animalId, passedVisit: true);
+        var (_, second) = await AddPendingPlacement(animalId, passedVisit: true);
 
         var firstResponse = await ClientAs("Manager").PostAsync($"/placements/{first}/finalize", null);
         var secondResponse = await ClientAs("Manager").PostAsync($"/placements/{second}/finalize", null);
@@ -189,7 +197,7 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
     public async Task Cancelled_placement_cannot_be_finalized()
     {
         var animalId = await AddAnimal(AnimalStatus.Pending);
-        var (_, placementId) = await AddPendingPlacement(animalId);
+        var (_, placementId) = await AddPendingPlacement(animalId, passedVisit: true);
         await ClientAs("Manager").PostAsync($"/placements/{placementId}/cancel", null);
 
         var response = await ClientAs("Manager").PostAsync($"/placements/{placementId}/finalize", null);
@@ -250,5 +258,109 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         }
 
         await Assert.ThrowsAsync<DbUpdateException>(() => db.SaveChangesAsync());
+    }
+
+        [Theory]
+    [InlineData("Staff")]
+    [InlineData("Manager")]
+    public async Task Staff_and_the_manager_record_a_passed_home_visit(string role)
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (_, placementId) = await AddPendingPlacement(animalId);
+
+        var response = await PostVisit(role, placementId, "Passed");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var placement = (await PlacementsFor(animalId)).Single();
+        Assert.Equal(VisitResult.Passed, placement.VisitResult);
+        Assert.Equal(new DateOnly(2026, 12, 16), placement.VisitDate);
+        Assert.Equal(PlacementStatus.Pending, placement.Status);
+    }
+
+    [Fact]
+    public async Task Failed_home_visit_without_a_note_is_refused_and_not_saved()
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (_, placementId) = await AddPendingPlacement(animalId);
+
+        var response = await PostVisit("Staff", placementId, "Failed", note: "");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Null((await PlacementsFor(animalId)).Single().VisitResult);
+    }
+
+    [Theory]
+    [InlineData("Volunteer")]
+    [InlineData("Applicant")]
+    [InlineData(null)]
+    public async Task Volunteers_and_applicants_cannot_record_a_home_visit(string? role)
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (_, placementId) = await AddPendingPlacement(animalId);
+
+        var response = await PostVisit(role, placementId, "Passed");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Null((await PlacementsFor(animalId)).Single().VisitResult);
+    }
+
+    [Fact]
+    public async Task Placement_without_a_passed_home_visit_cannot_be_finalized()
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (_, placementId) = await AddPendingPlacement(animalId);
+
+        var response = await ClientAs("Manager").PostAsync($"/placements/{placementId}/finalize", null);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(PlacementStatus.Pending, (await PlacementsFor(animalId)).Single().Status);
+        Assert.Equal(AnimalStatus.Pending, await AnimalStatusOf(animalId));
+    }
+
+    [Fact]
+    public async Task Failed_home_visit_cancels_the_placement_and_the_animal_and_applications_go_back()
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (approved, placementId) = await AddPendingPlacement(animalId);
+        var onHold = await AddApplication(animalId, ApplicationStatus.OnHold);
+
+        var response = await PostVisit("Staff", placementId, "Failed", note: "No safe place for a cat");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(PlacementStatus.Cancelled, (await PlacementsFor(animalId)).Single().Status);
+        Assert.Equal(AnimalStatus.Available, await AnimalStatusOf(animalId));
+        var approvedApplication = await ApplicationOf(approved);
+        Assert.Equal(ApplicationStatus.Closed, approvedApplication.Status);
+        Assert.Equal(AdoptionApplication.PlacementCancelledReason, approvedApplication.ClosureReason);
+        Assert.Equal(ApplicationStatus.UnderReview, (await ApplicationOf(onHold)).Status);
+    }
+
+    [Fact]
+    public async Task Second_home_visit_is_refused_and_the_first_result_stays()
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (_, placementId) = await AddPendingPlacement(animalId, passedVisit: true);
+
+        var response = await PostVisit("Staff", placementId, "Failed", note: "Changed my mind");
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        var placement = (await PlacementsFor(animalId)).Single();
+        Assert.Equal(VisitResult.Passed, placement.VisitResult);
+        Assert.Equal(PlacementStatus.Pending, placement.Status);
+    }
+
+    [Fact]
+    public async Task Home_visit_note_longer_than_the_limit_is_refused_and_not_saved()
+    {
+        var animalId = await AddAnimal(AnimalStatus.Pending);
+        var (_, placementId) = await AddPendingPlacement(animalId);
+
+        var response = await PostVisit("Staff", placementId, "Failed",
+            note: new string('x', Placement.VisitNoteMaxLength + 1));
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        var placement = (await PlacementsFor(animalId)).Single();
+        Assert.Null(placement.VisitResult);
+        Assert.Equal(PlacementStatus.Pending, placement.Status);
     }
 }

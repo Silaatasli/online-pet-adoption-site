@@ -57,7 +57,8 @@ A request without the header, or with an unknown role, is treated as an applican
 | `POST` | `/applications/{id}/approve` | Manager | Under Review only. Creates a Pending placement, sets the animal to `Pending` and puts the other open applications for that animal On Hold. `409` if the status does not allow it or the animal is not `Available` |
 | `POST` | `/applications/{id}/reject` | Manager | Body: `{ "reason": "..." }`, required, at most 500 characters (`400` otherwise). From Under Review or On Hold; `409` otherwise |
 | `GET` | `/applications/{id}/placement` | Staff, Manager | The placement created when the application was approved; `404` if there is none |
-| `POST` | `/placements/{id}/finalize` | Manager | Pending only. The animal becomes `Adopted` and applications On Hold are Closed ("Animal adopted"). `409` if the animal already has a finalized placement or another request changed the placement first |
+| `POST` | `/placements/{id}/visit` | Staff, Manager | Pending only. Records the home visit: `date`, `result` (`Passed` or `Failed`) and `note` (at most 500 characters). A `Failed` visit cancels the placement, with the same effects as cancel. `400` if the date or result is missing, or the result is `Failed` without a note; `409` if the placement is not Pending or already has a visit result (one result per placement, it cannot be changed) |
+| `POST` | `/placements/{id}/finalize` | Manager | Pending only, after a `Passed` home visit (CH-2). The animal becomes `Adopted` and applications On Hold are Closed ("Animal adopted"). `409` if there is no Passed visit, the animal already has a finalized placement or another request changed the placement first |
 | `POST` | `/placements/{id}/cancel` | Manager | Pending only. The animal is `Available` again, the approved application is Closed ("Placement cancelled") and applications On Hold go back to Under Review |
 
 Database migrations: `dotnet tool restore`, then

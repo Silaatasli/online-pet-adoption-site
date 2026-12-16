@@ -24,6 +24,12 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 13 | PA-9 | A placement is created only for an Approved application and starts as Pending | Sıla | `9f63c38` | `b28e293` | `b6e5051` |
 | 14 | PA-9 | A Pending placement can be finalized or cancelled, nothing else; finalizing makes the animal Adopted | Sıla | `9d71b34` | `390125d` | `a237dec` |
 | 15 | PA-9 | Luna rule: a second placement cannot be finalized for an animal that is already Adopted | Sıla | `3536541` | `3f5c2eb` | `0fc99ff` |
+| 16 | PA-20 | A home visit is recorded only on a Pending placement; a Failed visit needs a note | Sıla | `6d5fd35` | `4ff833d` | `817d248` |
+| 17 | PA-20 | Staff and the manager record a home visit through the API; other roles are refused | Sıla | `f04692f` | `dc5efe3` | `634b7c5` |
+| 18 | PA-20 | CH-2: a placement is finalized only after a Passed home visit (changes the PA-9 rule) | Sıla | `31d8a43` | `194e64f` | `6780ec8` |
+| 19 | PA-20 | A Failed home visit cancels the placement and the cancellation rules apply | Sıla | `251b249` | `5d53750` | `e842494` |
+| 20 | PA-20 | Only one home visit result per placement, and it cannot be changed (from the SRS review) | Sıla | `afdb8f8` | `d58ae5d` | `294ad75` |
+| 21 | PA-20 | The home visit note is at most 500 characters (from review) | Sıla | `a6d5a36` | `172947f` | `48848f9` |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -680,3 +686,288 @@ Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Api.Tests.
 - CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49382147380
 - Named the rule in a comment (SR-18, CR-3) and fixed the indentation of the test. No behaviour change; all tests
   still pass.
+
+## Cycle 16: A home visit is recorded only on a Pending placement
+
+- Card: PA-20 (requirement SR-20; requirement change CH-2)
+- Author: Sıla
+- Date: 2026-12-15
+- Tests: `tests/PetAdoption.Domain.Tests/PlacementTests.cs`, `Passed_home_visit_is_recorded_on_a_pending_placement`,
+  `Failed_home_visit_without_a_note_is_refused_and_nothing_is_recorded`,
+  `Home_visit_cannot_be_recorded_for_a_placement_that_is_not_pending`
+- A missing note is wrong input, so it throws `ArgumentException` (`400` in the API, as for a rejection without a
+  reason). A visit on a placement that is not Pending throws `InvalidOperationException` (`409`).
+- The Red commit added the `VisitResult` enum, the visit properties and an empty `RecordVisit` so the tests compile.
+
+### Red
+- Commit: [`6d5fd35`](https://github.com/Silaatasli/online-pet-adoption-site/commit/6d5fd357bb18403ed371e2d4f82bb927b0a9f483), tag `tdd-16-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49536392355
+- The empty method saved nothing and refused nothing.
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Passed_home_visit_is_recorded_on_a_pending_placement
+Failed PetAdoption.Domain.Tests.PlacementTests.Home_visit_cannot_be_recorded_for_a_placement_that_is_not_pending
+  Assert.Throws() Failure: No exception was thrown
+Failed PetAdoption.Domain.Tests.PlacementTests.Failed_home_visit_without_a_note_is_refused_and_nothing_is_recorded
+  Assert.Throws() Failure: No exception was thrown
+Failed!  - Failed: 3, Passed: 55, Skipped: 0, Total: 58 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 78, Skipped: 0, Total: 78 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`4ff833d`](https://github.com/Silaatasli/online-pet-adoption-site/commit/4ff833db5a4554d57966739b4ef9e8a5676f39ed), tag `tdd-16-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49536680107
+- `RecordVisit` checks that the placement is Pending, requires a note for a Failed visit and then saves the date,
+  result and note.
+
+```
+Passed!  - Failed: 0, Passed: 58, Skipped: 0, Total: 58 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 78, Skipped: 0, Total: 78 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`817d248`](https://github.com/Silaatasli/online-pet-adoption-site/commit/817d248cf020626e525796847d1899a7f2103735), tag `tdd-16-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49536872625
+- Fixed the indentation and moved the visit date used by the tests into one `VisitDay` field. No behaviour change.
+
+## Cycle 17: Staff and the manager record a home visit through the API
+
+- Card: PA-20 (requirement SR-20)
+- Author: Sıla
+- Date: 2026-12-15
+- Tests: `tests/PetAdoption.Api.Tests/PlacementEndpointsTests.cs`, `Staff_and_the_manager_record_a_passed_home_visit`
+  (Staff, Manager), `Failed_home_visit_without_a_note_is_refused_and_not_saved`,
+  `Volunteers_and_applicants_cannot_record_a_home_visit` (Volunteer, Applicant, no role)
+- The order changed from the first plan: the endpoint comes before the finalize rule, so the PA-9 API tests can record
+  a visit before they finalize (cycle 18).
+
+### Red
+- Commit: [`f04692f`](https://github.com/Silaatasli/online-pet-adoption-site/commit/f04692fd1db7136333a61873145a098cedfbd84e), tag `tdd-17-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49537315468
+- The endpoint did not exist yet, so every request got `404`.
+
+```
+Failed PetAdoption.Api.Tests.PlacementEndpointsTests.Failed_home_visit_without_a_note_is_refused_and_not_saved
+  Expected: BadRequest
+  Actual:   NotFound
+Failed PetAdoption.Api.Tests.PlacementEndpointsTests.Volunteers_and_applicants_cannot_record_a_home_visit(role: "Volunteer")
+  Expected: Forbidden
+  Actual:   NotFound
+Failed PetAdoption.Api.Tests.PlacementEndpointsTests.Staff_and_the_manager_record_a_passed_home_visit(role: "Staff")
+(6 failed in total)
+Passed!  - Failed: 0, Passed: 58, Skipped: 0, Total: 58 - PetAdoption.Domain.Tests.dll
+Failed!  - Failed: 6, Passed: 78, Skipped: 0, Total: 84 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`dc5efe3`](https://github.com/Silaatasli/online-pet-adoption-site/commit/dc5efe36d47eef992a917c05cba05803eedd8b46), tag `tdd-17-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49538601469
+- New endpoint `POST /placements/{id}/visit` (staff and the manager), `400` for a missing date, result or note,
+  visit fields in `PlacementResponse`, the result stored as text, and migration `AddHomeVisit` (three new columns in
+  `Placements`).
+
+```
+Passed!  - Failed: 0, Passed: 58, Skipped: 0, Total: 58 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 84, Skipped: 0, Total: 84 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`634b7c5`](https://github.com/Silaatasli/online-pet-adoption-site/commit/634b7c5b2acec0ddb4865eff307c4748c34e838f), tag `tdd-17-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49538800469
+- The three tests share a `PostVisit` helper, and the endpoint is documented in the README. No behaviour change.
+
+## Cycle 18: CH-2: a placement is finalized only after a Passed home visit
+
+- Card: PA-20 (requirements SR-17, SR-21; requirement change CH-2)
+- Author: Sıla
+- Date: 2026-12-15
+- Tests: `Placement_without_a_passed_home_visit_cannot_be_finalized` in
+  `tests/PetAdoption.Domain.Tests/PlacementTests.cs` and in `tests/PetAdoption.Api.Tests/PlacementEndpointsTests.cs`
+- **This cycle changes a rule that was already implemented in PA-9.** Old rule (cycle 14): the manager can finalize any
+  Pending placement. New rule (CH-2, client interview 2, Q2): only after a Passed home visit. See the change log in
+  `docs/requirements/srs.md`.
+
+### Red
+- Commit: [`31d8a43`](https://github.com/Silaatasli/online-pet-adoption-site/commit/31d8a436011d4fa1f40dc05f3d6851d7c5093e68), tag `tdd-18-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49539402876
+- With the old rule, a placement without a visit was finalized.
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Placement_without_a_passed_home_visit_cannot_be_finalized
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.InvalidOperationException)
+Failed PetAdoption.Api.Tests.PlacementEndpointsTests.Placement_without_a_passed_home_visit_cannot_be_finalized
+  Expected: Conflict
+  Actual:   OK
+Failed!  - Failed: 1, Passed: 58, Skipped: 0, Total: 59 - PetAdoption.Domain.Tests.dll
+Failed!  - Failed: 1, Passed: 84, Skipped: 0, Total: 85 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`194e64f`](https://github.com/Silaatasli/online-pet-adoption-site/commit/194e64ffde219a52327649ba52e760ca8afa5652), tag `tdd-18-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49539744854
+- `MarkFinalized` refuses a placement without a Passed visit.
+- Regression: with the new rule in place, six PA-9 tests that tested the old rule failed (local run before they were
+  updated):
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Second_placement_cannot_be_finalized_for_an_animal_that_is_already_adopted
+Failed PetAdoption.Domain.Tests.PlacementTests.Finalized_placement_cannot_be_cancelled
+Failed PetAdoption.Domain.Tests.PlacementTests.Pending_placement_can_be_finalized_and_the_animal_becomes_adopted
+Failed!  - Failed: 3, Passed: 56, Skipped: 0, Total: 59 - PetAdoption.Domain.Tests.dll
+Failed PetAdoption.Api.Tests.PlacementEndpointsTests.Luna_a_second_placement_cannot_be_finalized_for_the_same_animal
+Failed PetAdoption.Api.Tests.PlacementConcurrencyTests.Two_finalize_requests_at_the_same_time_leave_one_finalized_placement
+Failed PetAdoption.Api.Tests.PlacementEndpointsTests.Manager_finalizes_a_placement_the_animal_is_adopted_and_the_others_are_closed
+Failed!  - Failed: 3, Passed: 82, Skipped: 0, Total: 85 - PetAdoption.Api.Tests.dll
+```
+
+- These tests now record a Passed visit before they finalize. Two more tests did not fail but would have passed for
+  the wrong reason, so they were updated too: in
+  `Two_requests_for_the_same_placement_at_the_same_time_only_one_succeeds` only the cancel request could still
+  succeed, and `Cancelled_placement_cannot_be_finalized` would be refused for the missing visit. In the Luna tests
+  both placements have a Passed visit, so the second one is refused by the Luna rule and not by the missing visit.
+
+```
+Passed!  - Failed: 0, Passed: 59, Skipped: 0, Total: 59 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 85, Skipped: 0, Total: 85 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`6780ec8`](https://github.com/Silaatasli/online-pet-adoption-site/commit/6780ec895b1e9996425bc05677b67cce782b377a), tag `tdd-18-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49539861980
+- The concurrency tests share a `VisitedPlacement` helper, and the README row for finalize names the new rule. No
+  behaviour change.
+
+## Cycle 19: A Failed home visit cancels the placement
+
+- Card: PA-20 (requirements SR-22, SR-25; client interview 2, Q1 and Q2)
+- Author: Sıla
+- Date: 2026-12-15
+- Tests: `Failed_home_visit_with_a_note_cancels_the_placement` in `tests/PetAdoption.Domain.Tests/PlacementTests.cs`,
+  `Failed_home_visit_cancels_the_placement_and_the_animal_and_applications_go_back` in
+  `tests/PetAdoption.Api.Tests/PlacementEndpointsTests.cs`
+
+### Red
+- Commit: [`251b249`](https://github.com/Silaatasli/online-pet-adoption-site/commit/251b249741232d3fbdaa2848e59d241cb0b9cee2), tag `tdd-19-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49540010200
+- A Failed visit was saved, but the placement stayed Pending.
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Failed_home_visit_with_a_note_cancels_the_placement
+  Expected: Cancelled
+  Actual:   Pending
+Failed PetAdoption.Api.Tests.PlacementEndpointsTests.Failed_home_visit_cancels_the_placement_and_the_animal_and_applications_go_back
+  Expected: Cancelled
+  Actual:   Pending
+Failed!  - Failed: 1, Passed: 59, Skipped: 0, Total: 60 - PetAdoption.Domain.Tests.dll
+Failed!  - Failed: 1, Passed: 85, Skipped: 0, Total: 86 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`5d53750`](https://github.com/Silaatasli/online-pet-adoption-site/commit/5d53750ca8d809e7d9530dfc4ef31203ea4829c9), tag `tdd-19-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49540121589
+- A Failed visit sets the placement to Cancelled. The visit endpoint then closes the approved application ("Placement
+  cancelled"), sets the animal back to Available and moves the applications on hold back to Under Review, as the
+  cancel endpoint does.
+
+```
+Passed!  - Failed: 0, Passed: 60, Skipped: 0, Total: 60 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 86, Skipped: 0, Total: 86 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`e842494`](https://github.com/Silaatasli/online-pet-adoption-site/commit/e84249432d26135a8063f4eece8a3384942fcec2), tag `tdd-19-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49540232677
+- The cancellation rules were written twice (cancel and visit endpoints); they moved into one `ApplyCancellation`
+  method (SR-25). README updated. No behaviour change.
+
+## Cycle 20: Only one home visit result per placement
+
+- Card: PA-20 (requirement SR-20, version 1.1)
+- Author: Sıla
+- Date: 2026-12-15
+- Tests: `Second_home_visit_cannot_be_recorded_and_the_first_result_stays` in
+  `tests/PetAdoption.Domain.Tests/PlacementTests.cs`, `Second_home_visit_is_refused_and_the_first_result_stays` in
+  `tests/PetAdoption.Api.Tests/PlacementEndpointsTests.cs`
+- Source: the independent SRS review (PA-17, finding R-08) asked whether a visit result can be recorded twice or
+  changed. The team decided: one result per placement, and it cannot be changed (SRS 1.1, SR-20). Before this cycle a
+  second visit replaced the first one.
+
+### Red
+- Commit: [`afdb8f8`](https://github.com/Silaatasli/online-pet-adoption-site/commit/afdb8f8f17e21fb95eaa1455c3e5cfe5b2432429), tag `tdd-20-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49542886329
+- A second visit after a Passed visit was accepted.
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Second_home_visit_cannot_be_recorded_and_the_first_result_stays
+  Expected: typeof(System.InvalidOperationException)
+Failed PetAdoption.Api.Tests.PlacementEndpointsTests.Second_home_visit_is_refused_and_the_first_result_stays
+  Expected: Conflict
+  Actual:   OK
+Failed!  - Failed: 1, Passed: 60, Skipped: 0, Total: 61 - PetAdoption.Domain.Tests.dll
+Failed!  - Failed: 1, Passed: 86, Skipped: 0, Total: 87 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`d58ae5d`](https://github.com/Silaatasli/online-pet-adoption-site/commit/d58ae5dc4d73d8e3e4047583995a7c75c35c6406), tag `tdd-20-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49542964196
+- `RecordVisit` throws `InvalidOperationException` when a visit result is already recorded, so the API returns `409`.
+
+```
+Passed!  - Failed: 0, Passed: 61, Skipped: 0, Total: 61 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 87, Skipped: 0, Total: 87 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`294ad75`](https://github.com/Silaatasli/online-pet-adoption-site/commit/294ad756daa3f31986ffe90b30c8e13de9be248f), tag `tdd-20-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49543103297
+- The README row for the visit endpoint names the rule. The code change was already small and in one place, so there
+  was nothing else to clean up. No behaviour change.
+
+## Cycle 21: The home visit note is at most 500 characters
+
+- Card: PA-20 (requirement SR-20)
+- Author: Sıla
+- Date: 2026-12-16
+- Tests: `Home_visit_note_longer_than_the_limit_is_refused_and_nothing_is_recorded` in
+  `tests/PetAdoption.Domain.Tests/PlacementTests.cs`, `Home_visit_note_longer_than_the_limit_is_refused_and_not_saved`
+  in `tests/PetAdoption.Api.Tests/PlacementEndpointsTests.cs`
+- Source: review of PR #18 (Beyza) asked for the same limit as the rejection reason (cycle 12).
+- The Red commit added the constant `Placement.VisitNoteMaxLength = 500` so the tests compile.
+
+### Red
+- Commit: [`a6d5a36`](https://github.com/Silaatasli/online-pet-adoption-site/commit/a6d5a36e6f898fd28a78c039c255e55724e55bbc), tag `tdd-21-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49876093891
+- A note of 501 characters was saved.
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Home_visit_note_longer_than_the_limit_is_refused_and_nothing_is_recorded
+  Expected: typeof(System.ArgumentException)
+Failed PetAdoption.Api.Tests.PlacementEndpointsTests.Home_visit_note_longer_than_the_limit_is_refused_and_not_saved
+  Expected: BadRequest
+  Actual:   OK
+Failed!  - Failed: 1, Passed: 61, Skipped: 0, Total: 62 - PetAdoption.Domain.Tests.dll
+Failed!  - Failed: 1, Passed: 88, Skipped: 0, Total: 89 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`172947f`](https://github.com/Silaatasli/online-pet-adoption-site/commit/172947f5d44a20912c2a5aeb812090f42fd7db4f), tag `tdd-21-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49876387206
+- `RecordVisit` refuses a note longer than 500 characters (`400` in the API). The database column has the same limit
+  (migration `LimitVisitNoteLength`).
+
+```
+Passed!  - Failed: 0, Passed: 62, Skipped: 0, Total: 62 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 89, Skipped: 0, Total: 89 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`48848f9`](https://github.com/Silaatasli/online-pet-adoption-site/commit/48848f9aecb1f7600a6cf14f05fc6f3db1fbd308), tag `tdd-21-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49876722613
+- The note is trimmed once, and the README names the limit. No behaviour change.
+
+The same review also found a defect: two home visits for the same placement at the same moment could both be saved.
+It was fixed in this pull request with a failing test first
+([`525a023`](https://github.com/Silaatasli/online-pet-adoption-site/commit/525a0233b36653bf54412cf1341032aeacb1eae4), CI run https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49875359841 failed) and then
+the fix ([`eb72ea5`](https://github.com/Silaatasli/online-pet-adoption-site/commit/eb72ea5c2013611de49cdb91cec0277b694f1944), the visit result is a concurrency token).
+It goes into the defect log (PA-28).

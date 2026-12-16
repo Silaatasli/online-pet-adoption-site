@@ -29,6 +29,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 18 | PA-20 | CH-2: a placement is finalized only after a Passed home visit (changes the PA-9 rule) | Sıla | `31d8a43` | `194e64f` | `6780ec8` |
 | 19 | PA-20 | A Failed home visit cancels the placement and the cancellation rules apply | Sıla | `251b249` | `5d53750` | `e842494` |
 | 20 | PA-20 | Only one home visit result per placement, and it cannot be changed (from the SRS review) | Sıla | `afdb8f8` | `d58ae5d` | `294ad75` |
+| 21 | PA-20 | The home visit note is at most 500 characters (from review) | Sıla | `a6d5a36` | `172947f` | `48848f9` |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -922,3 +923,51 @@ Passed!  - Failed: 0, Passed: 87, Skipped: 0, Total: 87 - PetAdoption.Api.Tests.
 - CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49543103297
 - The README row for the visit endpoint names the rule. The code change was already small and in one place, so there
   was nothing else to clean up. No behaviour change.
+
+## Cycle 21: The home visit note is at most 500 characters
+
+- Card: PA-20 (requirement SR-20)
+- Author: Sıla
+- Date: 2026-12-16
+- Tests: `Home_visit_note_longer_than_the_limit_is_refused_and_nothing_is_recorded` in
+  `tests/PetAdoption.Domain.Tests/PlacementTests.cs`, `Home_visit_note_longer_than_the_limit_is_refused_and_not_saved`
+  in `tests/PetAdoption.Api.Tests/PlacementEndpointsTests.cs`
+- Source: review of PR #18 (Beyza) asked for the same limit as the rejection reason (cycle 12).
+- The Red commit added the constant `Placement.VisitNoteMaxLength = 500` so the tests compile.
+
+### Red
+- Commit: [`a6d5a36`](https://github.com/Silaatasli/online-pet-adoption-site/commit/a6d5a36e6f898fd28a78c039c255e55724e55bbc), tag `tdd-21-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49876093891
+- A note of 501 characters was saved.
+
+```
+Failed PetAdoption.Domain.Tests.PlacementTests.Home_visit_note_longer_than_the_limit_is_refused_and_nothing_is_recorded
+  Expected: typeof(System.ArgumentException)
+Failed PetAdoption.Api.Tests.PlacementEndpointsTests.Home_visit_note_longer_than_the_limit_is_refused_and_not_saved
+  Expected: BadRequest
+  Actual:   OK
+Failed!  - Failed: 1, Passed: 61, Skipped: 0, Total: 62 - PetAdoption.Domain.Tests.dll
+Failed!  - Failed: 1, Passed: 88, Skipped: 0, Total: 89 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`172947f`](https://github.com/Silaatasli/online-pet-adoption-site/commit/172947f5d44a20912c2a5aeb812090f42fd7db4f), tag `tdd-21-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49876387206
+- `RecordVisit` refuses a note longer than 500 characters (`400` in the API). The database column has the same limit
+  (migration `LimitVisitNoteLength`).
+
+```
+Passed!  - Failed: 0, Passed: 62, Skipped: 0, Total: 62 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 89, Skipped: 0, Total: 89 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`48848f9`](https://github.com/Silaatasli/online-pet-adoption-site/commit/48848f9aecb1f7600a6cf14f05fc6f3db1fbd308), tag `tdd-21-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49876722613
+- The note is trimmed once, and the README names the limit. No behaviour change.
+
+The same review also found a defect: two home visits for the same placement at the same moment could both be saved.
+It was fixed in this pull request with a failing test first
+([`525a023`](https://github.com/Silaatasli/online-pet-adoption-site/commit/525a0233b36653bf54412cf1341032aeacb1eae4), CI run https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49875359841 failed) and then
+the fix ([`eb72ea5`](https://github.com/Silaatasli/online-pet-adoption-site/commit/eb72ea5c2013611de49cdb91cec0277b694f1944), the visit result is a concurrency token).
+It goes into the defect log (PA-28).

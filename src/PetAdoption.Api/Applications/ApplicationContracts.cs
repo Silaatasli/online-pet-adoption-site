@@ -29,3 +29,5 @@ public record ApplicationResponse(
     public static ApplicationResponse From(AdoptionApplication a) =>
         new(a.Id, a.AnimalId, a.Status, a.RejectionReason, a.ClosureReason);
 }
+
+public record ApplicantStatusResponse(Guid Id, Guid AnimalId, string Label, string? RejectionReason);

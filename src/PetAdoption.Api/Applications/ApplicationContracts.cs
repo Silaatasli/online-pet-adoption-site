@@ -29,3 +29,10 @@ public record ApplicationResponse(
     public static ApplicationResponse From(AdoptionApplication a) =>
         new(a.Id, a.AnimalId, a.Status, a.RejectionReason, a.ClosureReason);
 }
+
+// One line of the application history for staff and the manager (SR-15).
+public record StatusChangeResponse(
+    ApplicationStatus? From, ApplicationStatus To, string Actor, DateTimeOffset At, string? Reason)
+{
+    public static StatusChangeResponse Of(StatusChange c) => new(c.From, c.To, c.Actor, c.At, c.Reason);
+}

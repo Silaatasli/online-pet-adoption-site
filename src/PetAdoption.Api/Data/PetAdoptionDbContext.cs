@@ -38,7 +38,9 @@ public class PetAdoptionDbContext : DbContext
             application.ToTable("Applications");
             application.HasKey(a => a.Id);
             application.HasOne<Animal>().WithMany().HasForeignKey(a => a.AnimalId).OnDelete(DeleteBehavior.Restrict);
-            application.Property(a => a.Status).HasConversion<string>().HasMaxLength(20);
+            // Concurrency token: when two requests change the same application at the same moment (for example a reject
+            // and a withdraw), only the first one saves, so the history has one line for it (found in review of PR #20).
+            application.Property(a => a.Status).HasConversion<string>().HasMaxLength(20).IsConcurrencyToken();
             application.Property(a => a.RejectionReason).HasMaxLength(AdoptionApplication.RejectionReasonMaxLength);
             application.Property(a => a.ClosureReason).HasMaxLength(AdoptionApplication.ClosureReasonMaxLength);
             application.OwnsOne(a => a.Applicant, applicant =>

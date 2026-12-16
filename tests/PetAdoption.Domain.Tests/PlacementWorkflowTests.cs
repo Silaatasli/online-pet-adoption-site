@@ -56,7 +56,7 @@ public class PlacementWorkflowTests
     {
         var submitted = NewApplication();
         var underReview = NewApplication();
-        underReview.StartReview();
+        underReview.StartReview(Actors.Staff);
 
         submitted.PutOnHold();
         underReview.PutOnHold();
@@ -69,7 +69,7 @@ public class PlacementWorkflowTests
     public void Decided_application_cannot_be_put_on_hold()
     {
         var application = NewApplication();
-        application.StartReview();
+        application.StartReview(Actors.Staff);
         application.Approve();
 
         Assert.Throws<InvalidOperationException>(() => application.PutOnHold());
@@ -92,7 +92,7 @@ public class PlacementWorkflowTests
     public void Approved_application_is_closed_when_its_placement_is_cancelled()
     {
         var application = NewApplication();
-        application.StartReview();
+        application.StartReview(Actors.Staff);
         application.Approve();
 
         application.Close(AdoptionApplication.PlacementCancelledReason);

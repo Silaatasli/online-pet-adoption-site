@@ -9,7 +9,7 @@ public class PlacementTests
     private static AdoptionApplication ApplicationUnderReview()
     {
         var application = AdoptionApplication.Submit(Guid.NewGuid(), AnimalStatus.Available, Applicant);
-        application.StartReview();
+        application.StartReview(Actors.Staff);
         return application;
     }
 

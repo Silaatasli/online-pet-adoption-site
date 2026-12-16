@@ -92,11 +92,9 @@ public class AdoptionApplication
         Status = target;
     }
 
-    // Staff start a review only for a Submitted application. On Hold goes back to Under Review only when
-    // a placement is cancelled (client interview 2, Q1), so the table row alone is not enough here.
-    public void StartReview() => StartReview(Actors.Staff);
-
-    // Staff or the manager start the review; the history records which one (SR-15).
+    // Staff or the manager start a review only for a Submitted application; the history records which one (SR-15).
+    // On Hold goes back to Under Review only when a placement is cancelled (client interview 2, Q1), so the table row
+    // alone is not enough here.
     public void StartReview(string actor)
     {
         if (actor is not (Actors.Staff or Actors.Manager))

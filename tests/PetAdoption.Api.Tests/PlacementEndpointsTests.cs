@@ -69,7 +69,7 @@ public class PlacementEndpointsTests : IClassFixture<PetAdoptionApiFactory>
         var application = AdoptionApplication.Submit(animalId, AnimalStatus.Available, new ApplicantDetails(
             "Test Applicant", "555-0100", $"{Guid.NewGuid():N}@example.com", "1 Test Street", "Apartment", "None",
             "Had a cat before", "Calm and friendly"));
-        application.StartReview();
+        application.StartReview(Actors.Staff);
         application.Approve();
         var placement = Placement.Create(application);
         if (passedVisit)

@@ -57,7 +57,7 @@ public class ApplicationHistoryTests
     public void Rejection_is_recorded_with_the_manager_and_the_reason()
     {
         var application = Submitted();
-        application.StartReview();
+        application.StartReview(Actors.Staff);
 
         application.Reject("  The home has no garden  ");
 
@@ -74,7 +74,7 @@ public class ApplicationHistoryTests
     public void Closing_an_application_is_recorded_with_the_system_as_actor_and_the_closure_reason()
     {
         var application = Submitted();
-        application.StartReview();
+        application.StartReview(Actors.Staff);
         application.Approve();
 
         application.Close(AdoptionApplication.PlacementCancelledReason);

@@ -1,29 +1,19 @@
 namespace PetAdoption.Domain;
 
+// SR-23: the applicant sees a simple label instead of the internal status (client interview 2, Q5).
+// On Hold is shown as "In review", and a Closed application shows its closure reason (SRS review R-01).
 public static class ApplicantStatus
 {
-    public static string LabelFor(AdoptionApplication application, PlacementStatus? placementStatus)
-    {
-        switch (application.Status)
+    public static string LabelFor(AdoptionApplication application, PlacementStatus? placementStatus) =>
+        application.Status switch
         {
-            case ApplicationStatus.Submitted:
-                return "Received";
-            case ApplicationStatus.UnderReview:
-                return "In review";
-            case ApplicationStatus.OnHold:
-                return "In review";
-            case ApplicationStatus.Approved:
-                if (placementStatus == PlacementStatus.Finalized)
-                    return "Adoption completed";
-                return "Approved: home visit next";
-            case ApplicationStatus.Rejected:
-                return "Rejected";
-            case ApplicationStatus.Closed:
-                return "Closed: " + application.ClosureReason!.ToLowerInvariant();
-            case ApplicationStatus.Withdrawn:
-                return "Withdrawn";
-            default:
-                return application.Status.ToString();
-        }
-    }
+            ApplicationStatus.Submitted => "Received",
+            ApplicationStatus.UnderReview or ApplicationStatus.OnHold => "In review",
+            ApplicationStatus.Approved when placementStatus == PlacementStatus.Finalized => "Adoption completed",
+            ApplicationStatus.Approved => "Approved: home visit next",
+            ApplicationStatus.Rejected => "Rejected",
+            ApplicationStatus.Closed => $"Closed: {application.ClosureReason?.ToLowerInvariant()}",
+            ApplicationStatus.Withdrawn => "Withdrawn",
+            _ => application.Status.ToString(),
+        };
 }

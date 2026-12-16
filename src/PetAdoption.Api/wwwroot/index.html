@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Animals for adoption</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <a href="/">Animals</a>
+    <a href="status.html">My application</a>
+</header>
+<main>
+    <h1>Animals for adoption</h1>
+    <p id="message" class="muted">Loading the animals...</p>
+    <div id="animals"></div>
+</main>
+<script>
+    // Applicants only see Available animals; the API filters them (SR-5).
+    async function loadAnimals() {
+        const message = document.getElementById("message");
+        const list = document.getElementById("animals");
+        try {
+            const response = await fetch("/animals", { headers: { "X-Role": "Applicant" } });
+            if (!response.ok) throw new Error("The animals could not be loaded.");
+            const animals = await response.json();
+            message.textContent = animals.length === 0 ? "There are no animals for adoption right now." : "";
+            for (const animal of animals) {
+                const card = document.createElement("div");
+                card.className = "card";
+                if (animal.photoUrl) {
+                    const img = document.createElement("img");
+                    img.src = animal.photoUrl;
+                    img.alt = animal.name;
+                    card.appendChild(img);
+                }
+                const name = document.createElement("h2");
+                name.textContent = animal.name;
+                const details = document.createElement("p");
+                details.className = "muted";
+                details.textContent = `${animal.species}, ${animal.age} years old`;
+                const apply = document.createElement("a");
+                apply.className = "button";
+                apply.textContent = "Apply";
+                apply.href = `apply.html?animal=${encodeURIComponent(animal.id)}&name=${encodeURIComponent(animal.name)}`;
+                card.append(name, details, apply);
+                list.appendChild(card);
+            }
+        } catch (error) {
+            message.className = "message error";
+            message.textContent = error.message;
+        }
+    }
+
+    loadAnimals();
+</script>
+</body>
+</html>

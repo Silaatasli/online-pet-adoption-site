@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>My application</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <a href="/">Animals</a>
+    <a href="status.html">My application</a>
+</header>
+<main>
+    <h1>My application</h1>
+    <form id="form">
+        <label for="id">Application number</label>
+        <input id="id" name="id">
+        <label for="email">Email you used in the application</label>
+        <input id="email" name="email" type="email" autocomplete="email">
+        <button type="submit">Show the status</button>
+    </form>
+    <div id="result"></div>
+</main>
+<script>
+    const result = document.getElementById("result");
+    const form = document.getElementById("form");
+    const params = new URLSearchParams(location.search);
+    document.getElementById("id").value = params.get("id") ?? "";
+    document.getElementById("email").value = params.get("email") ?? "";
+
+    function showError(text) {
+        result.className = "message error";
+        result.textContent = text;
+    }
+
+    // SR-23: the applicant sees a simple label; the reason is shown when the application was rejected.
+    async function showStatus() {
+        const id = document.getElementById("id").value.trim();
+        const email = document.getElementById("email").value.trim();
+        if (!id || !email) {
+            showError("Enter the application number and your email.");
+            return;
+        }
+        try {
+            const response = await fetch(
+                `/applications/${encodeURIComponent(id)}/status?email=${encodeURIComponent(email)}`);
+            const data = await response.json().catch(() => null);
+            if (!response.ok) {
+                showError(data?.detail ?? "The application could not be found.");
+                return;
+            }
+            result.className = "card";
+            result.replaceChildren();
+            const label = document.createElement("p");
+            label.className = "status-label";
+            label.textContent = data.label;
+            result.appendChild(label);
+            if (data.rejectionReason) {
+                const reason = document.createElement("p");
+                reason.textContent = `Reason: ${data.rejectionReason}`;
+                result.appendChild(reason);
+            }
+        } catch {
+            showError("The status could not be loaded. Check your connection and try again.");
+        }
+    }
+
+    form.addEventListener("submit", event => {
+        event.preventDefault();
+        showStatus();
+    });
+
+    if (params.get("id") && params.get("email")) showStatus();
+</script>
+</body>
+</html>

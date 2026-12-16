@@ -46,7 +46,8 @@ public static class ApplicationEndpoints
 
         app.MapPost("/applications/{id:guid}/review", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
         {
-            if (!Roles.IsStaffOrManager(Roles.Of(http)))
+            var role = Roles.Of(http);
+            if (!Roles.IsStaffOrManager(role))
                 return Results.Problem("Only staff and the manager can review applications.",
                     statusCode: StatusCodes.Status403Forbidden);
 
@@ -54,7 +55,7 @@ public static class ApplicationEndpoints
             if (application is null)
                 return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
 
-            return await ChangeStatus(db, application, application.StartReview);
+            return await ChangeStatus(db, application, () => application.StartReview(role));
         });
 
         app.MapPost("/applications/{id:guid}/approve", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>

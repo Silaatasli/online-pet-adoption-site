@@ -10,7 +10,7 @@ public class ApplicantStatusTests
     private static AdoptionApplication UnderReview()
     {
         var application = Submitted();
-        application.StartReview();
+        application.StartReview(Actors.Staff);
         return application;
     }
 

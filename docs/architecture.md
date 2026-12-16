@@ -49,6 +49,7 @@ the domain and in the database: [decision 0002](decisions/0002-second-placement-
 | `POST /applications/{id}/approve` | Manager | 200 Approved; animal Pending, Pending placement created, other open applications On Hold. 403, 404, 409 status or animal does not allow it, or another request was first | SR-4, SR-13, SR-16 |
 | `POST /applications/{id}/reject` | Manager | 200 Rejected. Body `{ "reason" }`: 400 missing or over 500 characters. 403, 404, 409 | SR-13, SR-14 |
 | `POST /applications/{id}/withdraw` | Applicant (same email) | 200 Withdrawn, 403, 404, 409 after a decision | SR-10, SR-12 |
+| `GET /applications/{id}/history` | Staff, Manager | 200 every status change, oldest first (from, to, actor, time, reason). 403, 404. No endpoint changes or deletes it (405) | SR-15, NFR-3 |
 | `GET /applications/{id}/placement` | Staff, Manager | 200 the placement of this application, 403, 404 | SR-16 |
 | `POST /placements/{id}/finalize` | Manager | 200 Finalized; animal Adopted, applications On Hold Closed ("Animal adopted"). 403, 404, 409 not Pending, animal already Adopted, or another request was first | SR-4, SR-17, SR-18, SR-19 |
 | `POST /placements/{id}/cancel` | Manager | 200 Cancelled; animal Available, approved application Closed ("Placement cancelled"), applications On Hold back to Under Review. 403, 404, 409 | SR-17, client interview 2 Q1 |
@@ -67,7 +68,8 @@ treated as Applicant, the role with the least access.
 | `Animal.MarkPending()`, `Release()`, `MarkAdopted()` | Set by the system only (SR-4); Pending only from Available, Release only from Pending |
 | `AdoptionApplication.Submit(animalId, animalStatus, applicant)` | Animal must be Available, all applicant fields required (SR-6, SR-7) |
 | `AdoptionApplication.MoveTo(target)` | Only the changes in the status table (SR-12, see the state diagram) |
-| `StartReview()`, `Withdraw()`, `Approve()` | Review only from Submitted; withdraw only before a decision (SR-10) |
+| `StartReview(actor)`, `Withdraw()`, `Approve()` | Review only from Submitted and only by Staff or Manager; withdraw only before a decision (SR-10) |
+| `AdoptionApplication.History` | Every status change adds a line: from, to, actor (role or "System"), time, reason (SR-15) |
 | `Reject(reason)` | Reason required, at most 500 characters (SR-14) |
 | `PutOnHold()`, `Close(reason)`, `ReturnToReview()` | Changes made by the system around a placement (SR-16, SR-19, client interview 2 Q1) |
 | `AdoptionApplication.OpenStatuses` | Statuses that count as open for SR-8 |
@@ -81,7 +83,6 @@ to 400 and 409; `POST /applications` maps both to 400.
 ### 3.3 Not implemented yet
 
 - SR-3 change animal availability, SR-9 edit application, SR-11 recommendation, UR-3 applicant views status.
-- PA-12: status history (who, when, why; SR-15).
 - CH-2: home visit before finalizing a placement (client interview 2, PA-20).
 
 ## 4. Models
@@ -102,3 +103,4 @@ request as the code. Planned parts are marked in each diagram.
 | Date | Change |
 |---|---|
 | 2026-12-15 | First version (PA-15), after PA-9 and PA-10 were merged |
+| 2026-12-16 | PA-12: application history endpoint and domain members |

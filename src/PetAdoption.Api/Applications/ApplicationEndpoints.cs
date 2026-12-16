@@ -46,7 +46,8 @@ public static class ApplicationEndpoints
 
         app.MapPost("/applications/{id:guid}/review", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
         {
-            if (!Roles.IsStaffOrManager(Roles.Of(http)))
+            var role = Roles.Of(http);
+            if (!Roles.IsStaffOrManager(role))
                 return Results.Problem("Only staff and the manager can review applications.",
                     statusCode: StatusCodes.Status403Forbidden);
 
@@ -54,7 +55,22 @@ public static class ApplicationEndpoints
             if (application is null)
                 return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
 
-            return await ChangeStatus(db, application, application.StartReview);
+            return await ChangeStatus(db, application, () => application.StartReview(role));
+        });
+
+        // SR-15: staff and the manager see every status change, oldest first. There is no endpoint to change or delete
+        // the history (NFR-3).
+        app.MapGet("/applications/{id:guid}/history", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsStaffOrManager(Roles.Of(http)))
+                return Results.Problem("Only staff and the manager can see the history of an application.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            var application = await db.Applications.AsNoTracking().FirstOrDefaultAsync(a => a.Id == id);
+            if (application is null)
+                return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
+
+            return Results.Ok(application.History.OrderBy(c => c.At).Select(StatusChangeResponse.Of));
         });
 
         app.MapPost("/applications/{id:guid}/approve", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>

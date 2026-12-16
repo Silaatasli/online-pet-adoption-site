@@ -58,7 +58,7 @@ public class ApplicantStatusEndpointTests : IClassFixture<PetAdoptionApiFactory>
     {
         var animal = NewAnimal();
         var application = NewApplication(animal.Id, "rejected@example.com");
-        application.StartReview();
+        application.StartReview(Actors.Staff);
         application.Reject("The home is too small for a large dog.");
         await Save(animal, application);
 
@@ -74,7 +74,7 @@ public class ApplicantStatusEndpointTests : IClassFixture<PetAdoptionApiFactory>
     {
         var animal = NewAnimal();
         var application = NewApplication(animal.Id, "adopter@example.com");
-        application.StartReview();
+        application.StartReview(Actors.Staff);
         application.Approve();
         var placement = Placement.Create(application);
         placement.RecordVisit(new DateOnly(2026, 12, 16), VisitResult.Passed, null);

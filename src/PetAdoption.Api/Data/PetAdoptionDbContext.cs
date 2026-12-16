@@ -54,6 +54,20 @@ public class PetAdoptionDbContext : DbContext
             });
             application.Navigation(a => a.Applicant).IsRequired();
             application.HasIndex(a => a.AnimalId);
+
+            // SR-15, NFR-3: one row per status change. The rows are only added, never changed or deleted.
+            application.OwnsMany(a => a.History, change =>
+            {
+                change.ToTable("ApplicationStatusChanges");
+                change.WithOwner().HasForeignKey("ApplicationId");
+                change.Property<int>("Id");
+                change.HasKey("Id");
+                change.Property(c => c.From).HasConversion<string>().HasMaxLength(20);
+                change.Property(c => c.To).HasConversion<string>().HasMaxLength(20);
+                change.Property(c => c.Actor).HasMaxLength(20).IsRequired();
+                change.Property(c => c.Reason).HasMaxLength(AdoptionApplication.RejectionReasonMaxLength);
+            });
+            application.Navigation(a => a.History).HasField("_history");
         });
 
         modelBuilder.Entity<Placement>(placement =>

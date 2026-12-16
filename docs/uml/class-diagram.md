@@ -44,10 +44,11 @@ classDiagram
         +ApplicationStatus Status
         +string? RejectionReason
         +string? ClosureReason
+        +IReadOnlyList~StatusChange~ History
         +OpenStatuses$ ApplicationStatus[]
         +Submit(animalId, animalStatus, applicant)$ AdoptionApplication
         +MoveTo(target)
-        +StartReview()
+        +StartReview(actor)
         +Withdraw()
         +Approve()
         +Reject(reason)
@@ -110,11 +111,12 @@ classDiagram
     }
 
     class StatusChange {
-        <<planned>>
-        New status
-        Who
-        When
-        Reason
+        <<record>>
+        +ApplicationStatus? From
+        +ApplicationStatus To
+        +string Actor
+        +DateTimeOffset At
+        +string? Reason
     }
 
     Animal "1" --> "0..*" AdoptionApplication : applied for by
@@ -137,7 +139,7 @@ classDiagram
 | AdoptionApplication, ApplicantDetails, ApplicationStatus | Implemented | PA-7, PA-11, PA-10, PA-9 | SR-6 to SR-8, SR-10, SR-12 to SR-14, SR-16, SR-19 |
 | Placement, PlacementStatus | Implemented | PA-9 | SR-16 to SR-18 |
 | HomeVisit, VisitResult | Planned | PA-20 | CH-2 (client interview 2, Q2) |
-| StatusChange | Planned | PA-12 | SR-15, NFR-3 |
+| StatusChange | Implemented | PA-12 | SR-15, NFR-3 |
 
 - "At most 1 Finalized" is the rule of SR-18. It is checked in `Placement.MarkFinalized` and by a unique index in
   the database ([decision 0002](../decisions/0002-second-placement-guard.md)).
@@ -147,5 +149,8 @@ classDiagram
 - `ApplicantDetails` is stored in the `Applications` table (EF Core owned type), not in its own table.
 - `MarkPending`, `Release` and `MarkAdopted` are called only by the system around a placement (SR-4: users do not
   set Pending or Adopted by hand).
-- Planned classes show only what the requirements say: visit date, result and note (CH-2), and who, when and why
-  for each change (SR-15). Names, types and other fields are decided in their cards.
+- Planned classes show only what the requirements say: visit date, result and note (CH-2). Names, types and other
+  fields are decided in their cards.
+- `StatusChange` is stored in its own table (`ApplicationStatusChanges`, EF Core owned collection). Rows are only
+  added, never changed or deleted (NFR-3). `Actor` is a role (Applicant, Staff, Manager) or "System", because login
+  is simulated (A-9).

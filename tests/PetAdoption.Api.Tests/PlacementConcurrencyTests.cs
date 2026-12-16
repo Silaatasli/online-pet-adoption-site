@@ -27,7 +27,7 @@ public class PlacementConcurrencyTests : IClassFixture<FileDatabaseApiFactory>
             var application = AdoptionApplication.Submit(animal.Id, AnimalStatus.Available, new ApplicantDetails(
                 "Test Applicant", "555-0100", email, "1 Test Street", "Apartment", "None",
                 "Had a cat before", "Calm and friendly"));
-            application.StartReview();
+            application.StartReview(Actors.Staff);
             return application;
         }).ToList();
 
@@ -64,7 +64,7 @@ public class PlacementConcurrencyTests : IClassFixture<FileDatabaseApiFactory>
         var application = AdoptionApplication.Submit(animal.Id, AnimalStatus.Available, new ApplicantDetails(
             "Test Applicant", "555-0100", "ayse@example.com", "1 Test Street", "Apartment", "None",
             "Had a cat before", "Calm and friendly"));
-        application.StartReview();
+        application.StartReview(Actors.Staff);
         application.Approve();
         var placement = VisitedPlacement(application);
 
@@ -102,7 +102,7 @@ public class PlacementConcurrencyTests : IClassFixture<FileDatabaseApiFactory>
             var application = AdoptionApplication.Submit(animal.Id, AnimalStatus.Available, new ApplicantDetails(
                 "Test Applicant", "555-0100", applicant, "1 Test Street", "Apartment", "None",
                 "Had a cat before", "Calm and friendly"));
-            application.StartReview();
+            application.StartReview(Actors.Staff);
             application.Approve();
             applications.Add(application);
             placements.Add(VisitedPlacement(application));
@@ -147,7 +147,7 @@ public class PlacementConcurrencyTests : IClassFixture<FileDatabaseApiFactory>
         var application = AdoptionApplication.Submit(animal.Id, AnimalStatus.Available, new ApplicantDetails(
             "Test Applicant", "555-0100", "ayse@example.com", "1 Test Street", "Apartment", "None",
             "Had a cat before", "Calm and friendly"));
-        application.StartReview();
+        application.StartReview(Actors.Staff);
         application.Approve();
         var placement = Placement.Create(application);
 

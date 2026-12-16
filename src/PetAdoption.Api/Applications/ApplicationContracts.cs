@@ -35,3 +35,10 @@ public record ApplicantStatusResponse(Guid Id, Guid AnimalId, string Label, stri
     public static ApplicantStatusResponse From(AdoptionApplication a, PlacementStatus? placementStatus) =>
         new(a.Id, a.AnimalId, ApplicantStatus.LabelFor(a, placementStatus), a.RejectionReason);
 }
+
+// One line of the application history for staff and the manager (SR-15).
+public record StatusChangeResponse(
+    ApplicationStatus? From, ApplicationStatus To, string Actor, DateTimeOffset At, string? Reason)
+{
+    public static StatusChangeResponse Of(StatusChange c) => new(c.From, c.To, c.Actor, c.At, c.Reason);
+}

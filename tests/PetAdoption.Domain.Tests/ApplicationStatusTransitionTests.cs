@@ -89,7 +89,7 @@ public class ApplicationStatusTransitionTests
     {
         var application = NewApplication();
 
-        application.StartReview();
+        application.StartReview(Actors.Staff);
 
         Assert.Equal(ApplicationStatus.UnderReview, application.Status);
     }
@@ -100,7 +100,7 @@ public class ApplicationStatusTransitionTests
     {
         var application = OnHoldApplication();
 
-        Assert.Throws<InvalidOperationException>(() => application.StartReview());
+        Assert.Throws<InvalidOperationException>(() => application.StartReview(Actors.Staff));
         Assert.Equal(ApplicationStatus.OnHold, application.Status);
     }
 

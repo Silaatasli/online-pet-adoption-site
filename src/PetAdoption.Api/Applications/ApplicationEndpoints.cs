@@ -115,6 +115,22 @@ public static class ApplicationEndpoints
             return await ChangeStatus(db, application, () => application.Reject(request.Reason));
         });
 
+        // SR-23, NFR-2: the applicant follows their own application with a simple label. Until there is real login
+        // the applicant is identified by email (A-9), so another email gets 403 and no data.
+        app.MapGet("/applications/{id:guid}/status", async (Guid id, string? email, PetAdoptionDbContext db) =>
+        {
+            var application = await db.Applications.AsNoTracking().FirstOrDefaultAsync(a => a.Id == id);
+            if (application is null)
+                return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
+
+            if (email is null || !SameEmail(application.Applicant.Email, email))
+                return Results.Problem("You can only see your own application.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            var placement = await db.Placements.AsNoTracking().FirstOrDefaultAsync(p => p.ApplicationId == id);
+            return Results.Ok(ApplicantStatusResponse.From(application, placement?.Status));
+        });
+
         app.MapPost("/applications/{id:guid}/withdraw",
             async (Guid id, WithdrawApplicationRequest request, HttpRequest http, PetAdoptionDbContext db) =>
         {

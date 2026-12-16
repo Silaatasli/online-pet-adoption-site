@@ -29,6 +29,10 @@ if (!app.Environment.IsEnvironment("Testing"))
     scope.ServiceProvider.GetRequiredService<PetAdoptionDbContext>().Database.Migrate();
 }
 
+// PA-22: the simple applicant pages in wwwroot; "/" opens the animal list (index.html).
+app.UseDefaultFiles();
+app.UseStaticFiles();
+
 app.MapHealthChecks("/health");
 app.MapAnimalEndpoints();
 app.MapApplicationEndpoints();

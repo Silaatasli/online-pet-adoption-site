@@ -974,6 +974,125 @@ It was fixed in this pull request with a failing test first
 the fix ([`eb72ea5`](https://github.com/Silaatasli/online-pet-adoption-site/commit/eb72ea5c2013611de49cdb91cec0277b694f1944), the visit result is a concurrency token).
 It goes into the defect log (PA-28).
 
+## Cycle 22: The applicant sees a simple status label
+
+- Card: PA-22 (requirement SR-23)
+- Author: Sıla
+- Date: 2026-12-16
+- Tests: `tests/PetAdoption.Domain.Tests/ApplicantStatusTests.cs` (7 tests)
+- On Hold is shown as "In review", and a Closed application shows its closure reason (SRS review R-01).
+- The Red commit added `ApplicantStatus.LabelFor` returning an empty string so the tests compile.
+
+### Red
+- Commit: [`97ed262`](https://github.com/Silaatasli/online-pet-adoption-site/commit/97ed2621d74ce51cec1ac4052e145cf2a928b186), tag `tdd-22-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49882591780
+- Every label was empty.
+
+```
+Failed PetAdoption.Domain.Tests.ApplicantStatusTests.Submitted_application_is_received
+  Expected: "Received"
+  Actual:   ""
+Failed PetAdoption.Domain.Tests.ApplicantStatusTests.Closed_application_shows_the_closure_reason
+  Expected: "Closed: animal adopted"
+  Actual:   ""
+Failed!  - Failed: 7, Passed: 62, Skipped: 0, Total: 69 - PetAdoption.Domain.Tests.dll
+```
+
+### Green
+- Commit: [`5004b2f`](https://github.com/Silaatasli/online-pet-adoption-site/commit/5004b2ff365a47258bb6e8362180a066c0855ba6), tag `tdd-22-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49882734117
+- `ApplicantStatus.LabelFor` maps each application status, and the placement status, to a short label.
+
+```
+Passed!  - Failed: 0, Passed: 69, Skipped: 0, Total: 69 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 89, Skipped: 0, Total: 89 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`4223399`](https://github.com/Silaatasli/online-pet-adoption-site/commit/422339939d5bec0332fbd0e0d6a8cf07db13252b), tag `tdd-22-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49882907722
+- The labels are written as one switch expression. No behaviour change.
+
+## Cycle 23: The applicant follows their own application
+
+- Card: PA-22 (requirement SR-23)
+- Author: Sıla
+- Date: 2026-12-16
+- Tests: `tests/PetAdoption.Api.Tests/ApplicantStatusEndpointTests.cs` (4 tests)
+- `GET /applications/{id}/status?email=...` returns the label only to the email used in the application, and
+  returns no contact data (assumption A-9: the applicant is identified by email).
+
+### Red
+- Commit: [`ab71692`](https://github.com/Silaatasli/online-pet-adoption-site/commit/ab71692f0564e0de849c2acdcf5dc1b6417d0eeb), tag `tdd-23-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49883281947
+- The endpoint did not exist yet.
+
+```
+Failed PetAdoption.Api.Tests.ApplicantStatusEndpointTests.Applicant_sees_the_label_of_their_own_application_without_contact_data
+  Expected: OK
+  Actual:   NotFound
+Failed PetAdoption.Api.Tests.ApplicantStatusEndpointTests.Someone_else_cannot_see_the_application
+  Expected: Forbidden
+  Actual:   NotFound
+Failed!  - Failed: 4, Passed: 89, Skipped: 0, Total: 93 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`69e7373`](https://github.com/Silaatasli/online-pet-adoption-site/commit/69e7373cf03fd82201725f5ad5a96b536cbcf122), tag `tdd-23-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49883436071
+- The endpoint returns `404` for an unknown application, `403` for a missing or different email, and otherwise the
+  label and the rejection reason.
+
+```
+Passed!  - Failed: 0, Passed: 69, Skipped: 0, Total: 69 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 93, Skipped: 0, Total: 93 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`2abb11e`](https://github.com/Silaatasli/online-pet-adoption-site/commit/2abb11ebc42e455f2013f955c9dd74c9ea29772e), tag `tdd-23-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49883516478
+- The README documents the endpoint, and the test helpers are put in order. No behaviour change.
+
+## Cycle 24: The applicant pages are served and fit a phone screen
+
+- Card: PA-22 (requirement SR-23)
+- Author: Sıla
+- Date: 2026-12-16
+- Tests: `Applicant_page_is_served_and_fits_a_phone_screen` in `tests/PetAdoption.Api.Tests/ApplicantPagesTests.cs`
+  (3 cases: `/`, `/apply.html`, `/status.html`)
+
+### Red
+- Commit: [`8745d59`](https://github.com/Silaatasli/online-pet-adoption-site/commit/8745d595820978f07e823bc767de6684d6d5a2b9), tag `tdd-24-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49883617185
+- The API served no pages.
+
+```
+Failed PetAdoption.Api.Tests.ApplicantPagesTests.Applicant_page_is_served_and_fits_a_phone_screen(path: "/", heading: "Animals for adoption")
+  Expected: OK
+  Actual:   NotFound
+Failed!  - Failed: 3, Passed: 93, Skipped: 0, Total: 96 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`c685c41`](https://github.com/Silaatasli/online-pet-adoption-site/commit/c685c4140bbf78430c2b2630398c0df02540f436), tag `tdd-24-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49883823662
+- Three static pages in `wwwroot` (animal list, application form, status) with a mobile-first style sheet. The API
+  serves them with `UseDefaultFiles` and `UseStaticFiles`.
+
+```
+Passed!  - Failed: 0, Passed: 69, Skipped: 0, Total: 69 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 96, Skipped: 0, Total: 96 - PetAdoption.Api.Tests.dll
+```
+
+Manual check: the three pages were opened in Edge with a 360 px wide screen (device emulation). None of them scrolls
+sideways (page width 360, content width 360).
+
+### Refactor
+- Commit: [`afb3ff2`](https://github.com/Silaatasli/online-pet-adoption-site/commit/afb3ff2f8dd4e94fac2b684b421cbcc98d76ceed), tag `tdd-24-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49885085574
+- The animal list says "1 year old" instead of "1 years old", and a photo that cannot be loaded is hidden. No
+  behaviour change in the API.
+
 ## Cycle 25: Every application status change is recorded in the history
 
 - Card: PA-12 (requirement SR-15)

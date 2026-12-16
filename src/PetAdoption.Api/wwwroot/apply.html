@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Apply for an animal</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <a href="/">Animals</a>
+    <a href="status.html">My application</a>
+</header>
+<main>
+    <h1 id="title">Apply for an animal</h1>
+    <div id="result"></div>
+    <form id="form">
+        <label for="name">Full name</label>
+        <input id="name" name="name" autocomplete="name">
+        <label for="phone">Phone</label>
+        <input id="phone" name="phone" type="tel" autocomplete="tel">
+        <label for="email">Email</label>
+        <input id="email" name="email" type="email" autocomplete="email">
+        <label for="address">Address</label>
+        <textarea id="address" name="address" autocomplete="street-address"></textarea>
+        <label for="homeType">Home type</label>
+        <input id="homeType" name="homeType" placeholder="For example: apartment with a balcony">
+        <label for="otherPets">Other pets at home</label>
+        <input id="otherPets" name="otherPets" placeholder="For example: none, or one cat">
+        <label for="experience">Experience with animals</label>
+        <textarea id="experience" name="experience"></textarea>
+        <label for="reason">Why this animal?</label>
+        <textarea id="reason" name="reason"></textarea>
+        <button type="submit">Send application</button>
+    </form>
+</main>
+<script>
+    const params = new URLSearchParams(location.search);
+    const animalId = params.get("animal");
+    const animalName = params.get("name");
+    const result = document.getElementById("result");
+    const form = document.getElementById("form");
+    const fields = ["name", "phone", "email", "address", "homeType", "otherPets", "experience", "reason"];
+
+    if (animalName) document.getElementById("title").textContent = `Apply for ${animalName}`;
+
+    function show(kind, text) {
+        result.className = `message ${kind}`;
+        result.textContent = text;
+    }
+
+    if (!animalId) {
+        show("error", "Choose an animal from the list first.");
+        form.hidden = true;
+    }
+
+    form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        const body = { animalId };
+        for (const field of fields) body[field] = document.getElementById(field).value.trim();
+
+        const missing = fields.filter(field => !body[field]);
+        if (missing.length > 0) {
+            show("error", "Please fill in every field.");
+            return;
+        }
+
+        try {
+            const response = await fetch("/applications", {
+                method: "POST",
+                headers: { "Content-Type": "application/json", "X-Role": "Applicant" },
+                body: JSON.stringify(body)
+            });
+            const data = await response.json().catch(() => null);
+            if (!response.ok) {
+                // The API explains what is wrong, for example an animal that is no longer Available (SR-7, SR-8).
+                show("error", data?.detail ?? "The application could not be sent.");
+                return;
+            }
+            form.hidden = true;
+            result.className = "message ok";
+            result.textContent = `Your application was sent. Keep this number to follow it: ${data.id}. `;
+            const link = document.createElement("a");
+            link.href = `status.html?id=${encodeURIComponent(data.id)}&email=${encodeURIComponent(body.email)}`;
+            link.textContent = "See the status of my application";
+            result.appendChild(link);
+        } catch {
+            show("error", "The application could not be sent. Check your connection and try again.");
+        }
+    });
+</script>
+</body>
+</html>

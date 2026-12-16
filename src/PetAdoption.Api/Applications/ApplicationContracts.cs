@@ -30,4 +30,8 @@ public record ApplicationResponse(
         new(a.Id, a.AnimalId, a.Status, a.RejectionReason, a.ClosureReason);
 }
 
-public record ApplicantStatusResponse(Guid Id, Guid AnimalId, string Label, string? RejectionReason);
+public record ApplicantStatusResponse(Guid Id, Guid AnimalId, string Label, string? RejectionReason)
+{
+    public static ApplicantStatusResponse From(AdoptionApplication a, PlacementStatus? placementStatus) =>
+        new(a.Id, a.AnimalId, ApplicantStatus.LabelFor(a, placementStatus), a.RejectionReason);
+}

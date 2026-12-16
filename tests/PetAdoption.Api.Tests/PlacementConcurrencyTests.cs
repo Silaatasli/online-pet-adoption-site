@@ -1,4 +1,5 @@
 using System.Net;
+using System.Net.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using PetAdoption.Api.Data;
@@ -134,6 +135,43 @@ public class PlacementConcurrencyTests : IClassFixture<FileDatabaseApiFactory>
             Assert.Equal(AnimalStatus.Adopted,
                 (await db.Animals.AsNoTracking().SingleAsync(a => a.Id == animal.Id)).Status);
         }
+    }
+
+    [Fact]
+    public async Task Two_home_visits_for_the_same_placement_at_the_same_time_only_one_is_saved()
+    {
+        // Found in review of PR #18: a Passed visit does not change the status, so two visits at the same moment
+        // could both be saved and the second replaced the first (SR-20: one result, it cannot be changed).
+        var animal = Animal.Create("Luna", "Cat", 2, "Female", "Healthy");
+        animal.MarkPending();
+        var application = AdoptionApplication.Submit(animal.Id, AnimalStatus.Available, new ApplicantDetails(
+            "Test Applicant", "555-0100", "ayse@example.com", "1 Test Street", "Apartment", "None",
+            "Had a cat before", "Calm and friendly"));
+        application.StartReview();
+        application.Approve();
+        var placement = Placement.Create(application);
+
+        using (var scope = _factory.Services.CreateScope())
+        {
+            var db = scope.ServiceProvider.GetRequiredService<PetAdoptionDbContext>();
+            db.Animals.Add(animal);
+            db.Applications.Add(application);
+            db.Placements.Add(placement);
+            await db.SaveChangesAsync();
+        }
+
+        // Several staff members record a visit for the same placement at the same moment.
+        var responses = await Task.WhenAll(Enumerable.Range(1, 5).Select(i =>
+        {
+            var client = _factory.CreateClient();
+            client.DefaultRequestHeaders.Add("X-Role", "Staff");
+            return client.PostAsJsonAsync($"/placements/{placement.Id}/visit",
+                new { date = "2026-12-16", result = "Passed", note = $"Visit {i}" });
+        }));
+
+        Assert.Single(responses, r => r.StatusCode == HttpStatusCode.OK);
+        Assert.All(responses.Where(r => r.StatusCode != HttpStatusCode.OK),
+            r => Assert.Equal(HttpStatusCode.Conflict, r.StatusCode));
     }
 
     // A Pending placement with a Passed home visit, so the manager can finalize it (CH-2, SR-21).

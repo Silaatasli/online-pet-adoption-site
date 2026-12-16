@@ -133,7 +133,8 @@ namespace PetAdoption.Api.Data.Migrations
                         .HasColumnType("date");
 
                     b.Property<string>("VisitNote")
-                        .HasColumnType("text");
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
 
                     b.Property<string>("VisitResult")
                         .IsConcurrencyToken()

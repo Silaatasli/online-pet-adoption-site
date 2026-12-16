@@ -71,6 +71,10 @@ public class Placement
         if (result == Domain.VisitResult.Failed && string.IsNullOrWhiteSpace(note))
             throw new ArgumentException("A note is required when the home visit failed.", nameof(note));
 
+        if (note?.Trim().Length > VisitNoteMaxLength)
+            throw new ArgumentException($"The visit note cannot be longer than {VisitNoteMaxLength} characters.",
+                nameof(note));
+
         VisitDate = date;
         VisitResult = result;
         VisitNote = note?.Trim();

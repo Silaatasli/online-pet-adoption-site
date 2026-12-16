@@ -30,6 +30,8 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 19 | PA-20 | A Failed home visit cancels the placement and the cancellation rules apply | Sıla | `251b249` | `5d53750` | `e842494` |
 | 20 | PA-20 | Only one home visit result per placement, and it cannot be changed (from the SRS review) | Sıla | `afdb8f8` | `d58ae5d` | `294ad75` |
 | 21 | PA-20 | The home visit note is at most 500 characters (from review) | Sıla | `a6d5a36` | `172947f` | `48848f9` |
+| 25 | PA-12 | Every application status change is recorded in the history with who, when and why | Beyza | `d1d868f` | `7958c44` | part of Green (see cycle 25) |
+| 26 | PA-12 | The history records whether staff or the manager started the review; no other actor can | Beyza | `969adad` | `c9e067c` | `6eff3d9` |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -971,3 +973,110 @@ It was fixed in this pull request with a failing test first
 ([`525a023`](https://github.com/Silaatasli/online-pet-adoption-site/commit/525a0233b36653bf54412cf1341032aeacb1eae4), CI run https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49875359841 failed) and then
 the fix ([`eb72ea5`](https://github.com/Silaatasli/online-pet-adoption-site/commit/eb72ea5c2013611de49cdb91cec0277b694f1944), the visit result is a concurrency token).
 It goes into the defect log (PA-28).
+
+## Cycle 25: Every application status change is recorded in the history
+
+- Card: PA-12 (requirement SR-15)
+- Author: Beyza
+- Date: 2026-12-16
+- Tests: `tests/PetAdoption.Domain.Tests/ApplicationHistoryTests.cs`,
+  `Submitting_an_application_records_the_first_history_line_by_the_applicant`,
+  `Rejection_is_recorded_with_the_manager_and_the_reason`,
+  `Closing_an_application_is_recorded_with_the_system_as_actor_and_the_closure_reason`
+- Who: login is simulated with `X-Role` (A-9), so the actor is a role (Applicant, Staff, Manager) or "System" for
+  automatic changes (SR-15, review finding R-10).
+- A scaffolding commit ([`837f0ac`](https://github.com/Silaatasli/online-pet-adoption-site/commit/837f0ac1e6c28583d8dad7bcadffe5c2812c31a7)) added an
+  empty `History` list and the `StatusChange` record, so the tests compile and fail on the assertion.
+
+### Red
+- Commit: [`d1d868f`](https://github.com/Silaatasli/online-pet-adoption-site/commit/d1d868f5360375f28e2b6d673f86e654903ae346), tag `tdd-25-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49887780619
+- No status change was recorded, so the history was empty.
+
+```
+Failed PetAdoption.Domain.Tests.ApplicationHistoryTests.Closing_an_application_is_recorded_with_the_system_as_actor_and_the_closure_reason
+  Assert.Equal() Failure: Values differ
+  Expected: 4
+  Actual:   0
+Failed PetAdoption.Domain.Tests.ApplicationHistoryTests.Rejection_is_recorded_with_the_manager_and_the_reason
+  Assert.Equal() Failure: Values differ
+  Expected: 3
+  Actual:   0
+Failed PetAdoption.Domain.Tests.ApplicationHistoryTests.Submitting_an_application_records_the_first_history_line_by_the_applicant
+  Assert.Single() Failure: The collection was empty
+Failed!  - Failed: 3, Passed: 62, Skipped: 0, Total: 65 - PetAdoption.Domain.Tests.dll
+```
+
+### Green
+- Commit: [`7958c44`](https://github.com/Silaatasli/online-pet-adoption-site/commit/7958c446708fb7ef1260182f67b5a0b4ffa14398), tag `tdd-25-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49888034925
+- Every status change goes through one private `ChangeStatus` method, which writes a history line (old status, new
+  status, actor, time, reason). Submit and withdraw are recorded as Applicant, approve and reject as Manager,
+  On Hold, Close and return to review as System. Rejection and closure lines carry their reason.
+- `StartReview()` records "Staff" for now; recording Staff or Manager from the request is the next cycle.
+
+```
+Passed!  - Failed: 0, Passed: 65, Skipped: 0, Total: 65 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 89, Skipped: 0, Total: 89 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Part of Green. All status changes now go through one private `ChangeStatus` method, so the history is written in
+  one place and there is no duplication to remove. All tests pass.
+
+## Cycle 26: The history records whether staff or the manager started the review
+
+- Card: PA-12 (requirement SR-15)
+- Author: Beyza
+- Date: 2026-12-16
+- Tests: `tests/PetAdoption.Domain.Tests/ApplicationHistoryTests.cs`,
+  `Starting_a_review_records_the_role_that_started_it` (Staff, Manager),
+  `Only_staff_or_the_manager_can_be_recorded_as_starting_a_review` (Applicant, System, empty)
+- In cycle 25 `StartReview()` always recorded "Staff", because the tests did not check who started the review.
+- The Red commit added `StartReview(string actor)` with the old behaviour (it ignored the actor and called
+  `StartReview()`), so the tests compile and fail on the assertion. The Staff case passed from the start; it is not
+  part of this cycle's evidence.
+
+### Red
+- Commit: [`969adad`](https://github.com/Silaatasli/online-pet-adoption-site/commit/969adadeefd874acd8391adb712d0cbc1a9193f4), tag `tdd-26-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49888107227
+- The actor was ignored: a review started by the manager was recorded as Staff, and any actor was accepted.
+
+```
+Failed PetAdoption.Domain.Tests.ApplicationHistoryTests.Only_staff_or_the_manager_can_be_recorded_as_starting_a_review(actor: "")
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.ArgumentException)
+Failed PetAdoption.Domain.Tests.ApplicationHistoryTests.Only_staff_or_the_manager_can_be_recorded_as_starting_a_review(actor: "Applicant")
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.ArgumentException)
+Failed PetAdoption.Domain.Tests.ApplicationHistoryTests.Only_staff_or_the_manager_can_be_recorded_as_starting_a_review(actor: "System")
+  Assert.Throws() Failure: No exception was thrown
+  Expected: typeof(System.ArgumentException)
+Failed PetAdoption.Domain.Tests.ApplicationHistoryTests.Starting_a_review_records_the_role_that_started_it(actor: "Manager")
+  Assert.Equal() Failure: Strings differ
+  Expected: "Manager"
+  Actual:   "Staff"
+Failed!  - Failed: 4, Passed: 66, Skipped: 0, Total: 70 - PetAdoption.Domain.Tests.dll
+```
+
+### Green
+- Commit: [`c9e067c`](https://github.com/Silaatasli/online-pet-adoption-site/commit/c9e067cc7c5e60ec3f1f5cd5082c4c6090f39424), tag `tdd-26-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49888170889
+- `StartReview(actor)` accepts only Staff or Manager (`ArgumentException` otherwise) and writes that actor to the
+  history. `POST /applications/{id}/review` passes the caller's role from `X-Role`.
+
+```
+Passed!  - Failed: 0, Passed: 70, Skipped: 0, Total: 70 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 89, Skipped: 0, Total: 89 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`6eff3d9`](https://github.com/Silaatasli/online-pet-adoption-site/commit/6eff3d9a7a5299bf04487fcc0dead8e4f37ab0be), tag `tdd-26-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/49888234784
+- Removed the old `StartReview()` without an actor, so there is one way to start a review. The tests that used it
+  now call `StartReview(Actors.Staff)` (one line each in four placement test files). No behaviour change.
+
+```
+Passed!  - Failed: 0, Passed: 70, Skipped: 0, Total: 70 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 89, Skipped: 0, Total: 89 - PetAdoption.Api.Tests.dll
+```

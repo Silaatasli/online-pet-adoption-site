@@ -19,7 +19,8 @@ docker compose down                      # stop (data is kept in the db-data vol
 ```
 
 Every merge to `main` publishes a container image to GitHub Packages,
-`ghcr.io/silaatasli/online-pet-adoption-site`, tagged `sha-<commit>` and `latest`. To run a published image:
+`ghcr.io/silaatasli/online-pet-adoption-site`, tagged `sha-<commit>` and `latest`, for `linux/amd64` (Windows and Linux
+PCs) and `linux/arm64` (Apple silicon Macs). To run a published image:
 
 ```bash
 API_IMAGE=ghcr.io/silaatasli/online-pet-adoption-site:latest docker compose up -d --no-build

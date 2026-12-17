@@ -38,7 +38,16 @@ public static class ApplicationEndpoints
                     statusCode: StatusCodes.Status409Conflict);
 
             db.Applications.Add(application);
-            await db.SaveChangesAsync();
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Two requests passed the check above at the same moment; the database index kept only one (PA-19).
+                return Results.Problem("You already have an open application for this animal.",
+                    statusCode: StatusCodes.Status409Conflict);
+            }
 
             return Results.Json(ApplicationResponse.From(application), statusCode: StatusCodes.Status201Created);
         });

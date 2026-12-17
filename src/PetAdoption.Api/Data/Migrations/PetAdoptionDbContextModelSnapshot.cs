@@ -31,6 +31,10 @@ namespace PetAdoption.Api.Data.Migrations
                     b.Property<Guid>("AnimalId")
                         .HasColumnType("uuid");
 
+                    b.Property<string>("ApplicantEmailKey")
+                        .IsRequired()
+                        .HasColumnType("text");
+
                     b.Property<string>("ClosureReason")
                         .HasMaxLength(50)
                         .HasColumnType("character varying(50)");
@@ -48,6 +52,11 @@ namespace PetAdoption.Api.Data.Migrations
                     b.HasKey("Id");
 
                     b.HasIndex("AnimalId");
+
+                    b.HasIndex("AnimalId", "ApplicantEmailKey")
+                        .IsUnique()
+                        .HasDatabaseName("IX_Applications_AnimalId_ApplicantEmailKey_Open")
+                        .HasFilter("\"Status\" IN ('Submitted', 'UnderReview', 'OnHold')");
 
                     b.ToTable("Applications", (string)null);
                 });

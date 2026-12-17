@@ -57,6 +57,15 @@ public class PetAdoptionDbContext : DbContext
             application.Navigation(a => a.Applicant).IsRequired();
             application.HasIndex(a => a.AnimalId);
 
+            // SR-8 in the database: one open application per applicant (email, any case) per animal. The API checks
+            // this first; the index also stops two requests that pass the check at the same moment (PA-19).
+            application.Property(a => a.ApplicantEmailKey).IsRequired();
+            var openStatuses = string.Join(", ", AdoptionApplication.OpenStatuses.Select(s => $"'{s}'"));
+            application.HasIndex(a => new { a.AnimalId, a.ApplicantEmailKey })
+                .IsUnique()
+                .HasFilter($"\"Status\" IN ({openStatuses})")
+                .HasDatabaseName("IX_Applications_AnimalId_ApplicantEmailKey_Open");
+
             // SR-15, NFR-3: one row per status change. The rows are only added, never changed or deleted.
             application.OwnsMany(a => a.History, change =>
             {

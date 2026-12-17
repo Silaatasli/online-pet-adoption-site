@@ -1,7 +1,7 @@
 # Software Requirements Specification
 
-- Cards: PA-14, PA-17 (review), PA-21 (acceptance scenarios)
-- Version: 1.2
+- Cards: PA-14, PA-17 (review), PA-21 (acceptance scenarios), PA-34 (update after PA-12, PA-20, PA-22, PA-33)
+- Version: 1.3
 - Date: 2026-12-17
 - Author: Yonca
 - Based on: [initial-requirements.md](initial-requirements.md) (PA-5, v0.3), INT-1 (PA-4), INT-2 (PA-16)
@@ -55,12 +55,12 @@ Real user accounts and login are out of scope (section 8).
 | ID | Statement | Class | Source | Priority | Status | Version |
 |---|---|---|---|---|---|---|
 | UR-1 | Staff want to keep all animal records in one place so they can see each animal's status quickly. | User, functional | INT-1 General, Animals | Must | Partly done | 0.1 |
-| UR-2 | Applicants want to see the available animals and apply for one online, also from their phone. | User, functional | INT-1 Applications, Other | Must | Partly done | 0.1 |
+| UR-2 | Applicants want to see the available animals and apply for one online, also from their phone. | User, functional | INT-1 Applications, Other | Must | Done | 0.1 |
 | UR-3 | Applicants want to edit or withdraw their application and see its status at every step. | User, functional | INT-1 Applications, Decisions; INT-2 Q5 | Should | Partly done | 1.0 |
 | UR-4 | Staff want to review applications and give a recommendation to the manager. | User, functional | INT-1 People, Decisions | Should | Partly done | 0.1 |
 | UR-5 | The manager wants to approve or reject applications with a reason, and only the manager can do this. | User, functional | INT-1 Decisions; PROP CR-2 | Must | Done | 0.1 |
-| UR-6 | The manager wants to finalize one placement per animal, after a home visit, and handle the other applications for that animal. | User, functional | INT-1 Placement; INT-2 Q2 | Must | Partly done | 0.3 |
-| UR-7 | The manager wants to see who made each decision, when and why. | User, functional | INT-1 Decisions | Should | Agreed | 0.1 |
+| UR-6 | The manager wants to finalize one placement per animal, after a home visit, and handle the other applications for that animal. | User, functional | INT-1 Placement; INT-2 Q2 | Must | Done | 0.3 |
+| UR-7 | The manager wants to see who made each decision, when and why. | User, functional | INT-1 Decisions | Should | Done | 0.1 |
 
 | ID | Rationale | Depends on | Verification |
 |---|---|---|---|
@@ -103,7 +103,7 @@ Real user accounts and login are out of scope (section 8).
 | SR-10 | The system shall let an applicant withdraw their application before it is approved or rejected. | System, functional | INT-1 Applications | Should | Done | 0.1 |
 | SR-11 | The system shall let staff move an application to Under Review and add a recommendation. | System, functional | INT-1 People, Decisions | Should | Partly done | 0.1 |
 | SR-12 | The system shall allow only the application status changes in the transition table in section 6.2. Any other change shall be rejected and the status left unchanged. | System, functional | INT-1 Applications, Placement; INT-2 Q3; A-6; A-7 | Must | Done | 1.0 |
-| SR-23 | The system shall show the applicant the status of their application at every step, using these labels: Submitted = "Received", Under Review and On Hold = "In review", Approved = "Approved: home visit next", Rejected = "Rejected" with the reason, Closed = "Closed: " followed by the closure reason ("Closed: animal adopted" or "Closed: placement cancelled"), Finalized placement = "Adoption completed". | System, functional | INT-2 Q5; REV-1 R-01 | Should | Agreed | 1.1 |
+| SR-23 | The system shall show the applicant the status of their application at every step, using these labels: Submitted = "Received", Under Review and On Hold = "In review", Approved = "Approved: home visit next", Rejected = "Rejected" with the reason, Closed = "Closed: " followed by the closure reason ("Closed: animal adopted" or "Closed: placement cancelled"), Finalized placement = "Adoption completed". | System, functional | INT-2 Q5; REV-1 R-01 | Should | Done | 1.1 |
 
 | ID | Rationale | Depends on | Verification |
 |---|---|---|---|
@@ -123,15 +123,15 @@ Open point: INT-2 did not give a label for Withdrawn. Until the client decides, 
 | ID | Statement | Class | Source | Priority | Status | Version |
 |---|---|---|---|---|---|---|
 | SR-13 | The system shall allow only the manager to approve or reject an application. A request from any other role shall be rejected and the application status left unchanged. | System, functional | INT-1 Decisions; PROP CR-2 | Must | Done | 0.1 |
-| SR-14 | The system shall require a reason when an application is rejected and show that reason to the applicant. | System, functional | INT-1 Decisions; INT-2 Q3 | Must | Partly done | 0.1 |
-| SR-15 | The system shall record, for every decision and status change, who made it, when and the reason if there is one. A reason is recorded for every rejection (SR-14) and every closure ("Animal adopted", "Placement cancelled"). Changes made automatically by the system are recorded with the actor "System". | System, functional | INT-1 Decisions; REV-1 R-10 | Should | Agreed | 1.1 |
+| SR-14 | The system shall require a reason when an application is rejected and show that reason to the applicant. | System, functional | INT-1 Decisions; INT-2 Q3 | Must | Done | 0.1 |
+| SR-15 | The system shall record, for every decision and status change, who made it, when and the reason if there is one. A reason is recorded for every rejection (SR-14) and every closure ("Animal adopted", "Placement cancelled"). Changes made automatically by the system are recorded with the actor "System". | System, functional | INT-1 Decisions; REV-1 R-10 | Should | Done | 1.1 |
 | SR-24 | The system shall show the staff recommendation only to staff and the manager. It shall not be returned to applicants or volunteers. | System, functional | INT-2 Q6 | Should | Agreed | 1.0 |
 
 | ID | Rationale | Depends on | Verification |
 |---|---|---|---|
 | SR-13 | Only authorized staff may decide (PROP CR-2). | none | T |
 | SR-14 | A rejection without a reason feels unfair and leads to calls to the shelter. | SR-13 | T |
-| SR-15 | The shelter needs to answer "who decided this and why" later (UR-7). | SR-12, SR-13 | T, I |
+| SR-15 | The shelter needs to answer "who decided this and why" later (UR-7). The actor is a role, not a person (A-10). | SR-12, SR-13 | T, I |
 | SR-24 | The recommendation is an internal note. The applicant only sees the final decision (INT-2 Q6). | SR-11 | T |
 
 ### 4.4 Placement
@@ -139,12 +139,12 @@ Open point: INT-2 did not give a label for Withdrawn. Until the client decides, 
 | ID | Statement | Class | Source | Priority | Status | Version |
 |---|---|---|---|---|---|---|
 | SR-16 | The system shall refuse to approve an application when its animal is not Available, for example because it already has a Pending placement, and leave the application unchanged. When an application is approved, the system shall create a placement with status Pending and move the other open applications for the same animal to On Hold. | System, functional | INT-1 Placement; A-7; REV-1 R-07 | Must | Done | 1.1 |
-| SR-17 | The system shall let the manager mark a Pending placement as Finalized or Cancelled. Finalizing requires a Passed home visit (SR-21, CH-2). Only the placement status changes in the placement transition table in section 6.2 are allowed. | System, functional | INT-1 Placement; CH-2; REV-1 R-02 | Must | Partly done | 1.1 |
+| SR-17 | The system shall let the manager mark a Pending placement as Finalized or Cancelled. Finalizing requires a Passed home visit (SR-21, CH-2). Only the placement status changes in the placement transition table in section 6.2 are allowed. | System, functional | INT-1 Placement; CH-2; REV-1 R-02 | Must | Done | 1.1 |
 | SR-18 | The system shall reject finalizing a placement for an animal that already has a Finalized placement, and shall not create a new placement record. This also applies when two finalize requests for the same animal arrive at the same time. | System, functional | INT-1 Placement; PROP CR-3; REV-1 R-12 | Must | Done | 1.1 |
 | SR-19 | When a placement is finalized, the system shall close the On Hold applications for that animal with reason "Animal adopted". The approved application stays Approved. | System, functional | INT-1 Placement; INT-2 Q3; REV-1 R-09 | Should | Done | 1.1 |
-| SR-20 | The system shall let staff and the manager record a home visit for a Pending placement with a date, a result (Passed or Failed) and a note. The note is required when the result is Failed. Only one visit result can be recorded per placement, and it cannot be changed. | System, functional | INT-2 Q2; CH-2; REV-1 R-08 | Must | Agreed | 1.1 |
-| SR-21 | The system shall reject finalizing a placement that has no Passed home visit and leave the placement Pending. | System, functional | INT-2 Q2; CH-2 | Must | Agreed | 0.3 |
-| SR-22 | When a Failed home visit is recorded, the system shall cancel the placement and apply the cancellation rules (SR-25). | System, functional | INT-2 Q1, Q2; CH-2 | Must | Agreed | 0.3 |
+| SR-20 | The system shall let staff and the manager record a home visit for a Pending placement with a date, a result (Passed or Failed) and a note. The note is required when the result is Failed. Only one visit result can be recorded per placement, and it cannot be changed. | System, functional | INT-2 Q2; CH-2; REV-1 R-08 | Must | Done | 1.1 |
+| SR-21 | The system shall reject finalizing a placement that has no Passed home visit and leave the placement Pending. | System, functional | INT-2 Q2; CH-2 | Must | Done | 0.3 |
+| SR-22 | When a Failed home visit is recorded, the system shall cancel the placement and apply the cancellation rules (SR-25). | System, functional | INT-2 Q1, Q2; CH-2 | Must | Done | 0.3 |
 | SR-25 | When a placement is cancelled, the system shall close its approved application with reason "Placement cancelled", set the animal back to Available and move the On Hold applications for that animal back to Under Review. | System, functional | INT-2 Q1; A-6 | Must | Done | 1.0 |
 
 | ID | Rationale | Depends on | Verification |
@@ -164,8 +164,8 @@ Open point: INT-2 did not give a label for Withdrawn. Until the client decides, 
 |---|---|---|---|---|---|---|
 | NFR-1 | Animal list and application pages shall load in 3 seconds or less, measured as the browser "Load" time, with test data of 60 animals and 30 applications. | System, non-functional (performance) | INT-1 Other; INT-2 Q4; REV-1 R-11 | Should | Agreed | 1.1 |
 | NFR-2 | Applicant data (name, phone, email, address) shall be returned only to staff and manager users. Requests from volunteers, applicants (other than the applicant who sent the application, identified by email, A-9) and anonymous users shall be refused. | System, non-functional (security) | INT-1 Other; REV-1 R-03 | Must | Partly done | 1.1 |
-| NFR-3 | Applications and their decision history shall be kept for at least 2 years and shall not be deleted by users. | System, non-functional (data retention) | INT-1 Other | Should | Partly done | 0.1 |
-| NFR-4 | Applicant pages (animal list, application form, application status) shall be usable on a 360 px wide phone screen without horizontal scrolling. | System, non-functional (usability) | INT-1 Other; INT-2 Q4 | Should | Agreed | 0.3 |
+| NFR-3 | Applications and their decision history shall be kept for at least 2 years and shall not be deleted by users. | System, non-functional (data retention) | INT-1 Other | Should | Done | 0.1 |
+| NFR-4 | Applicant pages (animal list, application form, application status) shall be usable on a 360 px wide phone screen without horizontal scrolling. | System, non-functional (usability) | INT-1 Other; INT-2 Q4 | Should | Partly done | 0.3 |
 | NFR-5 | Staff and manager pages shall be usable on a 1280 px wide desktop screen without horizontal scrolling. | System, non-functional (usability) | INT-2 Q4; A-8 | Could | Agreed | 1.0 |
 
 | ID | Rationale | Depends on | Verification | How it is measured |
@@ -218,7 +218,7 @@ NFR-1, NFR-2, NFR-4 and NFR-5 are the measurable non-functional requirements. NF
 | Errors | Not the manager: 403. Unknown placement: 404. Placement not Pending, no Passed home visit, or animal already Adopted: 409. In every error case nothing changes. |
 | Side effects | The other applicants see "Closed: animal adopted" (SR-23). |
 
-The home visit check (SR-21) is not built yet; it comes with PA-20.
+The home visit check (SR-21) was added by PA-20.
 
 ### 6.2 Decision tables
 
@@ -287,21 +287,24 @@ from each requirement to the main code and tests. Paths: `Domain` = `src/PetAdop
 | SR-9 | PA-11 | not built | none |
 | SR-10 | PA-11 | `Domain/AdoptionApplication.cs` (`Withdraw`), POST /applications/{id}/withdraw | `ApiTests/ApplicationStatusEndpointsTests.cs` (`Applicant_withdraws_their_application_before_a_decision`, `Withdrawal_after_a_decision_is_refused_and_status_is_unchanged`) |
 | SR-11 | PA-11 | `Domain/AdoptionApplication.cs` (`StartReview`), POST /applications/{id}/review; recommendation not built and has no card yet | `ApiTests/ApplicationStatusEndpointsTests.cs` (`Staff_and_manager_move_a_submitted_application_to_under_review`) |
-| SR-12 | PA-11 | `Domain/AdoptionApplication.cs` (`AllowedTransitions`, `MoveTo`) | `DomainTests/ApplicationStatusTransitionTests.cs` |
+| SR-12 | PA-11, PA-33 | `Domain/AdoptionApplication.cs` (`AllowedTransitions`, `MoveTo`), concurrency check on the application status | `DomainTests/ApplicationStatusTransitionTests.cs`, `ApiTests/ApplicationConcurrencyTests.cs` (`Reject_and_withdraw_for_the_same_application_at_the_same_time_only_one_is_saved`) |
 | SR-13 | PA-10 | `Api/Roles.cs`, POST /applications/{id}/approve and /reject | `ApiTests/ApplicationStatusEndpointsTests.cs` (`Only_the_manager_can_approve_an_application`, `Only_the_manager_can_reject_an_application`) |
-| SR-14 | PA-10 | `Domain/AdoptionApplication.cs` (`Reject`), `ApplicationResponse.RejectionReason`; applicant status page not built | `ApiTests/ApplicationStatusEndpointsTests.cs` (`Rejection_without_a_reason_is_refused_and_status_is_unchanged`) |
-| SR-15 | PA-12 | not built | none |
+| SR-14 | PA-10, PA-22 | `Domain/AdoptionApplication.cs` (`Reject`), `ApplicationResponse.RejectionReason`, GET /applications/{id}/status (`ApplicantStatusResponse.RejectionReason`) | `ApiTests/ApplicationStatusEndpointsTests.cs` (`Rejection_without_a_reason_is_refused_and_status_is_unchanged`), `ApiTests/ApplicantStatusEndpointTests.cs` (`Rejected_application_shows_the_reason_to_the_applicant`) |
+| SR-15 | PA-12 | `Domain/StatusChange.cs`, `Domain/Actors.cs`, `AdoptionApplication.History`, GET /applications/{id}/history | `DomainTests/ApplicationHistoryTests.cs`, `ApiTests/ApplicationHistoryEndpointTests.cs` (`Staff_and_the_manager_see_the_whole_history_in_order`, `Applicants_and_volunteers_cannot_see_the_history`) |
 | SR-16 | PA-9 | POST /applications/{id}/approve, `Domain/Placement.cs` (`Create`), `AdoptionApplication.PutOnHold` | `ApiTests/PlacementEndpointsTests.cs` (`Approval_creates_a_pending_placement_reserves_the_animal_and_puts_the_others_on_hold`), `ApiTests/PlacementConcurrencyTests.cs` (`Two_approvals_for_the_same_animal_at_the_same_time_only_one_succeeds`) |
-| SR-17 | PA-9 | `Domain/Placement.cs` (`MarkFinalized`, `Cancel`), `Api/Placements/PlacementEndpoints.cs` | `DomainTests/PlacementTests.cs`, `ApiTests/PlacementEndpointsTests.cs` (`Only_the_manager_can_finalize_or_cancel_a_placement`) |
+| SR-17 | PA-9, PA-20 | `Domain/Placement.cs` (`MarkFinalized`, `Cancel`), `Api/Placements/PlacementEndpoints.cs` | `DomainTests/PlacementTests.cs`, `ApiTests/PlacementEndpointsTests.cs` (`Only_the_manager_can_finalize_or_cancel_a_placement`, `Cancelled_placement_cannot_be_finalized`), `ApiTests/PlacementConcurrencyTests.cs` (`Two_requests_for_the_same_placement_at_the_same_time_only_one_succeeds`) |
 | SR-18 | PA-9 | `Domain/Placement.cs` (Luna rule), unique index in `Api/Data/PetAdoptionDbContext.cs` | `ApiTests/PlacementEndpointsTests.cs` (`Luna_a_second_placement_cannot_be_finalized_for_the_same_animal`), `ApiTests/PlacementConcurrencyTests.cs` |
 | SR-19 | PA-9 | POST /placements/{id}/finalize, `AdoptionApplication.Close` | `ApiTests/PlacementEndpointsTests.cs` (`Manager_finalizes_a_placement_the_animal_is_adopted_and_the_others_are_closed`) |
-| SR-20, SR-21, SR-22 | PA-20 | not built | none |
-| SR-23 | PA-22 | not built | none |
+| SR-20 | PA-20 | `Domain/Placement.cs` (`RecordVisit`), POST /placements/{id}/visit | `DomainTests/PlacementTests.cs`, `ApiTests/PlacementEndpointsTests.cs` (`Staff_and_the_manager_record_a_passed_home_visit`, `Failed_home_visit_without_a_note_is_refused_and_not_saved`, `Volunteers_and_applicants_cannot_record_a_home_visit`, `Second_home_visit_is_refused_and_the_first_result_stays`), `ApiTests/PlacementConcurrencyTests.cs` (`Two_home_visits_for_the_same_placement_at_the_same_time_only_one_is_saved`) |
+| SR-21 | PA-20 | `Domain/Placement.cs` (`MarkFinalized`) | `DomainTests/PlacementTests.cs` (`Placement_without_a_passed_home_visit_cannot_be_finalized`), `ApiTests/PlacementEndpointsTests.cs` (`Placement_without_a_passed_home_visit_cannot_be_finalized`) |
+| SR-22 | PA-20 | `Domain/Placement.cs` (`RecordVisit`), POST /placements/{id}/visit (`ApplyCancellation`) | `DomainTests/PlacementTests.cs` (`Failed_home_visit_with_a_note_cancels_the_placement`), `ApiTests/PlacementEndpointsTests.cs` (`Failed_home_visit_cancels_the_placement_and_the_animal_and_applications_go_back`) |
+| SR-23 | PA-22 | `Domain/ApplicantStatus.cs` (`LabelFor`), GET /applications/{id}/status, `Api/wwwroot/status.html` | `DomainTests/ApplicantStatusTests.cs`, `ApiTests/ApplicantStatusEndpointTests.cs` (`Applicant_sees_the_label_of_their_own_application_without_contact_data`, `Applicant_sees_adoption_completed_when_the_placement_is_finalized`) |
 | SR-24 | no card yet | not built (no recommendation yet) | none |
 | SR-25 | PA-9 | POST /placements/{id}/cancel, `Animal.Release`, `AdoptionApplication.ReturnToReview` | `ApiTests/PlacementEndpointsTests.cs` (`Manager_cancels_a_placement_and_the_animal_and_applications_go_back`), `DomainTests/PlacementWorkflowTests.cs` (`Approved_application_is_closed_when_its_placement_is_cancelled`) |
-| NFR-1, NFR-4, NFR-5 | PA-23 | not measured yet | none |
+| NFR-1, NFR-5 | PA-23 | not measured yet | none |
+| NFR-4 | PA-22, PA-23 | `Api/wwwroot` (`index.html`, `apply.html`, `status.html`, `style.css`) | `ApiTests/ApplicantPagesTests.cs` (`Applicant_page_is_served_and_fits_a_phone_screen`) only checks that the pages use the phone's width; the 360 px measurement is PA-23 |
 | NFR-2 | PA-10 | `ApplicationResponse` (returns no contact data to any role yet), `Api/Roles.cs` | `ApiTests/ApplicationEndpointsTests.cs` (`Only_applicants_can_submit_applications`), `ApiTests/ApplicationStatusEndpointsTests.cs` (`Applicant_cannot_withdraw_someone_elses_application`); tests for volunteer and anonymous requests and for staff seeing contact data are missing |
-| NFR-3 | PA-12 | no delete endpoint in the API | inspection |
+| NFR-3 | PA-12, PA-33 | no delete endpoint in the API; history stored in its own table | inspection, `ApiTests/ApplicationHistoryEndpointTests.cs` (`History_cannot_be_changed_or_deleted_through_the_api`) |
 
 The acceptance scenarios for the main workflow and their tests are in section 10.
 
@@ -321,6 +324,7 @@ here so this document can be read on its own.
 | A-7 | When an application is approved, Submitted applications for the same animal also move to On Hold. | Confirmed (follow-up talk, 2026-12-14) | SR-16 |
 | A-8 | "Staff pages should work well on desktop" (INT-2 Q4) means usable on a 1280 px wide screen. To confirm with the client at PA-27. | Open | NFR-5 |
 | A-9 | Login is simulated with the `X-Role` header, and an applicant is identified by their email address (REV-1 R-03). | Team decision | SR-8, NFR-2 |
+| A-10 | The application history stores who made a change as a role (Applicant, Staff or Manager), or "System" for automatic changes, not as a person's name. This is because login is simulated with the `X-Role` header (A-9). | Team decision | SR-15, UR-7 |
 
 Requirements that depend on an open assumption may change after the next client session.
 
@@ -355,6 +359,7 @@ anonymization of applicant data after the retention period (REV-1 R-20).
 | 2026-12-15 | 1.0 | First SRS: class, rationale, status, version and verification for each requirement; SR-23, SR-24, SR-25 and NFR-5 added from INT-2; form-based specifications, decision tables and traceability |
 | 2026-12-15 | 1.1 | Independent review (PA-17): CH-3; traceability and status fixes (R-04, R-13, R-17); "Luna rule" explained (R-15); assumptions copied into section 8 (R-16); retention limit out of scope (R-20); open questions R-05 and R-06 |
 | 2026-12-17 | 1.2 | Acceptance scenarios AS-1 to AS-3 for the main workflow (PA-21), section 10 |
+| 2026-12-17 | 1.3 | Status and traceability updated after PA-12, PA-20, PA-22 and PA-33: SR-14, SR-15, SR-17, SR-20 to SR-23, UR-2, UR-6, UR-7 and NFR-3 Done, NFR-4 Partly done; A-10 (history actor is a role) |
 
 ## 10. Acceptance scenarios
 

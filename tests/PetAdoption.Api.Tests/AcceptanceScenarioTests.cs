@@ -168,15 +168,22 @@ public class AcceptanceScenarioTests : IClassFixture<PetAdoptionApiFactory>
     [Fact]
     public async Task AS3_Failed_visit_cancels_the_placement_and_the_others_are_reviewed_again()
     {
-        // Given Pamuk is Pending for Can, and Elif and Deniz are On Hold
+        // Given Pamuk is Available, Can and Elif are Under Review and Deniz is still Submitted
         var pamuk = await StaffAddsAnimal("Pamuk", "Rabbit");
         var can = await Apply(pamuk, "Can", "can.as3@example.com");
         var elif = await Apply(pamuk, "Elif", "elif.as3@example.com");
         var deniz = await Apply(pamuk, "Deniz", "deniz.as3@example.com");
         await StaffReviews(can);
         await StaffReviews(elif);
-        Assert.Equal(HttpStatusCode.OK,
-            (await ClientAs("Manager").PostAsync($"/applications/{can}/approve", null)).StatusCode);
+
+        // When the manager approves Can
+        var approveCan = await ClientAs("Manager").PostAsync($"/applications/{can}/approve", null);
+
+        // Then Pamuk is Pending, and Elif and Deniz are On Hold (A-7)
+        Assert.Equal(HttpStatusCode.OK, approveCan.StatusCode);
+        Assert.Equal(AnimalStatus.Pending, await AnimalStatusOf(pamuk));
+        Assert.Equal(ApplicationStatus.OnHold, await StatusOf(elif));
+        Assert.Equal(ApplicationStatus.OnHold, await StatusOf(deniz));
         var placement = await PlacementOf(can);
 
         // When staff record a Failed visit without a note

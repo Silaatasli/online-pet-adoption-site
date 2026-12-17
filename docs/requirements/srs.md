@@ -1,8 +1,8 @@
 # Software Requirements Specification
 
-- Cards: PA-14, PA-17 (review)
-- Version: 1.1
-- Date: 2026-12-15
+- Cards: PA-14, PA-17 (review), PA-21 (acceptance scenarios)
+- Version: 1.2
+- Date: 2026-12-17
 - Author: Yonca
 - Based on: [initial-requirements.md](initial-requirements.md) (PA-5, v0.3), INT-1 (PA-4), INT-2 (PA-16)
 - Sources:
@@ -303,6 +303,8 @@ from each requirement to the main code and tests. Paths: `Domain` = `src/PetAdop
 | NFR-2 | PA-10 | `ApplicationResponse` (returns no contact data to any role yet), `Api/Roles.cs` | `ApiTests/ApplicationEndpointsTests.cs` (`Only_applicants_can_submit_applications`), `ApiTests/ApplicationStatusEndpointsTests.cs` (`Applicant_cannot_withdraw_someone_elses_application`); tests for volunteer and anonymous requests and for staff seeing contact data are missing |
 | NFR-3 | PA-12 | no delete endpoint in the API | inspection |
 
+The acceptance scenarios for the main workflow and their tests are in section 10.
+
 ## 8. Assumptions and out of scope
 
 A-1 to A-7 were first written in [initial-requirements.md](initial-requirements.md#8-assumptions) and are copied
@@ -352,3 +354,71 @@ anonymization of applicant data after the retention period (REV-1 R-20).
 | 2026-12-15 | 0.3 | INT-2 results, A-6, A-7, CH-2 (SR-20 to SR-22) |
 | 2026-12-15 | 1.0 | First SRS: class, rationale, status, version and verification for each requirement; SR-23, SR-24, SR-25 and NFR-5 added from INT-2; form-based specifications, decision tables and traceability |
 | 2026-12-15 | 1.1 | Independent review (PA-17): CH-3; traceability and status fixes (R-04, R-13, R-17); "Luna rule" explained (R-15); assumptions copied into section 8 (R-16); retention limit out of scope (R-20); open questions R-05 and R-06 |
+| 2026-12-17 | 1.2 | Acceptance scenarios AS-1 to AS-3 for the main workflow (PA-21), section 10 |
+
+## 10. Acceptance scenarios
+
+These scenarios check the main workflow from start to end through the API, the way the shelter uses it. Each one is
+an automated test in `ApiTests/AcceptanceScenarioTests.cs` and runs in CI with the other tests. The test name starts
+with the scenario ID. The concurrent cases were already tested before PA-21, so the scenarios point to those tests.
+
+### AS-1: Luna, two applicants for the same animal
+
+Requirements: SR-16, SR-17, SR-18, SR-19, SR-20, SR-21, SR-23, CH-2
+
+- **Given** staff added Luna (Available), and Ayşe and Mehmet both applied for her and are Under Review
+- **When** the manager approves Ayşe
+- **Then** a Pending placement is created, Luna is Pending, Mehmet is On Hold and sees "In review"
+- **Exception:** the manager then tries to approve Mehmet. This is refused (409) and Mehmet stays On Hold (SR-16).
+- **Exception:** the manager tries to finalize before the home visit. This is refused (409) and the placement stays
+  Pending (SR-21).
+- **When** staff record a Passed home visit and the manager finalizes the placement
+- **Then** Luna is Adopted, Ayşe sees "Adoption completed", Mehmet is Closed and sees "Closed: animal adopted"
+- **Exception:** a second finalize for Luna is refused (409) (SR-18).
+- **Concurrent case:** two approvals for Luna at the same time, or two finalize requests at the same time, leave only
+  one placement.
+- **Final state:** Luna Adopted, Ayşe's application Approved with a Finalized placement, Mehmet's application Closed
+  ("Animal adopted").
+
+### AS-2: Rejection with a reason
+
+Requirements: SR-10, SR-13, SR-14, SR-15, SR-23
+
+- **Given** staff added Max (Available) and Zeynep's application for him is Under Review
+- **When** staff try to reject it, or the manager rejects it without a reason
+- **Then** both are refused (403 and 400) and the application stays Under Review (SR-13, SR-14)
+- **When** the manager rejects it with the reason "Max needs a home with a garden"
+- **Then** Zeynep sees "Rejected" with that reason, and the history shows the manager and the reason (SR-15)
+- **Exception:** Zeynep tries to withdraw after the rejection. This is refused (409) (SR-10).
+- **Concurrent case:** a reject and a withdraw for the same application at the same time; only one is saved.
+- **Final state:** Zeynep's application Rejected with the reason, Max still Available.
+
+### AS-3: Cancelled placement after a failed home visit
+
+Requirements: SR-16, SR-17, SR-20, SR-22, SR-25, A-6, A-7, INT-2 Q1
+
+- **Given** staff added Pamuk (Available); Can, Elif and Deniz applied; Can and Elif are Under Review and Deniz is
+  still Submitted
+- **When** the manager approves Can
+- **Then** Pamuk is Pending, and Elif and Deniz are On Hold (A-7)
+- **Exception:** staff record a Failed visit without a note. This is refused (400) and the placement stays Pending
+  (SR-20).
+- **When** staff record a Failed visit with the note "No safe place for a rabbit"
+- **Then** the placement is Cancelled, Pamuk is Available again, Can's application is Closed and Can sees
+  "Closed: placement cancelled" (SR-22, SR-25, A-6), and Elif and Deniz are Under Review again (INT-2 Q1)
+- **Exception:** the manager tries to finalize the cancelled placement. This is refused (409) (SR-17).
+- **When** the manager approves Elif
+- **Then** a new Pending placement is created, Pamuk is Pending and Deniz is On Hold again
+- **Concurrent case:** a finalize and a cancel for the same placement at the same time, or two home visits at the
+  same time; only one is saved.
+- **Final state:** Pamuk Pending for Elif, Can's application Closed ("Placement cancelled"), Deniz On Hold.
+
+### Traceability of the scenarios
+
+Paths as in section 7.
+
+| Scenario | Requirements | Test | Concurrent case tests |
+|---|---|---|---|
+| AS-1 | SR-16 to SR-21, SR-23, CH-2 | `ApiTests/AcceptanceScenarioTests.cs` (`AS1_Luna_two_applicants_one_adopts_after_a_passed_visit_and_the_other_is_closed`) | `ApiTests/PlacementConcurrencyTests.cs` (`Two_approvals_for_the_same_animal_at_the_same_time_only_one_succeeds`, `Two_finalize_requests_at_the_same_time_leave_one_finalized_placement`) |
+| AS-2 | SR-10, SR-13, SR-14, SR-15, SR-23 | `ApiTests/AcceptanceScenarioTests.cs` (`AS2_Rejection_needs_a_reason_and_the_applicant_sees_it`) | `ApiTests/ApplicationConcurrencyTests.cs` (`Reject_and_withdraw_for_the_same_application_at_the_same_time_only_one_is_saved`) |
+| AS-3 | SR-16, SR-17, SR-20, SR-22, SR-25, A-6, A-7 | `ApiTests/AcceptanceScenarioTests.cs` (`AS3_Failed_visit_cancels_the_placement_and_the_others_are_reviewed_again`) | `ApiTests/PlacementConcurrencyTests.cs` (`Two_requests_for_the_same_placement_at_the_same_time_only_one_succeeds`, `Two_home_visits_for_the_same_placement_at_the_same_time_only_one_is_saved`) |

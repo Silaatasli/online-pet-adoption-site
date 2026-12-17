@@ -37,6 +37,8 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 26 | PA-12 | The history records whether staff or the manager started the review; no other actor can | Beyza | `969adad` | `c9e067c` | `6eff3d9` |
 | 27 | PA-12 | Staff and the manager see the application history in order; other roles cannot, and nobody can change it | Beyza | `ac06ea3` | `f26ef17` | not needed (see cycle 27) |
 | 28 | PA-33 | Two status changes for the same application at the same moment: only one is saved (defect D-7, from review) | Sıla | `e5bcbb2` | `592aa59` | not needed (see cycle 28) |
+| 29 | PA-19 | The database refuses a second open application from the same applicant (email, any case) for the same animal | Sıla | `5348fb6` | `4c61588` | `e5b7438` |
+| 30 | PA-19 | Parallel applications from the same applicant: one is saved, the others get 409, not a server error | Sıla | `8668376` | `8cabd9b` | `2f09fdc` |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -1299,3 +1301,99 @@ time one request got `200` and four got `409`, and the history had one decision 
 
 ### Refactor
 - Not needed. The fix is one line in the database mapping, with the same comment style as the other tokens.
+
+Follow-up: review of PR #22 (Beyza) suggested the riskier pair, approve and reject at the same moment, because approve
+also reserves the animal and creates a placement. The test
+`Approve_and_reject_for_the_same_application_at_the_same_time_only_one_is_saved` was added in PR #24 (PA-19,
+commit [`89554fa`](https://github.com/Silaatasli/online-pet-adoption-site/commit/89554faae23be437f1f34e6659279c571bebb084)). It uses the same concurrency token, so it
+passed at once and is not a TDD cycle. To check that it can fail, the token was removed for a local run: the test
+failed 3 of 3 times, and passed again with the token.
+
+## Cycle 29: The database refuses a second open application from the same applicant
+
+- Card: PA-19 (requirement SR-8)
+- Author: Sıla
+- Date: 2026-12-17
+- Tests: `tests/PetAdoption.Api.Tests/OpenApplicationDatabaseRuleTests.cs` (refused for the same email and for the
+  same email in another case; allowed after the earlier application is closed; allowed for another animal or email)
+- Until now SR-8 was checked only in the API. The tests save applications straight through the database context, so
+  only a database rule can stop the second one. The same person may type their email in a different case (A-9), so
+  the rule compares a normalized email.
+- No stub was needed: the tests compile against the existing code.
+
+### Red
+- Commit: [`5348fb6`](https://github.com/Silaatasli/online-pet-adoption-site/commit/5348fb6336aad256ae8772c626deafd5adbe6776), tag `tdd-29-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/50070364639
+- The database saved the second open application. The two "allowed" tests passed, as expected: they guard against
+  a rule that is too strict.
+
+```
+Failed PetAdoption.Api.Tests.OpenApplicationDatabaseRuleTests.Database_refuses_a_second_open_application_for_the_same_animal_and_email(firstEmail: "ayse.db@example.com", secondEmail: "ayse.db@example.com")
+  Assert.Throws() Failure: No exception was thrown
+Failed PetAdoption.Api.Tests.OpenApplicationDatabaseRuleTests.Database_refuses_a_second_open_application_for_the_same_animal_and_email(firstEmail: "ayse.case@example.com", secondEmail: " Ayse.Case@Example.com ")
+  Assert.Throws() Failure: No exception was thrown
+Failed!  - Failed: 2, Passed: 106, Skipped: 0, Total: 108 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`4c61588`](https://github.com/Silaatasli/online-pet-adoption-site/commit/4c615883a68b0d8e85dfffeedd719005ad90ec64), tag `tdd-29-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/50070662351
+- `AdoptionApplication.ApplicantEmailKey` keeps the email without spaces and in lower case. A unique index on
+  animal and email key, only for open statuses (`IX_Applications_AnimalId_ApplicantEmailKey_Open`), refuses the second
+  open application. The filter is built from `AdoptionApplication.OpenStatuses`, so the two cannot drift apart.
+  Migration `EnforceOneOpenApplicationPerApplicant` fills the key for existing applications before it creates the
+  index.
+
+```
+Passed!  - Failed: 0, Passed: 77, Skipped: 0, Total: 77 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 108, Skipped: 0, Total: 108 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Commit: [`e5b7438`](https://github.com/Silaatasli/online-pet-adoption-site/commit/e5b74387987f53ad516127e59d5019958935d491), tag `tdd-29-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/50070741975
+- The API's open application check compares the email key, so the API and the database use the same rule. No
+  behaviour change.
+
+## Cycle 30: Parallel applications from the same applicant get 409, not a server error
+
+- Card: PA-19 (requirement SR-8)
+- Author: Sıla
+- Date: 2026-12-17
+- Test: `Same_applicant_applies_for_the_same_animal_several_times_at_once_only_one_is_saved` in
+  `tests/PetAdoption.Api.Tests/ApplicationConcurrencyTests.cs` (5 requests at the same moment, the email in
+  different cases)
+
+### Red
+- Commit: [`8668376`](https://github.com/Silaatasli/online-pet-adoption-site/commit/8668376d0e9e3c19f6e9b281f88314b1fe5edbe7), tag `tdd-30-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/50070916920
+- All requests passed the API check at the same moment. The index kept one application, but the error for the
+  others was not handled, so the API would have answered with a server error. The test failed in 5 of 5 local runs.
+  (The CI run tests the branch merged with `main`, which had 3 more tests from PA-21.)
+
+```
+Failed PetAdoption.Api.Tests.ApplicationConcurrencyTests.Same_applicant_applies_for_the_same_animal_several_times_at_once_only_one_is_saved
+  Microsoft.EntityFrameworkCore.DbUpdateException : An error occurred while saving the entity changes. See the inner exception for details.
+Failed!  - Failed: 1, Passed: 111, Skipped: 0, Total: 112 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`8cabd9b`](https://github.com/Silaatasli/online-pet-adoption-site/commit/8cabd9b8f4777f6b8a036ca27d3b3b1b29cef0e0), tag `tdd-30-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/50071271003
+- When saving fails on the index, the API returns `409` with the same message as the normal check. The test passed in
+  5 of 5 local runs.
+
+```
+Passed!  - Failed: 0, Passed: 77, Skipped: 0, Total: 77 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 109, Skipped: 0, Total: 109 - PetAdoption.Api.Tests.dll
+```
+
+Manual check on PostgreSQL (docker compose, existing data): before the migration, no applicant had two open
+applications for the same animal. The migration ran at start-up and filled the key for all 18 existing applications.
+The same email in another case got `409`; after a withdrawal a new application got `201`. Five applications at the
+same moment with the email in different cases, 3 runs: each time one `201` and four `409`.
+
+### Refactor
+- Commit: [`2f09fdc`](https://github.com/Silaatasli/online-pet-adoption-site/commit/2f09fdc909e5f3bee10c1754020e44c80345dd6d), tag `tdd-30-refactor`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/50071356234
+- The duplicate message is one constant. No behaviour change.

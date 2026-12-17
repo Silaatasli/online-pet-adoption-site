@@ -6,6 +6,8 @@ namespace PetAdoption.Api.Applications;
 
 public static class ApplicationEndpoints
 {
+    private const string DuplicateOpenApplication = "You already have an open application for this animal.";
+
     public static void MapApplicationEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/applications", async (SubmitApplicationRequest request, HttpRequest http, PetAdoptionDbContext db) =>
@@ -28,18 +30,26 @@ public static class ApplicationEndpoints
                 return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
             }
 
-            // Same applicant = same email, compared without case, until there is real authentication.
-            var email = application.Applicant.Email.Trim().ToLower();
+            // Same applicant = same email, compared without case, until there is real authentication (A-9).
             var hasOpenApplication = await db.Applications.AnyAsync(a =>
                 a.AnimalId == animal.Id &&
-                a.Applicant.Email.Trim().ToLower() == email &&
+                a.ApplicantEmailKey == application.ApplicantEmailKey &&
                 AdoptionApplication.OpenStatuses.Contains(a.Status));
             if (hasOpenApplication)
-                return Results.Problem("You already have an open application for this animal.",
+                return Results.Problem(DuplicateOpenApplication,
                     statusCode: StatusCodes.Status409Conflict);
 
             db.Applications.Add(application);
-            await db.SaveChangesAsync();
+            try
+            {
+                await db.SaveChangesAsync();
+            }
+            catch (DbUpdateException)
+            {
+                // Two requests passed the check above at the same moment; the database index kept only one (PA-19).
+                return Results.Problem(DuplicateOpenApplication,
+                    statusCode: StatusCodes.Status409Conflict);
+            }
 
             return Results.Json(ApplicationResponse.From(application), statusCode: StatusCodes.Status201Created);
         });

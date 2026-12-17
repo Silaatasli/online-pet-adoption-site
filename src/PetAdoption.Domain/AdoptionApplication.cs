@@ -15,6 +15,10 @@ public class AdoptionApplication
     public string? RejectionReason { get; private set; }
     public string? ClosureReason { get; private set; }
 
+    // The applicant's email without spaces and in lower case. The database uses it to allow only one open application
+    // per applicant per animal (SR-8), because the same person may type their email in a different case.
+    public string ApplicantEmailKey { get; private set; } = "";
+
     private readonly List<StatusChange> _history = [];
 
     // Every status change, oldest first (SR-15).
@@ -35,6 +39,7 @@ public class AdoptionApplication
         Id = Guid.NewGuid();
         AnimalId = animalId;
         Applicant = applicant;
+        ApplicantEmailKey = applicant.Email.Trim().ToLowerInvariant();
         Status = ApplicationStatus.Submitted;
         _history.Add(new StatusChange(null, Status, Actors.Applicant, DateTimeOffset.UtcNow, null));
     }

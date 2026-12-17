@@ -28,11 +28,10 @@ public static class ApplicationEndpoints
                 return Results.Problem(ex.Message, statusCode: StatusCodes.Status400BadRequest);
             }
 
-            // Same applicant = same email, compared without case, until there is real authentication.
-            var email = application.Applicant.Email.Trim().ToLower();
+            // Same applicant = same email, compared without case, until there is real authentication (A-9).
             var hasOpenApplication = await db.Applications.AnyAsync(a =>
                 a.AnimalId == animal.Id &&
-                a.Applicant.Email.Trim().ToLower() == email &&
+                a.ApplicantEmailKey == application.ApplicantEmailKey &&
                 AdoptionApplication.OpenStatuses.Contains(a.Status));
             if (hasOpenApplication)
                 return Results.Problem("You already have an open application for this animal.",

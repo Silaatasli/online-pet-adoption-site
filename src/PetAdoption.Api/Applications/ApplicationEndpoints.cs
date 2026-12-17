@@ -6,6 +6,8 @@ namespace PetAdoption.Api.Applications;
 
 public static class ApplicationEndpoints
 {
+    private const string DuplicateOpenApplication = "You already have an open application for this animal.";
+
     public static void MapApplicationEndpoints(this IEndpointRouteBuilder app)
     {
         app.MapPost("/applications", async (SubmitApplicationRequest request, HttpRequest http, PetAdoptionDbContext db) =>
@@ -34,7 +36,7 @@ public static class ApplicationEndpoints
                 a.ApplicantEmailKey == application.ApplicantEmailKey &&
                 AdoptionApplication.OpenStatuses.Contains(a.Status));
             if (hasOpenApplication)
-                return Results.Problem("You already have an open application for this animal.",
+                return Results.Problem(DuplicateOpenApplication,
                     statusCode: StatusCodes.Status409Conflict);
 
             db.Applications.Add(application);
@@ -45,7 +47,7 @@ public static class ApplicationEndpoints
             catch (DbUpdateException)
             {
                 // Two requests passed the check above at the same moment; the database index kept only one (PA-19).
-                return Results.Problem("You already have an open application for this animal.",
+                return Results.Problem(DuplicateOpenApplication,
                     statusCode: StatusCodes.Status409Conflict);
             }
 

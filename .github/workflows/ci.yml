@@ -47,6 +47,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # QEMU runs the arm64 steps of the runtime stage; the .NET build itself is cross-compiled (see Dockerfile).
+      - uses: docker/setup-qemu-action@v3
+
       - uses: docker/setup-buildx-action@v3
 
       - name: Log in to GitHub Packages
@@ -70,6 +73,8 @@ jobs:
         uses: docker/build-push-action@v6
         with:
           context: .
+          # amd64 for Windows and Linux PCs, arm64 for Apple silicon Macs (found in PA-26).
+          platforms: linux/amd64,linux/arm64
           push: ${{ github.event_name == 'push' }}
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}

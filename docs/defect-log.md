@@ -50,8 +50,10 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
   [`21472a5`](https://github.com/Silaatasli/online-pet-adoption-site/commit/21472a5), fix
   [`2b5859f`](https://github.com/Silaatasli/online-pet-adoption-site/commit/2b5859f). Test
   `Two_requests_for_the_same_placement_at_the_same_time_only_one_succeeds` in
-  `tests/PetAdoption.Api.Tests/PlacementConcurrencyTests.cs`. Checked again on PostgreSQL: finalize, finalize, cancel
-  gave `200`, `409`, `409`.
+  `tests/PetAdoption.Api.Tests/PlacementConcurrencyTests.cs`. The first check on PostgreSQL after the fix
+  (2026-12-14) was not recorded. Re-checked on PostgreSQL 17 on 2026-12-18 (main `89b85f4`, 3 runs of finalize,
+  finalize, cancel at the same moment): each run one `200` and two `409`, the placement Finalized and the animal
+  Adopted ([output in the review of PR #29](https://github.com/Silaatasli/online-pet-adoption-site/pull/29#pullrequestreview-6416869256)).
 - **Type:** Concurrency · **Severity:** Major
 
 ### D-2: Missing age saved as 0; unknown role saw all animals; long name gave a 500 error
@@ -133,7 +135,10 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 - **Regression evidence:** failing test first
   [`525a023`](https://github.com/Silaatasli/online-pet-adoption-site/commit/525a023) (5 visits at the same moment),
   fix [`eb72ea5`](https://github.com/Silaatasli/online-pet-adoption-site/commit/eb72ea5). Test
-  `Two_home_visits_for_the_same_placement_at_the_same_time_only_one_is_saved`.
+  `Two_home_visits_for_the_same_placement_at_the_same_time_only_one_is_saved`. The first check on PostgreSQL
+  (2026-12-16) was not recorded. Re-checked on PostgreSQL 17 on 2026-12-18 (main `89b85f4`, 3 runs of five visit
+  results at the same moment): each run one `200` and four `409`, one result saved
+  ([output in the review of PR #29](https://github.com/Silaatasli/online-pet-adoption-site/pull/29#pullrequestreview-6416869256)).
 - **Type:** Concurrency · **Severity:** Major
 
 ### D-7: A reject and a withdraw at the same moment were both saved

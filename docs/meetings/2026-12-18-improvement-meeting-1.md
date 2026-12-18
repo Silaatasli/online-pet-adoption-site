@@ -147,7 +147,9 @@ Notes (which one and why):
 5. Docker Hub 429 and the CI that did not run on the conflicting PR #20 go into the defect log (PA-28). If the 429
    happens again, Sıla adds a Docker Hub login to CI.
 6. Document pull requests are split into smaller parts where possible (for example the SRS section by section).
-7. Nobody pulls a second card from Ready before finishing the current one (In Progress limit: one per person).
+7. Nobody pulls a second card from Ready while their current card is still in In Progress (In Progress limit: one
+   per person). Once the pull request is open and the card is in In Review, the member may pull the next card, so
+   nobody sits idle while waiting for a review. Reviews still come before new work.
 8. PA-32 is done before PA-23: PA-32 is a code card and changes NFR-2 in the SRS; PA-23 (measurements) makes more
    sense after that.
 9. PR #26 (arm64 image) was not the independent setup attempt itself (PA-26) but a separate task that makes the

@@ -153,8 +153,7 @@ Notes (which one and why):
 8. PA-32 is done before PA-23: PA-32 is a code card and changes NFR-2 in the SRS; PA-23 (measurements) makes more
    sense after that.
 9. PR #26 (arm64 image) was not the independent setup attempt itself (PA-26) but a separate task that makes the
-   attempt possible, so it gets its own card. Already done on 2026-12-17: the card PA-35 was opened and PR #26 was
-   renamed to PA-35 and merged.
+   attempt possible, so it gets its own card, and the pull request title uses the new card key.
 
 ## Next work
 
@@ -166,6 +165,7 @@ Notes (which one and why):
 
 ## Follow-up (after the meeting)
 
+- 2026-12-18: decision 9 done: the card PA-35 was opened, PR #26 was renamed to PA-35 and merged.
 - 2026-12-18: PA-32 (PR #27) merged, as agreed before PA-23.
 
 ## Open questions

@@ -30,6 +30,14 @@ public record ApplicationResponse(
         new(a.Id, a.AnimalId, a.Status, a.RejectionReason, a.ClosureReason);
 }
 
+// For staff and the manager only, includes the applicant's contact data (NFR-2).
+public record ApplicationDetailsResponse(
+    Guid Id, Guid AnimalId, ApplicationStatus Status, string Name, string Phone, string Email, string Address)
+{
+    public static ApplicationDetailsResponse From(AdoptionApplication a) =>
+        new(a.Id, a.AnimalId, a.Status, a.Applicant.Name, a.Applicant.Phone, a.Applicant.Email, a.Applicant.Address);
+}
+
 public record ApplicantStatusResponse(Guid Id, Guid AnimalId, string Label, string? RejectionReason)
 {
     public static ApplicantStatusResponse From(AdoptionApplication a, PlacementStatus? placementStatus) =>

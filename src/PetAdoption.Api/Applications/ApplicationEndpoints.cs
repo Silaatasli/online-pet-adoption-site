@@ -54,6 +54,20 @@ public static class ApplicationEndpoints
             return Results.Json(ApplicationResponse.From(application), statusCode: StatusCodes.Status201Created);
         });
 
+        // NFR-2: only staff and the manager see the applicant's contact details.
+        app.MapGet("/applications/{id:guid}", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
+        {
+            if (!Roles.IsStaffOrManager(Roles.Of(http)))
+                return Results.Problem("Only staff and the manager can see an application's details.",
+                    statusCode: StatusCodes.Status403Forbidden);
+
+            var application = await db.Applications.FirstOrDefaultAsync(a => a.Id == id);
+            if (application is null)
+                return Results.Problem("Application not found.", statusCode: StatusCodes.Status404NotFound);
+
+            return Results.Ok(ApplicationDetailsResponse.From(application));
+        });
+
         app.MapPost("/applications/{id:guid}/review", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
         {
             var role = Roles.Of(http);

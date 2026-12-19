@@ -27,6 +27,9 @@ Board columns in Jira: Backlog, Ready, In Progress, In Review, Done.
 
 - **Pull, do not push:** a member takes new work only when the WIP limit allows it. Finishing reviews comes before
   starting new work.
+- **One item at a time:** a member does not pull a second item from Ready while their current item is in In Progress.
+  Once its pull request is open and the item is in In Review, the member may pull the next one. Reviews still come
+  before new work.
 - **Moving to Done:** the person who merges the pull request moves the item to Done and adds the merge link as a
   comment on the item.
 - **WIP limit breach:** allowed only in an emergency. The breach and the reason are noted in the item comment and
@@ -74,3 +77,4 @@ Measures are reviewed weekly. At least one observed bottleneck and the action ta
 | 2026-12-18 | New section "Pull requests and TDD work": merge main before pushing a Red commit, reserve TDD cycle numbers on the item, tell the team before changing shared files | Improvement meeting 1, Improvement 1: a Red commit with no CI run (cycle 27) and renumbered TDD cycles (22 to 24) |
 | 2026-12-18 | Reviewer assigned and link posted in the team chat; first review within 8 hours | Improvement meeting 1, Improvement 2 (PA-29): 71% of cycle time in In Review |
 | 2026-12-18 | The person who merges moves the item to Done and adds the merge link | Improvement meeting 1: Done means merged; PA-12 was moved by the person who merged it |
+| 2026-12-18 | A member may pull the next item once the current one is in In Review | Improvement meeting 1, decision 7: nobody sits idle while waiting for a review |

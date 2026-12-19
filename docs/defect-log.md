@@ -33,6 +33,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | D-9 | 2026-12-14 | CI (#14, #20, main) | The docker-image job failed because Docker Hub refused or limited requests | CI infrastructure | CI | Minor | Open (outside service); action agreed |
 | D-10 | 2026-12-16 | PA-12, #20 | CI did not run on a pull request with conflicts, so a Red commit has no CI run | Process | Team | Major | Fixed by a policy change |
 | D-11 | 2026-12-16 | PA-22 and PA-12 | TDD cycle numbers 22 to 24 were used twice | Process | Team | Minor | Fixed by a policy change |
+| D-12 | 2026-12-19 | PA-25, #31 | A rollback across a migration looked healthy but broke the one open application rule | Build and deployment | Manual test (rollback rehearsal) | Major | Fixed |
 
 ## Defects
 
@@ -227,6 +228,28 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
   target 0.
 - **Type:** Process · **Severity:** Minor
 
+### D-12: A rollback across a migration looked healthy but broke the one open application rule
+
+- **Date found:** 2026-12-19 · **Card / PR:** PA-25, PR #31 · **Found by:** manual test (Sıla, rollback rehearsal in
+  the test environment)
+- **Symptom:** after rolling back from `sha-cd0d72d` to `sha-1117f82` (before the PA-19 migration), `/health` was
+  `Healthy` and the smoke test passed, but a second applicant for the same animal got `500`. Log:
+  `23505: duplicate key value violates unique constraint "IX_Applications_AnimalId_ApplicantEmailKey_Open"`.
+- **Root cause:** the API only applies migrations forward, so the older version ran on the newer database schema. It
+  does not know the column `ApplicantEmailKey`, so the database filled in the default `''`. Two open applications for
+  the same animal then had the same key, and the unique index refused the second one. 2 applications were saved with
+  an empty key.
+- **Fix:** rolled forward to `sha-cd0d72d` and filled the empty keys with the same SQL as the migration (2 rows):
+  `UPDATE "Applications" SET "ApplicantEmailKey" = lower(trim("ApplicantEmail")) WHERE "ApplicantEmailKey" = '';`
+  Process change in `docs/deployments.md`: check for migrations between the two versions before a rollback, and take a
+  backup with `pg_dump` before deploying a version with a new migration.
+- **Regression evidence:** after the repair, two applicants for the same animal both got `201` on `sha-cd0d72d`. The
+  old smoke test did not show the problem, so it has a new step 7 (a second applicant for the same animal). Times,
+  image digests and outputs:
+  [rollback rehearsal in `docs/deployments.md`](deployments.md#2026-12-19-rollback-rehearsal-pa-25).
+- **Type:** Build and deployment · **Severity:** Major (a valid application was refused, but only after a rollback
+  across a migration; found in the test environment)
+
 ## Environment problems
 
 Smaller problems in the local setup. They were fixed when they appeared and are not counted as product defects.
@@ -246,9 +269,11 @@ Smaller problems in the local setup. They were fixed when they appeared and are 
 | L-4 | Concurrency tests need a file-based SQLite database: with in-memory SQLite all requests share one connection, so they do not really run at the same time and the problem does not show | D-1 | Test setup: `tests/PetAdoption.Api.Tests/FileDatabaseApiFactory.cs` |
 | L-5 | When a status table row is used by a staff action, check that the action allows only the case the client asked for | D-3 | Test: cycle 10; the same kind of finding came up again in review of PR #13 (`MoveTo` is public) |
 | L-6 | Before rerunning a failing CI job, read the error; an outside service limit gets worse with reruns | D-9 | Meeting decision: Docker Hub login if the 429 comes back |
+| L-7 | A rollback can look healthy and still break a rule. Before a rollback, check for migrations between the two versions; if there are any, restore the backup or roll forward | D-12 | Deployment steps: rollback section and smoke test step 7 in `docs/deployments.md` |
 
 ## History
 
 | Date | Change |
 |------|--------|
 | 2026-12-18 | Log created with D-1 to D-11 (PA-28) |
+| 2026-12-19 | Added D-12 and L-7, found in the rollback rehearsal (PA-25) |

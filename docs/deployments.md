@@ -17,7 +17,8 @@ After every deployment, run the smoke test below and add a row to the log.
 
 ## Before a deployment: back up the database
 
-Migrations only go forward (see "Rollback" below), so take a backup before deploying a version with a new migration:
+The API only applies migrations forward (see "Rollback" below), so take a backup before deploying a version with a
+new migration:
 
 ```bash
 docker compose exec -T db pg_dump -U petadoption -d petadoption > backup-<date>.sql
@@ -100,8 +101,9 @@ curl http://localhost:8080/health
 
 Then run the smoke test.
 
-**Data compatibility.** The API applies migrations at startup, and there are no down migrations. An older version
-does not undo the newer migrations; it runs on the newer database schema.
+**Data compatibility.** The API applies migrations at startup and only forward: the migrations have `Down` methods,
+but the API never runs them. An older version does not undo the newer migrations; it runs on the newer database
+schema.
 
 - If no migration was added between the two versions, the rollback is safe (rehearsal step 3 below).
 - If the newer version added a migration, the older version may write data that the newer schema does not expect

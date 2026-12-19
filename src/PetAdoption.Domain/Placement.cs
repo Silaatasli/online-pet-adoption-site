@@ -43,9 +43,6 @@ public class Placement
         if (VisitResult != Domain.VisitResult.Passed)
             throw new InvalidOperationException("A placement can only be finalized after a Passed home visit.");
 
-        // Luna rule: one finalized placement per animal (SR-18, CR-3).
-        if (animal.Status == AnimalStatus.Adopted)
-            throw new InvalidOperationException("This animal already has a finalized placement.");
 
         Status = PlacementStatus.Finalized;
         animal.MarkAdopted();

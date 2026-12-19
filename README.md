@@ -18,6 +18,39 @@ curl http://localhost:8080/health        # Healthy
 docker compose down                      # stop (data is kept in the db-data volume)
 ```
 
+### First time setup (no programming tools needed)
+You only need Docker Desktop and Git. The commands are the same on Windows, macOS and Linux.
+
+1. Install and start [Docker Desktop](https://www.docker.com/products/docker-desktop/). Wait until it says it is
+   running.
+2. Get the code and go into its folder:
+   ```bash
+   git clone https://github.com/Silaatasli/online-pet-adoption-site.git
+   cd online-pet-adoption-site
+   ```
+3. Start the system. The first start downloads and builds everything, which can take a few minutes:
+   ```bash
+   docker compose up -d --build
+   ```
+4. Open http://localhost:8080/health in a browser. It should show `Healthy`. If it does not, wait a minute and
+   reload.
+5. Open http://localhost:8080 to see the site. The animal list is empty until you load test data.
+
+### Load test data
+```bash
+docker compose --profile seed run --rm seed
+```
+This adds 6 animals and 1 application through the API (script: [scripts/seed.sh](scripts/seed.sh)). The first time,
+Docker also downloads a small image, so you will see some "Pulling" lines. At the end it prints an application number
+(a long code, copy and paste it) and the email `test@example.com`; enter both on http://localhost:8080/status.html to
+see the application's status. Run it once after a reset; running it again adds the animals a second time.
+
+### Reset to empty
+```bash
+docker compose down -v                   # stops everything and deletes all data
+docker compose up -d                     # starts again with an empty database
+```
+
 Every merge to `main` publishes a container image to GitHub Packages,
 `ghcr.io/silaatasli/online-pet-adoption-site`, tagged `sha-<commit>` and `latest`, for `linux/amd64` (Windows and Linux
 PCs) and `linux/arm64` (Apple silicon Macs). To run a published image:

@@ -1,8 +1,8 @@
 # Software Requirements Specification
 
-- Cards: PA-14, PA-17 (review), PA-21 (acceptance scenarios), PA-34 (update after PA-12, PA-20, PA-22, PA-33), PA-32
-- Version: 1.4
-- Date: 2026-12-18
+- Cards: PA-14, PA-17 (review), PA-21 (acceptance scenarios), PA-34 (update after PA-12, PA-20, PA-22, PA-33), PA-32, PA-23
+- Version: 1.5
+- Date: 2026-12-22
 - Author: Yonca
 - Based on: [initial-requirements.md](initial-requirements.md) (PA-5, v0.3), INT-1 (PA-4), INT-2 (PA-16)
 - Sources:
@@ -162,10 +162,10 @@ Open point: INT-2 did not give a label for Withdrawn. Until the client decides, 
 
 | ID | Statement | Class | Source | Priority | Status | Version |
 |---|---|---|---|---|---|---|
-| NFR-1 | Animal list and application pages shall load in 3 seconds or less, measured as the browser "Load" time, with test data of 60 animals and 30 applications. | System, non-functional (performance) | INT-1 Other; INT-2 Q4; REV-1 R-11 | Should | Agreed | 1.1 |
+| NFR-1 | Animal list and application pages shall load in 3 seconds or less, measured as the browser "Load" time, with test data of 60 animals and 30 applications. | System, non-functional (performance) | INT-1 Other; INT-2 Q4; REV-1 R-11 | Should | Done | 1.1 |
 | NFR-2 | Applicant data (name, phone, email, address) shall be returned only to staff and manager users. Requests from volunteers, applicants (other than the applicant who sent the application, identified by email, A-9) and anonymous users shall be refused. | System, non-functional (security) | INT-1 Other; REV-1 R-03 | Must | Done | 1.4 |
 | NFR-3 | Applications and their decision history shall be kept for at least 2 years and shall not be deleted by users. | System, non-functional (data retention) | INT-1 Other | Should | Done | 0.1 |
-| NFR-4 | Applicant pages (animal list, application form, application status) shall be usable on a 360 px wide phone screen without horizontal scrolling. | System, non-functional (usability) | INT-1 Other; INT-2 Q4 | Should | Partly done | 0.3 |
+| NFR-4 | Applicant pages (animal list, application form, application status) shall be usable on a 360 px wide phone screen without horizontal scrolling. | System, non-functional (usability) | INT-1 Other; INT-2 Q4 | Should | Done | 0.3 |
 | NFR-5 | Staff and manager pages shall be usable on a 1280 px wide desktop screen without horizontal scrolling. | System, non-functional (usability) | INT-2 Q4; A-8 | Could | Agreed | 1.0 |
 
 | ID | Rationale | Depends on | Verification | How it is measured |
@@ -174,7 +174,7 @@ Open point: INT-2 did not give a label for Withdrawn. Until the client decides, 
 | NFR-2 | Applicant data is personal data and must be protected. | SR-13 | T | One test per role for each endpoint that returns application data; every request from a refused role must get 403 and no applicant data. |
 | NFR-3 | The shelter must be able to answer questions about past adoptions. A maximum retention time is out of scope for now (section 8). | SR-15 | I | Check that the API has no delete endpoint for applications or history, and that rows have a creation date. |
 | NFR-4 | Most applicants use their phones (INT-2 Q4). | SR-5, SR-6, SR-23 | M | Open each applicant page in a 360 px browser window; page width must not be larger than 360 px (PA-23). |
-| NFR-5 | Staff mostly work on computers (INT-2 Q4). The client said "desktop"; 1280 px is our assumption (A-8). | none | M | Open each staff page in a 1280 px browser window; page width must not be larger than 1280 px. |
+| NFR-5 | Staff mostly work on computers (INT-2 Q4). The client said "desktop"; 1280 px is our assumption (A-8). | none | M | Open each staff page in a 1280 px browser window; page width must not be larger than 1280 px. Not measured yet: there are no staff pages in the first version. |
 
 NFR-1, NFR-2, NFR-4 and NFR-5 are the measurable non-functional requirements. NFR-3 is checked by inspection.
 
@@ -301,8 +301,9 @@ from each requirement to the main code and tests. Paths: `Domain` = `src/PetAdop
 | SR-23 | PA-22 | `Domain/ApplicantStatus.cs` (`LabelFor`), GET /applications/{id}/status, `Api/wwwroot/status.html` | `DomainTests/ApplicantStatusTests.cs`, `ApiTests/ApplicantStatusEndpointTests.cs` (`Applicant_sees_the_label_of_their_own_application_without_contact_data`, `Applicant_sees_adoption_completed_when_the_placement_is_finalized`) |
 | SR-24 | no card yet | not built (no recommendation yet) | none |
 | SR-25 | PA-9 | POST /placements/{id}/cancel, `Animal.Release`, `AdoptionApplication.ReturnToReview` | `ApiTests/PlacementEndpointsTests.cs` (`Manager_cancels_a_placement_and_the_animal_and_applications_go_back`), `DomainTests/PlacementWorkflowTests.cs` (`Approved_application_is_closed_when_its_placement_is_cancelled`) |
-| NFR-1, NFR-5 | PA-23 | not measured yet | none |
-| NFR-4 | PA-22, PA-23 | `Api/wwwroot` (`index.html`, `apply.html`, `status.html`, `style.css`) | `ApiTests/ApplicantPagesTests.cs` (`Applicant_page_is_served_and_fits_a_phone_screen`) only checks that the pages use the phone's width; the 360 px measurement is PA-23 |
+| NFR-1 | PA-23 | `scripts/seed-nfr.sh` (test data) | measured: slowest Load 47 ms, [NFR measurements](../nfr-measurements.md) |
+| NFR-5 | no card yet | not built (no staff pages) | none |
+| NFR-4 | PA-22, PA-23 | `Api/wwwroot` (`index.html`, `apply.html`, `status.html`, `style.css`) | `ApiTests/ApplicantPagesTests.cs` (`Applicant_page_is_served_and_fits_a_phone_screen`) checks that the pages use the phone's width; measured: 360 px on all three pages, [NFR measurements](../nfr-measurements.md) |
 | NFR-2 | PA-10, PA-32 | GET /applications/{id} (staff and manager only, `ApplicationDetailsResponse`), `ApplicationResponse` (no contact data), `Api/Roles.cs` | `ApiTests/ApplicationDetailsEndpointTests.cs` (`Staff_and_the_manager_see_the_applicants_contact_details`, `Other_roles_are_refused_and_get_no_contact_details` for Volunteer, Applicant and no role, `Unknown_application_gives_404`, `Other_application_endpoints_do_not_return_contact_details`), `ApiTests/ApplicationEndpointsTests.cs` (`Only_applicants_can_submit_applications`), `ApiTests/ApplicationStatusEndpointsTests.cs` (`Applicant_cannot_withdraw_someone_elses_application`) |
 | NFR-3 | PA-12, PA-33 | no delete endpoint in the API; history stored in its own table | inspection, `ApiTests/ApplicationHistoryEndpointTests.cs` (`History_cannot_be_changed_or_deleted_through_the_api`) |
 
@@ -361,6 +362,7 @@ anonymization of applicant data after the retention period (REV-1 R-20).
 | 2026-12-17 | 1.2 | Acceptance scenarios AS-1 to AS-3 for the main workflow (PA-21), section 10 |
 | 2026-12-17 | 1.3 | Status and traceability updated after PA-12, PA-20, PA-22 and PA-33: SR-14, SR-15, SR-17, SR-20 to SR-23, UR-2, UR-6, UR-7 and NFR-3 Done, NFR-4 Partly done; A-10 (history actor is a role) |
 | 2026-12-18 | 1.4 | NFR-2 Done after PA-32: staff and the manager see the applicant's contact details through GET /applications/{id}, other roles get 403 |
+| 2026-12-22 | 1.5 | NFR-1 and NFR-4 Done after the measurements in PA-23; NFR-5 not measured because there are no staff pages |
 
 ## 10. Acceptance scenarios
 

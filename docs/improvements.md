@@ -131,8 +131,15 @@ Chosen in improvement meeting 1 (2026-12-18, notes in `docs/meetings/2026-12-18-
 
   | Measure | Before (to 2026-12-17) | Target | After |
   |---------|-----------------------:|-------:|------:|
-  | Red commits with no CI run | 1 (cycle 27) | 0 | _to be measured_ |
-  | TDD cycle numbers renumbered | 3 (cycles 22 to 24) | 0 | _to be measured_ |
+  | Red commits with no CI run | 1 (cycle 27) | 0 | not measurable (no new cycle) |
+  | TDD cycle numbers renumbered | 3 (cycles 22 to 24) | 0 | not measurable (no new cycle) |
+
+- **Result (measured in PA-29, 2026-12-22):** after the rule entered the policy there was no new TDD cycle.
+  PA-32 (cycle 31) was done on the day of the meeting (2026-12-18, 16:36 to 17:46), before the decisions were written
+  down (first written 2026-12-18 21:45, in the policy with PR #28 on 2026-12-19), and its card has no comment that
+  reserves the number. So the result for this improvement could not be measured; the period before had 27 cycles.
+  For the record, the Red commit of cycle 31 (`6038df1`) is based on the latest main at that time and CI ran on both
+  Red and Green (runs 50307629074 failed, 50308789146 passed), and the number 31 was used by one card only.
 
 The other candidates: waiting in review (A) is the second improvement (PA-29, see below). Work that waits for the
 client (C) is handled by a clearer blocked-work rule. The Docker Hub failure (D) goes into the defect log (PA-28).
@@ -150,7 +157,51 @@ Planned in improvement meeting 1. The measurement after the change is done in PA
 - **Starts on:** 2026-12-18
 - **Before (Improvement 1, to 2026-12-17):** median time to the first review 0.8 h; 4 of 25 pull requests waited more
   than 8 h; median time in In Review 0.8 h, 85th percentile 21.0 h; 71% of cycle time in In Review.
-- **After:** _to be measured in PA-29_
+- **Applied:** the pull request link was posted in the team chat and the reviewer was chosen as the member with fewer
+  recent reviews (checked by the team). In pull requests #27 to #35, Sıla did the first review of 6 and Yonca of 3.
+
+### After (measured in PA-29)
+
+- Period: pull requests opened from 2026-12-18 to 2026-12-22 (#27 to #35, all merged); Jira items that entered
+  In Review from 2026-12-18 (PA-35, PA-32, PA-18, PA-28, PA-24, PA-25, PA-26, PA-23).
+- Same measurement as Improvement 1: first review = first review by another member on GitHub; time in In Review =
+  from entering In Review to entering Done in Jira.
+- The after period starts on 2026-12-18, the day of the meeting: the team used the review rule from the meeting on,
+  before it was written in the policy (PR #28, merged 2026-12-19).
+- PR #26 was opened before the rule (2026-12-17) and reviewed after it (22.9 h), so it is in neither group.
+- Measured by: Beyza
+- Raw data: [pull-requests.csv](evidence/PA-29/pull-requests.csv),
+  [jira-status-history.csv](evidence/PA-29/jira-status-history.csv)
+
+| Measure | Before (to 2026-12-17) | After (from 2026-12-18) |
+|---------|-----------------------:|------------------------:|
+| Pull requests | 25 | 9 |
+| Time to the first review, median | 0.8 h | 1.2 h |
+| Time to the first review, 85th percentile | 7.7 h | 17.5 h |
+| First review after more than 8 h | 4 of 25 (#1, #2, #11, #18) | 2 of 9 (#28, #33) |
+| Items in In Review (Jira) | 22 | 8 |
+| Time in In Review, median | 0.8 h | 0.5 h |
+| Time in In Review, 85th percentile | 21.0 h | 11.1 h |
+| Share of cycle time in In Review | 71% | 30% |
+
+- **Result:** partly better. Time in In Review went down (median 0.8 h to 0.5 h, share of cycle time 71% to 30%), but
+  the share of pull requests that waited more than 8 hours for a first review did not go down (4 of 25 to 2 of 9).
+  The sample after the change is small (9 pull requests).
+- **Further analysis of the two waits over 8 h:**
+  - #28 was opened on Friday 2026-12-18 at 21:45 and got its first review on Saturday at 15:18 (17.5 h).
+  - #33 was opened on Saturday 2026-12-19 at 17:21 and got its first review on Tuesday 2026-12-22 at 08:44 (63.4 h).
+  - Both waits started at night or at the weekend. If the clock started at 09:00 the next day for a pull request
+    opened after 21:00 and weekends were not counted, #28 would be within 8 h, but #33 would still wait about 23.7 h
+    (all of Monday 2026-12-21). The result would then be 1 of 9.
+- Other observation: #34 and #35 were merged about 4.5 h after they were approved. This is not review waiting, but it
+  adds to the cycle time.
+- **Decision:** the team keeps the rule as it is because the project is ending (team chat, 2026-12-22).
+
+### Lesson and proposal
+
+If the project went on, we would change the rule to: "for a pull request opened after 21:00, the 8 hours start at
+09:00 the next day; weekends are not counted". With such a rule the numbers would show the real waiting during
+working time, and #33 would still show a pull request that waited a whole working day.
 
 ## History
 
@@ -158,3 +209,4 @@ Planned in improvement meeting 1. The measurement after the change is done in PA
 |------|--------|
 | 2026-12-18 | First measurement (PA-18) |
 | 2026-12-18 | Improvement meeting 1: bottleneck and action for Improvement 1; Improvement 2 planned |
+| 2026-12-22 | After measurement for Improvements 1 and 2 (PA-29) |

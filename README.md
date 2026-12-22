@@ -45,6 +45,12 @@ Docker also downloads a small image, so you will see some "Pulling" lines. At th
 (a long code, copy and paste it) and the email `test@example.com`; enter both on http://localhost:8080/status.html to
 see the application's status. Run it once after a reset; running it again adds the animals a second time.
 
+For the NFR measurements there is a larger set, 60 animals and 30 applications. Load it into an empty database; how to
+measure is in [docs/nfr-measurements.md](docs/nfr-measurements.md):
+```bash
+docker compose --profile seed run --rm --entrypoint sh seed /scripts/seed-nfr.sh
+```
+
 ### Reset to empty
 ```bash
 docker compose down -v                   # stops everything and deletes all data

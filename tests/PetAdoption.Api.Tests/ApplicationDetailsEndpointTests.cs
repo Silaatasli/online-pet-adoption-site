@@ -102,6 +102,22 @@ public class ApplicationDetailsEndpointTests : IClassFixture<PetAdoptionApiFacto
     }
 
     [Theory]
+    [InlineData("Staff")]
+    [InlineData("Manager")]
+    public async Task Staff_and_the_manager_see_the_applicants_answers(string role)
+    {
+        var id = await AddApplication();
+
+        var response = await ClientAs(role).GetAsync($"/applications/{id}");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = JsonDocument.Parse(await response.Content.ReadAsStringAsync()).RootElement;
+        var answers = new[] { "homeType", "otherPets", "experience", "reason" }
+            .Select(field => body.TryGetProperty(field, out var value) ? value.GetString() : null);
+        Assert.Equal(new[] { "House", "None", "Had a dog before", "Lives near a park" }, answers);
+    }
+
+    [Theory]
     [InlineData("Volunteer")]
     [InlineData("Applicant")]
     [InlineData(null)]

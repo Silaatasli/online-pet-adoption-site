@@ -1,8 +1,8 @@
 # Software Requirements Specification
 
-- Cards: PA-14, PA-17 (review), PA-21 (acceptance scenarios), PA-34 (update after PA-12, PA-20, PA-22, PA-33), PA-32, PA-23, PA-27
-- Version: 1.6
-- Date: 2026-12-24
+- Cards: PA-14, PA-17 (review), PA-21 (acceptance scenarios), PA-34 (update after PA-12, PA-20, PA-22, PA-33), PA-32, PA-23, PA-27, PA-37
+- Version: 1.7
+- Date: 2026-12-27
 - Author: Yonca
 - Based on: [initial-requirements.md](initial-requirements.md) (PA-5, v0.3), INT-1 (PA-4), INT-2 (PA-16), INT-3 (PA-27)
 - Sources:
@@ -58,7 +58,7 @@ Real user accounts and login are out of scope (section 8).
 | UR-1 | Staff want to keep all animal records in one place so they can see each animal's status quickly. | User, functional | INT-1 General, Animals | Must | Partly done | 0.1 |
 | UR-2 | Applicants want to see the available animals and apply for one online, also from their phone. | User, functional | INT-1 Applications, Other | Must | Done | 0.1 |
 | UR-3 | Applicants want to edit or withdraw their application and see its status at every step. | User, functional | INT-1 Applications, Decisions; INT-2 Q5 | Should | Partly done | 1.0 |
-| UR-4 | Staff want to review applications and give a recommendation to the manager. | User, functional | INT-1 People, Decisions | Should | Partly done | 0.1 |
+| UR-4 | Staff want to review applications, including the applicant's answers, and give a recommendation to the manager. | User, functional | INT-1 People, Decisions; INT-3 | Should | Partly done | 1.7 |
 | UR-5 | The manager wants to approve or reject applications with a reason, and only the manager can do this. | User, functional | INT-1 Decisions; PROP CR-2 | Must | Done | 0.1 |
 | UR-6 | The manager wants to finalize one placement per animal, after a home visit, and handle the other applications for that animal. | User, functional | INT-1 Placement; INT-2 Q2 | Must | Done | 0.3 |
 | UR-7 | The manager wants to see who made each decision, when and why. | User, functional | INT-1 Decisions | Should | Done | 0.1 |
@@ -164,7 +164,7 @@ A withdrawn application is shown as "Withdrawn". INT-2 did not give a label for 
 | ID | Statement | Class | Source | Priority | Status | Version |
 |---|---|---|---|---|---|---|
 | NFR-1 | Animal list and application pages shall load in 3 seconds or less, measured as the browser "Load" time, with test data of 60 animals and 30 applications. | System, non-functional (performance) | INT-1 Other; INT-2 Q4; REV-1 R-11 | Should | Done | 1.1 |
-| NFR-2 | Applicant data (name, phone, email, address) shall be returned only to staff and manager users. Requests from volunteers, applicants (other than the applicant who sent the application, identified by email, A-9) and anonymous users shall be refused. | System, non-functional (security) | INT-1 Other; REV-1 R-03 | Must | Done | 1.4 |
+| NFR-2 | Applicant data (name, phone, email, address and the answers: home type, other pets, experience, reason) shall be returned only to staff and manager users. Requests from volunteers, applicants (other than the applicant who sent the application, identified by email, A-9) and anonymous users shall be refused. | System, non-functional (security) | INT-1 Other; REV-1 R-03; INT-3 | Must | Done | 1.7 |
 | NFR-3 | Applications and their decision history shall be kept for at least 2 years and shall not be deleted by users. | System, non-functional (data retention) | INT-1 Other | Should | Done | 0.1 |
 | NFR-4 | Applicant pages (animal list, application form, application status) shall be usable on a 360 px wide phone screen without horizontal scrolling. | System, non-functional (usability) | INT-1 Other; INT-2 Q4 | Should | Done | 0.3 |
 | NFR-5 | Staff and manager pages shall be usable on a 1280 px wide desktop screen without horizontal scrolling. | System, non-functional (usability) | INT-2 Q4; A-8 | Could | Agreed | 1.0 |
@@ -305,7 +305,7 @@ from each requirement to the main code and tests. Paths: `Domain` = `src/PetAdop
 | NFR-1 | PA-23 | `scripts/seed-nfr.sh` (test data) | measured: slowest Load 47 ms, [NFR measurements](../nfr-measurements.md) |
 | NFR-5 | no card yet | not built (no staff pages) | none |
 | NFR-4 | PA-22, PA-23 | `Api/wwwroot` (`index.html`, `apply.html`, `status.html`, `style.css`) | `ApiTests/ApplicantPagesTests.cs` (`Applicant_page_is_served_and_fits_a_phone_screen`) checks that the pages use the phone's width; measured: 360 px on all three pages, [NFR measurements](../nfr-measurements.md) |
-| NFR-2 | PA-10, PA-32 | GET /applications/{id} (staff and manager only, `ApplicationDetailsResponse`), `ApplicationResponse` (no contact data), `Api/Roles.cs` | `ApiTests/ApplicationDetailsEndpointTests.cs` (`Staff_and_the_manager_see_the_applicants_contact_details`, `Other_roles_are_refused_and_get_no_contact_details` for Volunteer, Applicant and no role, `Unknown_application_gives_404`, `Other_application_endpoints_do_not_return_contact_details`), `ApiTests/ApplicationEndpointsTests.cs` (`Only_applicants_can_submit_applications`), `ApiTests/ApplicationStatusEndpointsTests.cs` (`Applicant_cannot_withdraw_someone_elses_application`) |
+| NFR-2 | PA-10, PA-32, PA-37 | GET /applications/{id} (staff and manager only, `ApplicationDetailsResponse`), `ApplicationResponse` (no applicant data), `Api/Roles.cs` | `ApiTests/ApplicationDetailsEndpointTests.cs` (`Staff_and_the_manager_see_the_applicants_contact_details`, `Staff_and_the_manager_see_the_applicants_answers`, `Other_roles_are_refused_and_get_no_contact_details` for Volunteer, Applicant and no role, `Unknown_application_gives_404`, `Other_application_endpoints_do_not_return_contact_details`), `ApiTests/ApplicationEndpointsTests.cs` (`Only_applicants_can_submit_applications`), `ApiTests/ApplicationStatusEndpointsTests.cs` (`Applicant_cannot_withdraw_someone_elses_application`) |
 | NFR-3 | PA-12, PA-33 | no delete endpoint in the API; history stored in its own table | inspection, `ApiTests/ApplicationHistoryEndpointTests.cs` (`History_cannot_be_changed_or_deleted_through_the_api`) |
 
 The acceptance scenarios for the main workflow and their tests are in section 10.
@@ -369,6 +369,7 @@ recommendation (SR-11, SR-24). Staff pages come first in the next version.
 | 2026-12-18 | 1.4 | NFR-2 Done after PA-32: staff and the manager see the applicant's contact details through GET /applications/{id}, other roles get 403 |
 | 2026-12-22 | 1.5 | NFR-1 and NFR-4 Done after the measurements in PA-23; NFR-5 not measured because there are no staff pages |
 | 2026-12-24 | 1.6 | Final client session (PA-27, INT-3): A-4, A-5 and A-8 confirmed, "Withdrawn" label confirmed, R-05 and R-06 answered, parts not built in the first version listed in section 8 |
+| 2026-12-27 | 1.7 | Staff and the manager also see the applicant's answers (home type, other pets, experience, reason) through GET /applications/{id} (PA-37, asked by the client in INT-3): UR-4 and NFR-2 |
 
 ## 10. Acceptance scenarios
 

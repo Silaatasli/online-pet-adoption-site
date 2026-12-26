@@ -1,13 +1,14 @@
 # Software Requirements Specification
 
-- Cards: PA-14, PA-17 (review), PA-21 (acceptance scenarios), PA-34 (update after PA-12, PA-20, PA-22, PA-33), PA-32, PA-23
-- Version: 1.5
-- Date: 2026-12-22
+- Cards: PA-14, PA-17 (review), PA-21 (acceptance scenarios), PA-34 (update after PA-12, PA-20, PA-22, PA-33), PA-32, PA-23, PA-27
+- Version: 1.6
+- Date: 2026-12-24
 - Author: Yonca
-- Based on: [initial-requirements.md](initial-requirements.md) (PA-5, v0.3), INT-1 (PA-4), INT-2 (PA-16)
+- Based on: [initial-requirements.md](initial-requirements.md) (PA-5, v0.3), INT-1 (PA-4), INT-2 (PA-16), INT-3 (PA-27)
 - Sources:
   - INT-1: first client interview, [docs/meetings/2026-12-09-client-interview-1.md](../meetings/2026-12-09-client-interview-1.md)
   - INT-2: second client interview, [docs/meetings/2026-12-12-client-interview-2.md](../meetings/2026-12-12-client-interview-2.md)
+  - INT-3: final client session, [docs/meetings/2026-12-23-client-interview-3.md](../meetings/2026-12-23-client-interview-3.md)
   - PROP: project proposal, [docs/proposal.md](../proposal.md)
   - REV-1: independent review by another team, [docs/reviews/2026-12-srs-review.md](../reviews/2026-12-srs-review.md)
 
@@ -90,7 +91,7 @@ Real user accounts and login are out of scope (section 8).
 | SR-2 | An animal without basic data cannot be shown or matched to an applicant. | SR-1 | T |
 | SR-3 | Some animals are temporarily not ready for adoption, for example during treatment. | SR-1 | T |
 | SR-4 | If users set these statuses by hand, the animal status and the placement could disagree. | SR-16, SR-17 | T |
-| SR-5 | Applicants should only see animals they can apply for (A-5). Staff need the full list. | SR-1, A-5 (open) | T |
+| SR-5 | Applicants should only see animals they can apply for (A-5). Staff need the full list. | SR-1, A-5 | T |
 
 ### 4.2 Applications
 
@@ -116,7 +117,7 @@ Real user accounts and login are out of scope (section 8).
 | SR-12 | A fixed lifecycle stops mistakes such as approving a rejected application (INT-1 Applications). | SR-6 | T |
 | SR-23 | Applicants want to know where they are. Simple labels hide internal statuses such as On Hold (INT-2 Q5). | SR-12 | T, D |
 
-Open point: INT-2 did not give a label for Withdrawn. Until the client decides, the applicant sees "Withdrawn".
+A withdrawn application is shown as "Withdrawn". INT-2 did not give a label for it; the client confirmed it in INT-3 Q2.
 
 ### 4.3 Decisions
 
@@ -174,7 +175,7 @@ Open point: INT-2 did not give a label for Withdrawn. Until the client decides, 
 | NFR-2 | Applicant data is personal data and must be protected. | SR-13 | T | One test per role for each endpoint that returns application data; every request from a refused role must get 403 and no applicant data. |
 | NFR-3 | The shelter must be able to answer questions about past adoptions. A maximum retention time is out of scope for now (section 8). | SR-15 | I | Check that the API has no delete endpoint for applications or history, and that rows have a creation date. |
 | NFR-4 | Most applicants use their phones (INT-2 Q4). | SR-5, SR-6, SR-23 | M | Open each applicant page in a 360 px browser window; page width must not be larger than 360 px (PA-23). |
-| NFR-5 | Staff mostly work on computers (INT-2 Q4). The client said "desktop"; 1280 px is our assumption (A-8). | none | M | Open each staff page in a 1280 px browser window; page width must not be larger than 1280 px. Not measured yet: there are no staff pages in the first version. |
+| NFR-5 | Staff mostly work on computers (INT-2 Q4). The client said "desktop" and confirmed 1280 px in INT-3 Q1 (A-8). | none | M | Open each staff page in a 1280 px browser window; page width must not be larger than 1280 px. Not measured yet: there are no staff pages in the first version. |
 
 NFR-1, NFR-2, NFR-4 and NFR-5 are the measurable non-functional requirements. NFR-3 is checked by inspection.
 
@@ -319,26 +320,30 @@ here so this document can be read on its own.
 | A-1 | "Pages load in a few seconds" means 3 seconds or less. | Confirmed (INT-2 Q4) | NFR-1 |
 | A-2 | "Works on mobile phones" means usable on a 360 px wide screen. | Confirmed (INT-2 Q4) | NFR-4 |
 | A-3 | The allowed application status changes are the ones in the transition table in section 6.2. | Confirmed (INT-2 Q3) | SR-12 |
-| A-4 | Staff add a recommendation only while an application is Under Review, not while it is On Hold. | Open | SR-11 |
-| A-5 | Applicants only see Available animals. The client did not say this directly. | Open | SR-5 |
+| A-4 | Staff add a recommendation only while an application is Under Review, not while it is On Hold. | Confirmed (INT-3 Q6) | SR-11 |
+| A-5 | Applicants only see Available animals. | Confirmed (INT-3 Q5) | SR-5 |
 | A-6 | When a Pending placement is cancelled, its approved application becomes Closed with reason "Placement cancelled". The applicant needs a new application to try again. | Confirmed (follow-up talk, 2026-12-14) | SR-25 |
 | A-7 | When an application is approved, Submitted applications for the same animal also move to On Hold. | Confirmed (follow-up talk, 2026-12-14) | SR-16 |
-| A-8 | "Staff pages should work well on desktop" (INT-2 Q4) means usable on a 1280 px wide screen. To confirm with the client at PA-27. | Open | NFR-5 |
+| A-8 | "Staff pages should work well on desktop" (INT-2 Q4) means usable on a 1280 px wide screen. | Confirmed (INT-3 Q1) | NFR-5 |
 | A-9 | Login is simulated with the `X-Role` header, and an applicant is identified by their email address (REV-1 R-03). | Team decision | SR-8, NFR-2 |
 | A-10 | The application history stores who made a change as a role (Applicant, Staff or Manager), or "System" for automatic changes, not as a person's name. This is because login is simulated with the `X-Role` header (A-9). | Team decision | SR-15, UR-7 |
 
-Requirements that depend on an open assumption may change after the next client session.
+All client assumptions are confirmed.
 
-Open questions for the next client session (from REV-1):
+Answers from the final client session to the questions of REV-1:
 
-- R-05: Can an applicant withdraw after approval, before the home visit? INT-1 said withdrawal is possible "before
-  the final decision". Until the client decides, the manager cancels the placement in this case (SR-17, SR-25).
-- R-06: What happens when an animal becomes sick while it is Pending or has open applications? SR-3 only covers
-  Available and Not Available.
+- R-05 (INT-3 Q3): an applicant who changes their mind after approval, before the home visit, contacts the shelter and
+  the manager cancels the placement (SR-17, SR-25). The client does not want a withdraw button for this.
+- R-06 (INT-3 Q4): if an animal gets sick for a short time, everything stays as it is. If it is serious, the manager
+  cancels the placement and the animal becomes Not Available (SR-3, not built yet).
 
 Out of scope for the first version: returning an adopted animal, payments, identity verification, user accounts
 and real login (A-9), automatic applicant scoring, email notifications, and a maximum retention time or
 anonymization of applicant data after the retention period (REV-1 R-20).
+
+Not built in the first version, accepted by the client in INT-3: staff pages with a list of all applications (NFR-5),
+updating an animal or setting it to Not Available (SR-3), editing a sent application (SR-9) and the staff
+recommendation (SR-11, SR-24). Staff pages come first in the next version.
 
 ## 9. Change log
 
@@ -363,6 +368,7 @@ anonymization of applicant data after the retention period (REV-1 R-20).
 | 2026-12-17 | 1.3 | Status and traceability updated after PA-12, PA-20, PA-22 and PA-33: SR-14, SR-15, SR-17, SR-20 to SR-23, UR-2, UR-6, UR-7 and NFR-3 Done, NFR-4 Partly done; A-10 (history actor is a role) |
 | 2026-12-18 | 1.4 | NFR-2 Done after PA-32: staff and the manager see the applicant's contact details through GET /applications/{id}, other roles get 403 |
 | 2026-12-22 | 1.5 | NFR-1 and NFR-4 Done after the measurements in PA-23; NFR-5 not measured because there are no staff pages |
+| 2026-12-24 | 1.6 | Final client session (PA-27, INT-3): A-4, A-5 and A-8 confirmed, "Withdrawn" label confirmed, R-05 and R-06 answered, parts not built in the first version listed in section 8 |
 
 ## 10. Acceptance scenarios
 

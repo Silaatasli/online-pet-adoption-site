@@ -7,7 +7,7 @@ using PetAdoption.Domain;
 
 namespace PetAdoption.Api.Tests;
 
-// NFR-2, SR-20: only staff and the manager see the applicant's contact details.
+// NFR-2, SR-20: only staff and the manager see the applicant's contact details and answers.
 public class ApplicationDetailsEndpointTests : IClassFixture<PetAdoptionApiFactory>
 {
     private const string Phone = "555-0132";
@@ -39,7 +39,7 @@ public class ApplicationDetailsEndpointTests : IClassFixture<PetAdoptionApiFacto
         return animal.Id;
     }
 
-    // Submits an application through the API and checks that the answer has no contact data.
+    // Submits an application through the API and checks that the response has no applicant data.
     private async Task<Guid> Submit()
     {
         var response = await ClientAs("Applicant").PostAsJsonAsync("/applications", new
@@ -65,7 +65,16 @@ public class ApplicationDetailsEndpointTests : IClassFixture<PetAdoptionApiFacto
         Assert.DoesNotContain(Phone, body);
         Assert.DoesNotContain(Email, body);
         Assert.DoesNotContain("7 Garden Road", body);
+        AssertNoAnswers(body);
         return body;
+    }
+
+    private static void AssertNoAnswers(string body)
+    {
+        Assert.DoesNotContain("homeType", body);
+        Assert.DoesNotContain("otherPets", body);
+        Assert.DoesNotContain("Had a dog before", body);
+        Assert.DoesNotContain("Lives near a park", body);
     }
 
     private async Task<Guid> AddApplication()
@@ -131,6 +140,7 @@ public class ApplicationDetailsEndpointTests : IClassFixture<PetAdoptionApiFacto
         var body = await response.Content.ReadAsStringAsync();
         Assert.DoesNotContain(Phone, body);
         Assert.DoesNotContain(Email, body);
+        AssertNoAnswers(body);
     }
 
     [Fact]

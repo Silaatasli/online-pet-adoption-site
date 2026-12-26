@@ -27,4 +27,20 @@ public class ApplicantPagesTests : IClassFixture<PetAdoptionApiFactory>
         // NFR-4: the page uses the phone's width instead of a desktop width.
         Assert.Contains("width=device-width", html);
     }
+
+    // PA-38: feedback from the final client session (PA-27).
+    [Fact]
+    public async Task Reason_box_is_bigger_and_the_rejection_reason_has_its_own_style()
+    {
+        var client = _factory.CreateClient();
+
+        var apply = await client.GetStringAsync("/apply.html");
+        var status = await client.GetStringAsync("/status.html");
+        var css = await client.GetStringAsync("/style.css");
+
+        Assert.Contains("<textarea id=\"reason\" name=\"reason\" class=\"large\" rows=\"6\">", apply);
+        Assert.Contains("textarea.large", css);
+        Assert.Contains("rejection-reason", status);
+        Assert.Contains(".rejection-reason", css);
+    }
 }

@@ -47,6 +47,7 @@ input, textarea, select {
 }
 
 textarea { min-height: 72px; resize: vertical; }
+textarea.large { min-height: 160px; }
 
 button, .button {
     display: inline-block;
@@ -67,3 +68,16 @@ button, .button {
 .message.ok { background: #e6f4ea; color: #1e5631; }
 
 .status-label { font-size: 1.25rem; font-weight: 700; }
+
+/* PA-38: the rejection reason stands out on the status page. */
+.rejection-reason {
+    background: #fdecea;
+    border-left: 4px solid #b3261e;
+    border-radius: 4px;
+    padding: 12px;
+    margin-top: 8px;
+    color: #5f1410;
+    overflow-wrap: anywhere;
+}
+.rejection-reason strong { display: block; margin-bottom: 4px; }
+.rejection-reason p { margin: 0; white-space: pre-line; }

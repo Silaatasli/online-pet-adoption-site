@@ -57,8 +57,14 @@
             label.textContent = data.label;
             result.appendChild(label);
             if (data.rejectionReason) {
-                const reason = document.createElement("p");
-                reason.textContent = `Reason: ${data.rejectionReason}`;
+                // PA-38: the reason stands out, so the applicant does not miss it.
+                const reason = document.createElement("div");
+                reason.className = "rejection-reason";
+                const title = document.createElement("strong");
+                title.textContent = "Why the application was rejected";
+                const text = document.createElement("p");
+                text.textContent = data.rejectionReason;
+                reason.append(title, text);
                 result.appendChild(reason);
             }
         } catch {

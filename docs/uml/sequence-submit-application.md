@@ -1,10 +1,10 @@
 # Sequence diagram: submit an application
 
-- Card: PA-15
+- Cards: PA-15, PA-36 (update)
 - Requirements: SR-6, SR-7, SR-8 (Story B in `docs/requirements/initial-requirements.md`)
 - Code: `POST /applications` in `src/PetAdoption.Api/Applications/ApplicationEndpoints.cs`
 
-This is the normal flow, with the rejected cases as alternatives. It is implemented on `main` (PA-7).
+This is the normal flow, with the rejected cases as alternatives. It is implemented on `main` (PA-7, PA-19).
 
 ```mermaid
 sequenceDiagram
@@ -36,7 +36,13 @@ sequenceDiagram
             else none
                 DB-->>API: no
                 API->>DB: save application
-                API-->>A: 201 Created, status Submitted (SR-6)
+                alt the same applicant's other request saved first
+                    DB-->>API: refused (unique index)
+                    API-->>A: 409 Conflict, nothing saved (SR-8)
+                else saved
+                    DB-->>API: ok
+                    API-->>A: 201 Created, status Submitted (SR-6)
+                end
             end
         end
     end
@@ -46,7 +52,8 @@ sequenceDiagram
 
 - The domain checks the rules that need only the application and the animal's status. The API checks the rule
   that needs other applications (SR-8), because the domain has no database access
-  ([decision 0003](../decisions/0003-domain-layer.md)).
+  ([decision 0003](../decisions/0003-domain-layer.md)). The database also has a unique index for SR-8, which stops two
+  requests that pass the API's check at the same moment (PA-19).
 - Here both domain exceptions become `400 Bad Request`. The status-change endpoints map a refused change to
   `409 Conflict` instead.
 - The same applicant is the same email, compared without case, until real authentication exists.

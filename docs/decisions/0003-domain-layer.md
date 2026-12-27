@@ -2,7 +2,7 @@
 
 - Card: PA-15
 - Date: 2026-12-15
-- Status: Proposed (accepted when the PA-15 pull request is approved)
+- Status: Accepted (pull request #15, approved on 2026-12-15)
 
 This records a choice the project has followed since the skeleton (`src/PetAdoption.Domain`); it was not written
 down before.

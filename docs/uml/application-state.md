@@ -1,7 +1,7 @@
 # State diagram: adoption application
 
-- Card: PA-15
-- Requirements: SR-6, SR-10, SR-11, SR-12 (confirmed in client interview 2, Q3), SR-13, SR-14, SR-16, SR-19
+- Cards: PA-15, PA-36 (update)
+- Requirements: SR-6, SR-10, SR-11, SR-12 (confirmed in client interview 2, Q3), SR-13, SR-14, SR-16, SR-19, SR-22, SR-25
 - Code: `AdoptionApplication.AllowedTransitions` in `src/PetAdoption.Domain/AdoptionApplication.cs`
 
 ```mermaid
@@ -45,8 +45,8 @@ stateDiagram-v2
   | → Withdrawn | Applicant, same email | `POST /applications/{id}/withdraw` |
   | → On Hold | System, when another application for the animal is approved (SR-16) | `/approve` |
   | On Hold → Closed | System, when the placement is finalized (SR-19) | `POST /placements/{id}/finalize` |
-  | On Hold → Under Review, Approved → Closed | System, when the placement is cancelled (client interview 2, Q1) | `POST /placements/{id}/cancel` |
+  | On Hold → Under Review, Approved → Closed | System, when the placement is cancelled by the manager or by a Failed home visit (SR-22, SR-25) | `POST /placements/{id}/cancel`, `/visit` |
 
 - `Submitted → On Hold` (A-7) and `Approved → Closed` (A-6) were added in PA-9 as assumptions. The client
-  confirmed both in Yonca's follow-up talk with Asude (online, 2026-12-14). The SRS update in PA-14 adds them
-  to SR-12.
+  confirmed both in Yonca's follow-up talk with Asude (online, 2026-12-14). Both are in the
+  SRS (SR-12, SR-16 and SR-25).

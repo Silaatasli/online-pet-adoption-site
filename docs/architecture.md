@@ -1,7 +1,7 @@
 # Architecture
 
 - Cards: PA-15, PA-36 (update)
-- Date: 2026-12-24
+- Date: 2026-12-27
 - Version: 0.2
 
 ## 1. Overview
@@ -50,7 +50,7 @@ the domain and in the database: [decision 0002](decisions/0002-second-placement-
 | `GET /animals` | any | Applicants: Available only; others: all | SR-5 |
 | `GET /animals/{id}` | any | 200, 404 | SR-5 |
 | `POST /applications` | Applicant | 201, 400 invalid or animal not Available, 403, 404, 409 open application exists | SR-6, SR-7, SR-8 |
-| `GET /applications/{id}` | Staff, Manager | 200 the application with the applicant's contact details, 403, 404 | NFR-2 |
+| `GET /applications/{id}` | Staff, Manager | 200 the application with the applicant's contact details and answers (home type, other pets, experience, reason), 403, 404 | NFR-2 |
 | `GET /applications/{id}/status?email=` | any, with the application's email | 200 a simple label, and the reason when Rejected; no contact details. 403 another email, 404 | SR-23, SR-14, NFR-2 |
 | `POST /applications/{id}/review` | Staff, Manager | 200 UnderReview, 403, 404, 409 not Submitted | SR-11, SR-12 |
 | `POST /applications/{id}/approve` | Manager | 200 Approved; animal Pending, Pending placement created, other open applications On Hold. 403, 404, 409 status or animal does not allow it, or another request was first | SR-4, SR-13, SR-16 |
@@ -117,3 +117,4 @@ request as the code. Use cases that are agreed but not built are dashed in the u
 | 2026-12-15 | First version (PA-15), after PA-9 and PA-10 were merged |
 | 2026-12-16 | PA-12: application history endpoint and domain members |
 | 2026-12-24 | PA-36: brought in line with the code after PA-19, PA-20, PA-22 and PA-32 (home visit, applicant status and pages, contact details, one open application in the database) |
+| 2026-12-27 | PA-36: staff and the manager also see the applicant's answers (PA-37) |

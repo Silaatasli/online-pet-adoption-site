@@ -30,7 +30,7 @@ flowchart LR
         UC12(["Finalize or cancel placement<br/>SR-17, SR-18, SR-19, SR-21"])
         UC13(["View decision history<br/>SR-15"])
         UC14(["View placement of an application<br/>SR-16"])
-        UC15(["View applicant contact details<br/>NFR-2"])
+        UC15(["View applicant contact details and answers<br/>NFR-2"])
     end
 
     Applicant --- UC1

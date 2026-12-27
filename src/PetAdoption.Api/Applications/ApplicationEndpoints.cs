@@ -54,7 +54,7 @@ public static class ApplicationEndpoints
             return Results.Json(ApplicationResponse.From(application), statusCode: StatusCodes.Status201Created);
         });
 
-        // NFR-2: only staff and the manager see the applicant's contact details.
+        // NFR-2: only staff and the manager see the applicant's contact details and answers.
         app.MapGet("/applications/{id:guid}", async (Guid id, HttpRequest http, PetAdoptionDbContext db) =>
         {
             if (!Roles.IsStaffOrManager(Roles.Of(http)))

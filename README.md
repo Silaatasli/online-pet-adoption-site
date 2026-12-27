@@ -92,6 +92,7 @@ A request without the header, or with an unknown role, is treated as an applican
 | `GET` | `/animals` | Everyone | Applicants see only `Available` animals; other roles see all |
 | `GET` | `/animals/{id}` | Everyone | `404` if the animal does not exist |
 | `POST` | `/applications` | Applicants | Required: animalId, name, phone, email, address, homeType, otherPets, experience, reason. `400` if the animal is not `Available` or a field is missing, `404` if the animal does not exist, `409` if the same email already has an open application for that animal |
+| `GET` | `/applications/{id}` | Staff, Manager | The application with the applicant's contact details and answers (home type, other pets, experience, reason). `403` for other roles, `404` if it does not exist |
 | `POST` | `/applications/{id}/review` | Staff, Manager | Moves a Submitted application to UnderReview. `409` if the current status does not allow it, `404` if the application does not exist |
 | `GET` | `/applications/{id}/status?email=...` | Everyone | The applicant's own application with a simple label (`Received`, `In review`, `Approved: home visit next`, `Adoption completed`, `Rejected` with the reason, `Closed: ...`, `Withdrawn`). No contact data. `403` if the email does not match the application, `404` if it does not exist |
 | `POST` | `/applications/{id}/withdraw` | Applicants | Body: `{ "email": "..." }`, must match the application's email (`403` otherwise). Allowed before a decision; `409` after Approved or Rejected |
@@ -111,6 +112,10 @@ Database migrations: `dotnet tool restore`, then
 - `src/PetAdoption.Api` – HTTP API
 - `tests/PetAdoption.Domain.Tests` – unit tests for business rules (TDD)
 - `tests/PetAdoption.Api.Tests` – integration tests
+
+## Project evidence
+All evidence (requirements, models, TDD log, CI, deployments, defects, process measurements, client meetings) is
+listed in [docs/evidence-index.md](docs/evidence-index.md). Release notes: [v1.0.0](docs/release-notes-v1.0.0.md).
 
 ## Workflow
 - Kanban board on Jira; every change is linked to a work item.

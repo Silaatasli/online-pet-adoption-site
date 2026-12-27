@@ -40,6 +40,7 @@ Repository: https://github.com/Silaatasli/online-pet-adoption-site
 | 29 | PA-19 | The database refuses a second open application from the same applicant (email, any case) for the same animal | Sıla | `5348fb6` | `4c61588` | `e5b7438` |
 | 30 | PA-19 | Parallel applications from the same applicant: one is saved, the others get 409, not a server error | Sıla | `8668376` | `8cabd9b` | `2f09fdc` |
 | 31 | PA-32 | Only staff and the manager see the applicant's contact details; other roles get 403 | Yonca | `6038df1` | `1fce949` | not needed (see cycle 31) |
+| 32 | PA-37 | Staff and the manager see the applicant's answers together with the contact details | Yonca | `da86e30` | `464bbc8` | not needed (see cycle 32) |
 
 ## Cycle 1: An animal cannot be created without a name
 
@@ -1442,3 +1443,45 @@ Passed!  - Failed: 0, Passed: 118, Skipped: 0, Total: 118 - PetAdoption.Api.Test
 After the cycle, two more tests were added ([`f929539`](https://github.com/Silaatasli/online-pet-adoption-site/commit/f929539c7ef0099bd54525211b957b53e37b001f)): `Unknown_application_gives_404` and
 `Other_application_endpoints_do_not_return_contact_details` (submit, review, approve, reject, withdraw). They check
 existing behaviour and passed on the first run, so they are not part of this cycle's evidence.
+
+## Cycle 32: Staff and the manager see the applicant's answers
+
+- Card: PA-37 (requirement NFR-2, UR-4, from the final client session, PA-27)
+- Author: Yonca
+- Date: 2026-12-27
+- Test: `tests/PetAdoption.Api.Tests/ApplicationDetailsEndpointTests.cs`,
+  `Staff_and_the_manager_see_the_applicants_answers` (Staff, Manager)
+
+### Red
+- Commit: [`da86e30`](https://github.com/Silaatasli/online-pet-adoption-site/commit/da86e309e62bf0dc9f6926f5ba055572681ec900), tag `tdd-32-red`
+- CI run (failed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/52015481417
+- GET /applications/{id} returned only the contact details, so home type, other pets, experience and reason were
+  missing for both roles.
+
+```
+Failed PetAdoption.Api.Tests.ApplicationDetailsEndpointTests.Staff_and_the_manager_see_the_applicants_answers(role: "Manager")
+  Expected: ["House", "None", "Had a dog before", "Lives near a park"]
+  Actual:   [null, null, null, null]
+Failed PetAdoption.Api.Tests.ApplicationDetailsEndpointTests.Staff_and_the_manager_see_the_applicants_answers(role: "Staff")
+  Expected: ["House", "None", "Had a dog before", "Lives near a park"]
+  Actual:   [null, null, null, null]
+Failed!  - Failed: 2, Passed: 120, Skipped: 0, Total: 122 - PetAdoption.Api.Tests.dll
+```
+
+### Green
+- Commit: [`464bbc8`](https://github.com/Silaatasli/online-pet-adoption-site/commit/464bbc8a49fcd95baed992e2e5412572eb252328), tag `tdd-32-green`
+- CI run (passed): https://github.com/Silaatasli/online-pet-adoption-site/actions/runs/52015850395
+- `ApplicationDetailsResponse` now also has the home type, other pets, experience and reason. The role check did not
+  change: other roles still get `403`.
+
+```
+Passed!  - Failed: 0, Passed: 77, Skipped: 0, Total: 77 - PetAdoption.Domain.Tests.dll
+Passed!  - Failed: 0, Passed: 122, Skipped: 0, Total: 122 - PetAdoption.Api.Tests.dll
+```
+
+### Refactor
+- Not needed. The change only adds four fields to the response; there is no duplication to remove. All tests pass.
+
+After the cycle, the tests for refused roles (Volunteer, Applicant, no role) and for the other application endpoints
+were extended to check that they do not return the applicant's answers either ([`20bd44e`](https://github.com/Silaatasli/online-pet-adoption-site/commit/20bd44e75b46e72892461a71c5bf9335d2c0d4d8)).
+They check existing behaviour and passed on the first run, so they are not part of this cycle's evidence.

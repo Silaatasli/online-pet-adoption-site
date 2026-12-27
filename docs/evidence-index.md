@@ -37,7 +37,7 @@ This page points to the evidence for each part of the project. Each linked docum
 
 | What | Where |
 |---|---|
-| TDD log: 32 cycles, each with Red, Green and Refactor commits and CI runs | [tdd-log.md](tdd-log.md) |
+| TDD log: 32 cycles with Red and Green commits, and a Refactor commit where needed. Every cycle has CI runs except cycle 27 (D-10) | [tdd-log.md](tdd-log.md) |
 | Red commits kept with tags `tdd-<n>-red` | [tags](https://github.com/Silaatasli/online-pet-adoption-site/tags) |
 | Tests at release | 77 domain tests and 123 API tests, all passing |
 
@@ -105,6 +105,6 @@ We list these so the evidence can be read correctly.
   the merge link to the Jira item. This was not done for every item at first. The missing links were added on
   2026-12-27, so their comment dates are later than the merge dates. The pull request title always has the Jira
   key.
-- **A Red commit without a CI run** (D-10) and **cycle numbers 22 to 24 used twice** (D-11). Both are explained in
+- **Cycle 27 has no CI run for its Red and Green commits** (D-10) and **cycle numbers 22 to 24 used twice** (D-11). Both are explained in
   the defect log and led to policy changes.
 - **NFR-5 is not measured,** because there are no staff pages in the first version.

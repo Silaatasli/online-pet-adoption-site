@@ -58,14 +58,20 @@ The image tag and the CI run are on the GitHub release page. The README has the 
 
 ## Known limitations
 
-These were shown to the client in the final session and accepted for the first version.
+In the final session ([client interview 3](meetings/2026-12-23-client-interview-3.md)) the client accepted the first
+version without these:
 
 - **No staff or manager pages.** Staff and the manager use the API. Staff pages, with a list of all applications,
   are the first item for the next version. NFR-5 (1280 px desktop) is not measured for this reason.
-- **Not built:** changing an animal's availability (SR-3), editing a sent application (SR-9), and the staff
-  recommendation (SR-11 second part, SR-24).
+- **Not built:** changing an animal's availability or adding a photo later (SR-3), editing a sent application (SR-9),
+  and the staff recommendation (SR-11 second part, SR-24).
+
+Other limitations:
+
 - **Simulated login.** The role is sent in the `X-Role` header and an applicant is identified by email (A-9). There
   are no user accounts.
-- **Out of scope:** photos uploaded by staff, returning an adopted animal, payments, email notifications, and a
-  maximum retention time for applicant data.
-- **Open defect D-9:** the CI image job can fail when Docker Hub limits requests. Running the job again fixes it.
+- **Out of scope** ([SRS section 8](requirements/srs.md#8-assumptions-and-out-of-scope), agreed in
+  [client interview 1](meetings/2026-12-09-client-interview-1.md)): returning an adopted animal, payments, email
+  notifications, and a maximum retention time for applicant data.
+- **Open defect D-9:** the CI image job can fail when Docker Hub limits requests. Waiting and running the job again
+  fixes it (lesson L-6 in the [defect log](defect-log.md)).

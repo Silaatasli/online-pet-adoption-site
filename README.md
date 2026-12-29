@@ -117,6 +117,25 @@ Database migrations: `dotnet tool restore`, then
 All evidence (requirements, models, TDD log, CI, deployments, defects, process measurements, client meetings) is
 listed in [docs/evidence-index.md](docs/evidence-index.md). Release notes: [v1.0.0](docs/release-notes-v1.0.0.md).
 
+## Third-party components and licenses
+The project uses these external components. No other libraries are used; the web pages use no external scripts.
+
+| Component | Used for | License |
+|---|---|---|
+| .NET 10, ASP.NET Core, Entity Framework Core (`Microsoft.*` packages, `dotnet-ef`) | Runtime, API, data access, migrations | MIT |
+| Npgsql.EntityFrameworkCore.PostgreSQL | PostgreSQL provider for EF Core | PostgreSQL License |
+| SQLite (through `Microsoft.EntityFrameworkCore.Sqlite`) | Database for the tests | Public domain |
+| xUnit, xunit.runner.visualstudio | Test framework | Apache 2.0 |
+| Microsoft.NET.Test.Sdk, coverlet.collector | Test runner, code coverage | MIT |
+| Docker images `mcr.microsoft.com/dotnet/sdk` and `aspnet` | Build and run the API image | MIT |
+| Docker image `postgres:17` | Database | PostgreSQL License |
+| Docker image `curlimages/curl` | Loading test data (seed service in Docker Compose) | curl License (MIT-style) |
+| GitHub Actions `actions/*` | CI checkout, .NET setup, artifacts | MIT |
+| GitHub Actions `docker/*` | Image build and push | Apache 2.0 |
+
+Package versions are in the `.csproj` files, `dotnet-tools.json`, `Dockerfile`, `docker-compose.yml` and
+`.github/workflows/ci.yml`.
+
 ## Workflow
 - Kanban board on Jira; every change is linked to a work item.
 - Branch names: `feature/<KEY>-short-name`, `fix/<KEY>-short-name`.

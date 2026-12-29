@@ -3,6 +3,7 @@
 - Card: PA-30
 - Release: [v1.0.0](https://github.com/Silaatasli/online-pet-adoption-site/releases/tag/v1.0.0)
   ([release notes](release-notes-v1.0.0.md))
+- Source revision for final assessment: commit `79f41d8` (the merge commit tagged v1.0.0)
 - Repository: https://github.com/Silaatasli/online-pet-adoption-site
 - Jira project: [PA](https://petadoption-team.atlassian.net/browse/PA-1) (every change is linked to a work item; the
   key is in the branch name and the pull request title)
@@ -97,7 +98,17 @@ arrive at the same time.
 | Client acceptance | Final demo, step 6 ([meetings/2026-12-23-client-interview-3.md](meetings/2026-12-23-client-interview-3.md#what-was-shown)) |
 | Release | Included in [v1.0.0](https://github.com/Silaatasli/online-pet-adoption-site/releases/tag/v1.0.0) |
 
-## 9. Gaps in the evidence
+## 9. Contributions
+
+| What | Where |
+|---|---|
+| Pull requests opened by each member | [Silaatasli](https://github.com/Silaatasli/online-pet-adoption-site/pulls?q=is%3Apr+author%3ASilaatasli), [yyonca](https://github.com/Silaatasli/online-pet-adoption-site/pulls?q=is%3Apr+author%3Ayyonca), [beyzaucarr](https://github.com/Silaatasli/online-pet-adoption-site/pulls?q=is%3Apr+author%3Abeyzaucarr) |
+| Pull requests reviewed by each member | [Silaatasli](https://github.com/Silaatasli/online-pet-adoption-site/pulls?q=is%3Apr+reviewed-by%3ASilaatasli), [yyonca](https://github.com/Silaatasli/online-pet-adoption-site/pulls?q=is%3Apr+reviewed-by%3Ayyonca), [beyzaucarr](https://github.com/Silaatasli/online-pet-adoption-site/pulls?q=is%3Apr+reviewed-by%3Abeyzaucarr) |
+| Commits | [Contributors](https://github.com/Silaatasli/online-pet-adoption-site/graphs/contributors), or `git shortlog -sn` in the repository |
+| TDD cycles and their author | [tdd-log.md](tdd-log.md) (Author column) |
+| Jira work items by assignee | [PA items ordered by assignee](https://petadoption-team.atlassian.net/issues/?jql=project%20%3D%20PA%20ORDER%20BY%20assignee) |
+
+## 10. Gaps in the evidence
 
 We list these so the evidence can be read correctly.
 
